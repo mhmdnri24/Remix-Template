@@ -29,7 +29,7 @@ body {
   /* ===== Shell bar (52px) ===== */
   .fiori-shell {
     position: relative;
-    z-index: 30;
+    z-index: 60;
     display: flex;
     align-items: center;
     height: 52px;
@@ -517,6 +517,7 @@ body {
 
 .fiori-tab-chevron {
   transition: transform 150ms ease;
+  font-weight: bold;
 }
 
 .fiori-tab-dropdown {

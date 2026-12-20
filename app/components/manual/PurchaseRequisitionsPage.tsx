@@ -85,7 +85,7 @@ export default function PurchaseRequisitionsPage() {
   const [selectedInfo, setSelectedInfo] = useState<string | null>(null);
 
   return (
-    <div className="flex h-[calc(100vh-44px)] w-full flex-col gap-3 p-4">
+    <div className="flex h-[calc(100vh-44px)] w-full flex-col gap-3 ">
       {selectedInfo && (
         <div className="flex items-center justify-between rounded-lg border border-[#a5d7fe] bg-[#e1f4ff] px-3 py-2 text-sm text-[#02507a]">
           <span>{selectedInfo}</span>
