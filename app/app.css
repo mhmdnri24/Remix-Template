@@ -356,7 +356,7 @@ body {
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border: 1px solid #d9d9d9;
+  border: 1px solid #a7a6a6;
   border-radius: 12px;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
   padding: 12px;
@@ -373,8 +373,8 @@ body {
   width: 12px;
   height: 12px;
   background: #ffffff;
-  border-left: 1px solid #d9d9d9;
-  border-top: 1px solid #d9d9d9;
+  border-left: 1px solid #a7a6a6;
+  border-top: 1px solid #a7a6a6;
   transform: rotate(45deg);
 }
 
