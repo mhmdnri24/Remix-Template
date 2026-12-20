@@ -17,14 +17,13 @@ export default function Home() {
         <Breadcrumb
           items={[
             { label: "Home", to: "/" },
-            { label: "Components" },
-            { label: "UI Kit" },
+            { label: "Purchase Requisitions", to: "/purchase-requisitions" },
+           
           ]}
         />
-        <h1 className="text-3xl font-bold m-0 mt-2">UI Kit - Horizon Style</h1>
+        <h1 className="text-3xl font-bold m-0 mt-2">Purchase Requisitions</h1>
         <p className="text-[#556b82] mt-1">
-          Komponen konten standar SAP Fiori Horizon tanpa layout shell/sidebar.
-          Primary color <code className="k">#0070F2</code>.
+          Halaman ini menampilkan daftar Purchase Requisitions yang dapat diakses oleh pengguna. Anda dapat melakukan tindakan seperti membuat kontrak, purchase order, atau RFQ berdasarkan PR yang dipilih.
         </p>
       </div>
 
