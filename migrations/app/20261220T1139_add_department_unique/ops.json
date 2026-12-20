@@ -1,0 +1,100 @@
+[
+  {
+    "id": "dropConstraint.departments.departments_companyId_id_key",
+    "label": "Drop constraint \"departments_companyId_id_key\" on \"departments\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "departments_companyId_id_key",
+        "table": "departments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"departments_companyId_id_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "departments_companyId_id_key",
+          "public",
+          "\"public\".\"departments\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"departments_companyId_id_key\" on \"departments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"departments_companyId_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"departments\" DROP CONSTRAINT \"departments_companyId_id_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"departments_companyId_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "departments_companyId_id_key",
+          "public",
+          "\"public\".\"departments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"departments_companyId_id_key\" on \"departments\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.departments.departments_companyId_departmentCode_key",
+    "label": "Add unique constraint on \"departments\" (companyId, departmentCode)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "departments_companyId_departmentCode_key",
+        "table": "departments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"departments_companyId_departmentCode_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "departments_companyId_departmentCode_key",
+          "public",
+          "\"public\".\"departments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"departments_companyId_departmentCode_key\" on \"departments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"departments_companyId_departmentCode_key\"",
+        "sql": "ALTER TABLE \"public\".\"departments\" ADD CONSTRAINT \"departments_companyId_departmentCode_key\" UNIQUE (\"companyId\", \"departmentCode\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"departments_companyId_departmentCode_key\" exists on (companyId, departmentCode)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "departments_companyId_departmentCode_key",
+          "public",
+          "\"public\".\"departments\"",
+          "u",
+          "[\"companyId\",\"departmentCode\"]"
+        ]
+      }
+    ]
+  }
+]
