@@ -1,19 +1,16 @@
-export type NavTab = {
-  label: string;
-  to: string;
-  end?: boolean;
-  separatorAfter?: boolean;
-};
 
-export const NAV_TABS: NavTab[] = [
-  { label: "My Home", to: "/", end: true, separatorAfter: true },
-  { label: "Finance", to: "/finance" },
-  { label: "Manufacturing and Supply Chain", to: "/manufacturing" },
-  { label: "Procurement", to: "/procurement" },
-  { label: "Project Management", to: "/project-management" },
-  { label: "Sales", to: "/sales" },
-  { label: "Master Data", to: "/master-data" },
-  { label: "Settings", to: "/settings" },
-  { label: "Reports", to: "/reports" },
-  { label: "Other", to: "/other" },
-];
+import type { MenuNode } from "./menu.types";
+
+export type { MenuNode };
+
+export function getMenuUrl(menu: MenuNode): string {
+  if (menu.menuType === "EXTERNAL") {
+    return menu.externalUrl ?? "#";
+  }
+
+  return menu.routePath ?? "#";
+}
+
+export function getMenuRoots(menus: MenuNode[]): MenuNode[] {
+  return [...menus].sort((a, b) => a.sortOrder - b.sortOrder);
+}

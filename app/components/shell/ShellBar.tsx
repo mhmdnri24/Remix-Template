@@ -1,129 +1,242 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Form, Link, useLocation } from "react-router";
+
 import type { SessionUser } from "~/.server/session";
+import type { MenuNode } from "./menu.types";
+
 import { BrandLogo } from "./BrandLogo";
 import { ShellIcon } from "./ShellIcon";
-
-export type NavItem = {
-  id: string;
-  label: string;
-  to: string;
-  icon?: "home" | "plus" | "spaces";
-};
-
-export type NavGroup = {
-  id: string;
-  label: string;
-  defaultOpen?: boolean;
-  items: NavItem[];
-};
 
 type Props = {
   user: Pick<SessionUser, "name" | "email">;
   title?: string;
   onMenuClick?: () => void;
-  navGroups?: NavGroup[];
-  allSpacesItem?: NavItem;
+  menus: MenuNode[];
+
+  // State navigasi dari ProtectedLayout
+  selectedMenu?: MenuNode | null;
+  menuOpen?: boolean;
+  onMenuClose?: () => void;
 };
 
-const DEFAULT_GROUPS: NavGroup[] = [
-  {
-    id: "favorites",
-    label: "Favorite Apps",
-    defaultOpen: true,
-    items: [{ id: "add-apps", label: "Add Apps", to: "/apps/add" }],
-  },
-  {
-    id: "spaces",
-    label: "My Spaces",
-    defaultOpen: true,
-    items: [
-      { id: "finance", label: "Finance", to: "/spaces/finance" },
-      { id: "supply-chain", label: "Manufacturing and Supply Chain", to: "/spaces/supply-chain" },
-      { id: "procurement", label: "Procurement", to: "/spaces/procurement" },
-      { id: "projects", label: "Project Management", to: "/spaces/projects" },
-      { id: "sales", label: "Sales", to: "/spaces/sales" },
-      { id: "other", label: "Other", to: "/spaces/other" },
-    ],
-  },
-];
-
-const DEFAULT_ALL_SPACES: NavItem = {
-  id: "all-spaces",
-  label: "All Spaces",
-  to: "/spaces",
-  icon: "spaces",
+type MenuChildrenProps = {
+  menus: MenuNode[];
+  pathname: string;
+  onNavigate: () => void;
 };
+
+function normalizePath(path: string) {
+  return path.length > 1 && path.endsWith("/")
+    ? path.slice(0, -1)
+    : path;
+}
+
+function isPathActive(
+  pathname: string,
+  routePath: string | null,
+) {
+  if (!routePath) return false;
+
+  const current = normalizePath(pathname);
+  const route = normalizePath(routePath);
+
+  return current === route || current.startsWith(`${route}/`);
+}
+
+function hasActiveChild(
+  menu: MenuNode,
+  pathname: string,
+): boolean {
+  if (isPathActive(pathname, menu.routePath)) {
+    return true;
+  }
+
+  return menu.children.some((child) =>
+    hasActiveChild(child, pathname),
+  );
+}
+
+function MenuChildren({
+  menus,
+  pathname,
+  onNavigate,
+}: MenuChildrenProps) {
+  return (
+    <ul className="fiori-nav-list">
+      {menus.map((menu) => {
+        const active = hasActiveChild(menu, pathname);
+
+        if (menu.menuType === "GROUP") {
+          return (
+            <li key={menu.id} className="fiori-nav-nested">
+              <div
+                className={`fiori-nav-item fiori-nav-parent ${
+                  active ? "is-active" : ""
+                }`}
+              >
+                {menu.menuName}
+              </div>
+
+              {menu.children.length > 0 && (
+                <MenuChildren
+                  menus={menu.children}
+                  pathname={pathname}
+                  onNavigate={onNavigate}
+                />
+              )}
+            </li>
+          );
+        }
+
+        const to =
+          menu.menuType === "EXTERNAL"
+            ? menu.externalUrl
+            : menu.routePath;
+
+        if (!to) return null;
+
+        if (menu.menuType === "EXTERNAL") {
+          return (
+            <li key={menu.id}>
+              <a
+                href={to}
+                target={menu.openInNewTab ? "_blank" : undefined}
+                rel={menu.openInNewTab ? "noreferrer" : undefined}
+                className={`fiori-nav-item ${
+                  active ? "is-active" : ""
+                }`}
+                onClick={onNavigate}
+              >
+                {menu.menuName}
+              </a>
+            </li>
+          );
+        }
+
+        return (
+          <li key={menu.id}>
+            <Link
+              to={to}
+              className={`fiori-nav-item ${
+                active ? "is-active" : ""
+              }`}
+              aria-current={active ? "page" : undefined}
+              onClick={onNavigate}
+            >
+              {menu.menuName}
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 export function ShellBar({
   user,
   title = "Home",
   onMenuClick,
-  navGroups = DEFAULT_GROUPS,
-  allSpacesItem = DEFAULT_ALL_SPACES,
+  menus,
+  selectedMenu,
+  menuOpen = false,
+  onMenuClose,
 }: Props) {
   const { pathname } = useLocation();
 
-  const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    for (const g of navGroups) {
-      if (g.defaultOpen === false) initial[g.id] = true;
-    }
-    return initial;
-  });
+
+  const [collapsed, setCollapsed] = useState<
+    Record<string, boolean>
+  >({});
 
   const menuRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
+  // Tutup menu ketika halaman berubah.
   useEffect(() => {
-    setMenuOpen(false);
+    onMenuClose?.();
     setProfileOpen(false);
   }, [pathname]);
 
+  // Tutup popover ketika klik di luar atau Escape.
   useEffect(() => {
     if (!menuOpen && !profileOpen) return;
-    const onDown = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (menuOpen && !menuRef.current?.contains(target)) setMenuOpen(false);
-      if (profileOpen && !profileRef.current?.contains(target)) setProfileOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMenuOpen(false);
+
+    const onDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+
+      if (
+        menuOpen &&
+        !menuRef.current?.contains(target)
+      ) {
+        onMenuClose?.();
+      }
+
+      if (
+        profileOpen &&
+        !profileRef.current?.contains(target)
+      ) {
         setProfileOpen(false);
       }
     };
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onMenuClose?.();
+        setProfileOpen(false);
+      }
+    };
+
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
+
     return () => {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [menuOpen, profileOpen]);
+  }, [menuOpen, profileOpen, onMenuClose]);
+
+  // Buka otomatis parent yang dipilih dari TabBar.
+  useEffect(() => {
+    if (!selectedMenu) return;
+
+    setCollapsed((prev) => ({
+      ...prev,
+      [selectedMenu.id]: false,
+    }));
+  }, [selectedMenu?.id]);
 
   const toggleGroup = (id: string) => {
-    setCollapsed((prev) => ({ ...prev, [id]: !prev[id] }));
+    setCollapsed((prev) => ({
+      ...prev,
+      [id]: !(prev[id] ?? true),
+    }));
   };
 
   const handleMenuButtonClick = () => {
     setProfileOpen(false);
-    setMenuOpen((v) => !v);
     onMenuClick?.();
   };
 
+  const handleNavigate = () => {
+    onMenuClose?.();
+  };
+
   const initials = user.name.slice(0, 2).toUpperCase();
-  const isHomeActive = pathname === "/" || pathname === "/home";
+
+  const isHomeActive =
+    pathname === "/" || pathname === "/home";
 
   return (
     <header className="fiori-shell">
+      {/* MENU BUTTON + NAVIGATION POPOVER */}
       <div className="fiori-menu-wrap" ref={menuRef}>
         <button
           type="button"
           className="fiori-sbtn"
           aria-label="Menu"
-          aria-haspopup="menu"
+          aria-haspopup="true"
           aria-expanded={menuOpen}
           onClick={handleMenuButtonClick}
         >
@@ -131,11 +244,17 @@ export function ShellBar({
         </button>
 
         {menuOpen && (
-          <nav className="fiori-nav-popover" aria-label="Navigasi utama">
+          <nav
+            className="fiori-nav-popover"
+            aria-label="Navigasi utama"
+          >
+            {/* HOME */}
             <Link
               to="/"
-              className={`fiori-nav-home ${isHomeActive ? "is-active" : ""}`}
-              onClick={() => setMenuOpen(false)}
+              className={`fiori-nav-home ${
+                isHomeActive ? "is-active" : ""
+              }`}
+              onClick={handleNavigate}
             >
               <svg
                 aria-hidden="true"
@@ -151,95 +270,210 @@ export function ShellBar({
                 <path d="m3 10 9-7 9 7" />
                 <path d="M5 9v12h14V9M9 21v-7h6v7" />
               </svg>
+
               <span>My Home</span>
             </Link>
 
+            {/* DATABASE MENUS */}
             <div className="fiori-nav-scroll">
-              {navGroups.map((group) => {
-                const isOpen = !collapsed[group.id];
+              {menus.map((parent) => {
+                const isGroup =
+                  parent.menuType === "GROUP";
+
+                const isOpen =
+                  !(collapsed[parent.id] ?? true);
+
+                const active = hasActiveChild(
+                  parent,
+                  pathname,
+                );
+
+                const selected = selectedMenu?.id === parent.id;
+
+                // Parent berupa PAGE atau EXTERNAL.
+                if (!isGroup) {
+                  const to =
+                    parent.menuType === "EXTERNAL"
+                      ? parent.externalUrl
+                      : parent.routePath;
+
+                  if (!to) return null;
+
+                  return (
+                    <div
+                      key={parent.id}
+                      className="fiori-nav-group"
+                    >
+                      {parent.menuType === "EXTERNAL" ? (
+                        <a
+                          href={to}
+                          target={
+                            parent.openInNewTab
+                              ? "_blank"
+                              : undefined
+                          }
+                          rel={
+                            parent.openInNewTab
+                              ? "noreferrer"
+                              : undefined
+                          }
+                          className={`fiori-nav-group-btn ${
+                            active ? "is-active" : ""
+                          }`}
+                          onClick={handleNavigate}
+                        >
+                          <span>{parent.menuName}</span>
+                        </a>
+                      ) : (
+                        <Link
+                          to={to}
+                          className={`fiori-nav-group-btn ${
+                            active ? "is-active" : ""
+                          }`}
+                          onClick={handleNavigate}
+                        >
+                          <span>{parent.menuName}</span>
+                        </Link>
+                      )}
+                    </div>
+                  );
+                }
+
+                // Parent berupa GROUP.
                 return (
-                  <div key={group.id} className="fiori-nav-group">
+                  <div
+                    key={parent.id}
+                    className="fiori-nav-group"
+                  >
                     <button
                       type="button"
-                      className="fiori-nav-group-btn"
+                      className={`fiori-nav-group-btn ${
+                        active || selected ? "is-active" : ""
+                      }`}
                       aria-expanded={isOpen}
-                      onClick={() => toggleGroup(group.id)}
+                      onClick={() => toggleGroup(parent.id)}
                     >
-                      <span>{group.label}</span>
-                      <ShellIcon
-                        name="chevron"
-                        size={14}
-                        strokeWidth={2.4}
-                      />
+                      <span>{parent.menuName}</span>
+
+                      <span
+                        className={`fiori-nav-chevron ${
+                          isOpen ? "is-open" : ""
+                        }`}
+                      >
+                        <ShellIcon
+                          name="chevron"
+                          size={14}
+                          strokeWidth={2.4}
+                        />
+                      </span>
                     </button>
 
-                    {isOpen && (
-                      <ul className="fiori-nav-list">
-                        {group.items.map((item) => {
-                          const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
-                          return (
-                            <li key={item.id}>
-                              <Link
-                                to={item.to}
-                                className={`fiori-nav-item ${active ? "is-active" : ""}`}
-                                aria-current={active ? "page" : undefined}
-                                onClick={() => setMenuOpen(false)}
-                              >
-                                {item.label}
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
+                    {isOpen && parent.children.length > 0 && (
+                      <MenuChildren
+                        menus={parent.children}
+                        pathname={pathname}
+                        onNavigate={handleNavigate}
+                      />
                     )}
                   </div>
                 );
               })}
             </div>
 
+            {/* FOOTER */}
             <div className="fiori-nav-footer">
               <Link
-                to={allSpacesItem.to}
-                className={`fiori-nav-footer-item ${pathname === allSpacesItem.to ? "is-active" : ""}`}
-                onClick={() => setMenuOpen(false)}
+                to="/apps"
+                className={`fiori-nav-footer-item ${
+                  pathname === "/apps" ? "is-active" : ""
+                }`}
+                onClick={handleNavigate}
               >
                 <ShellIcon name="gem" />
-                <span>{allSpacesItem.label}</span>
+                <span>All Apps</span>
               </Link>
             </div>
           </nav>
         )}
       </div>
 
-      <Link to="/" className="fiori-logo" aria-label="Beranda">
+      {/* BRAND */}
+      <Link
+        to="/"
+        className="fiori-logo"
+        aria-label="Beranda"
+      >
         <BrandLogo />
       </Link>
 
       <span className="fiori-vsep" />
 
-      <button type="button" className="fiori-home-title">
+      {/* CURRENT APPLICATION TITLE */}
+      <button
+        type="button"
+        className="fiori-home-title"
+      >
         {title}
-        <ShellIcon name="chevron" size={14} strokeWidth={3} />
+
+        <ShellIcon
+          name="chevron"
+          size={14}
+          strokeWidth={3}
+        />
       </button>
 
+      {/* RIGHT SECTION */}
       <div className="fiori-right">
-        <form className="fiori-search" role="search" onSubmit={(e) => e.preventDefault()}>
-          <button type="button" className="fiori-search-scope">
+        {/* SEARCH */}
+        <Form
+          className="fiori-search"
+          role="search"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <button
+            type="button"
+            className="fiori-search-scope"
+          >
             All
-            <ShellIcon name="chevron" size={14} strokeWidth={3} />
+
+            <ShellIcon
+              name="chevron"
+              size={14}
+              strokeWidth={3}
+            />
           </button>
+
           <span className="fiori-search-sep" />
-          <input type="text" placeholder="Search or app launch" aria-label="Search" />
-          <button type="submit" className="fiori-search-go" aria-label="Cari">
+
+          <input
+            type="text"
+            placeholder="Search or app launch"
+            aria-label="Search"
+          />
+
+          <button
+            type="submit"
+            className="fiori-search-go"
+            aria-label="Cari"
+          >
             <ShellIcon name="search" />
           </button>
-        </form>
+        </Form>
 
-        <button type="button" className="fiori-sbtn" aria-label="Notifikasi">
+        {/* NOTIFICATION */}
+        <button
+          type="button"
+          className="fiori-sbtn"
+          aria-label="Notifikasi"
+        >
           <ShellIcon name="bell" />
         </button>
 
-        <div className="fiori-profile" ref={profileRef}>
+        {/* PROFILE */}
+        <div
+          className="fiori-profile"
+          ref={profileRef}
+        >
           <button
             type="button"
             className="fiori-avatar"
@@ -247,21 +481,32 @@ export function ShellBar({
             aria-haspopup="menu"
             aria-expanded={profileOpen}
             onClick={() => {
-              setMenuOpen(false);
-              setProfileOpen((v) => !v);
+              onMenuClose?.();
+              setProfileOpen((prev) => !prev);
             }}
           >
             {initials}
           </button>
 
           {profileOpen && (
-            <div className="fiori-popover" role="menu">
+            <div
+              className="fiori-popover"
+              role="menu"
+            >
               <div className="fiori-popover-head">
                 <b>{user.name}</b>
-                {user.email && <span>{user.email}</span>}
+
+                {user.email && (
+                  <span>{user.email}</span>
+                )}
               </div>
+
               <Form method="post" action="/logout">
-                <button type="submit" className="fiori-popover-item" role="menuitem">
+                <button
+                  type="submit"
+                  className="fiori-popover-item"
+                  role="menuitem"
+                >
                   Keluar
                 </button>
               </Form>
