@@ -21,7 +21,7 @@ export function BrandLogo() {
         fill="#fff"
         letterSpacing="-.5"
       >
-        LO
+        SAP
       </text>
     </svg>
   );
