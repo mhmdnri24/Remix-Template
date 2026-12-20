@@ -7,7 +7,7 @@ import { Badge, MessageStrip, ProgressBar } from "./components/Feedback";
 import { Input, Label, SearchField, Select, Textarea } from "./components/Field";
 import { Icon } from "./components/Icon";
 import { Breadcrumb, MenuButton, Tabs } from "./components/Navigation";
-import { Dialog, ToastContainer } from "./components/Overlay";
+import { Dialog, Modal, ToastContainer } from "./components/Overlay";
 import { Checkbox, Radio, Switch } from "./components/Selection";
 
 const SAMPLE_ROWS: TableRow[] = [
@@ -27,6 +27,7 @@ const SWATCHES = [
 
 export function UiKitShowcase() {
   const [tab, setTab] = useState("overview");
+  const [open, setOpen] = useState(false);
   const [selectedList, setSelectedList] = useState("1");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [stripVisible, setStripVisible] = useState(true);
@@ -253,6 +254,12 @@ export function UiKitShowcase() {
               <Button variant="emph" onClick={() => setDialogOpen(true)}>
                 Buka Dialog
               </Button>
+              <Button variant="emph" onClick={() => setDialogOpen(true)}>
+                Buka Dialog
+              </Button>
+              <Button variant="emph" onClick={() => setOpen(true)}>
+                Buka Modal
+              </Button>
             </div>
           </div>
         </Panel>
@@ -298,6 +305,26 @@ export function UiKitShowcase() {
       >
         Apakah Anda yakin ingin menyimpan perubahan ini?
       </Dialog>
+
+
+      <Modal
+  open={open}
+  title="Detail Purchase Requisition"
+  size="lg"
+  onClose={() => setOpen(false)}
+  footer={
+    <>
+      <Button onClick={() => setOpen(false)}>Tutup</Button>
+      <Button variant="emph" onClick={()=>{}}>
+        Simpan Perubahan
+      </Button>
+    </>
+  }
+>
+ <div className="h-100">
+
+ </div>
+</Modal>
 
       <ToastContainer messages={toasts} />
     </div>
