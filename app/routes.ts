@@ -12,7 +12,7 @@ export default [
 
   // Protected: semua route di dalam layout ini wajib login
   layout("routes/protected.tsx", [
-    index("routes/home.tsx"),
+    index("routes/home/index.tsx"),
     route("ui-kit","routes/ui-kit.tsx"),
     // route("finance", "routes/finance.tsx"),
     // route("procurement", "routes/procurement.tsx"),

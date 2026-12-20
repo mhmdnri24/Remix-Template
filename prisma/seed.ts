@@ -24,7 +24,7 @@ const CONFIG = {
     email: null as string | null,
   },
 
-  effectiveDate: new Date("2026-01-01T00:00:00.000Z"),
+  effectiveDate: "2026-01-01T00:00:00.000Z",
 };
 
 // ============================================================
@@ -838,7 +838,7 @@ async function seed() {
       taxName: "PPN 11% - Demo",
       taxType: "BOTH",
       taxRate: decimal(11),
-      effectiveFrom: new Date("2022-04-01T00:00:00.000Z"),
+      effectiveFrom: "2022-04-01T00:00:00.000Z",
     },
     update: {
       taxName: "PPN 11% - Demo",
@@ -848,7 +848,7 @@ async function seed() {
     conflictOn: {
       taxCategoryId: taxCategory.id,
       taxCode: "PPN-11",
-      effectiveFrom: new Date("2022-04-01T00:00:00.000Z"),
+      effectiveFrom: "2022-04-01T00:00:00.000Z",
     },
   });
 

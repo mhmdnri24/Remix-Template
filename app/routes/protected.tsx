@@ -17,7 +17,7 @@ export default function ProtectedLayout({
 
   return (
     <>
-      <ShellBar user={user} />
+      <ShellBar user={{ name: user.fullName, email: user.email }} />
       <TabBar />
       <main className="fiori-content">
         <Outlet />

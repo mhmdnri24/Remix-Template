@@ -9,7 +9,9 @@
     "typecheck": "react-router typegen && tsc",
     "postinstall": "prisma skills sync || exit 0",
     "contract:emit": "prisma contract emit",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "db:seed:rbac": "tsx prisma/seed-rbac.ts",
+    "db:seed:menu": "tsx prisma/seed-menu.ts"
   },
   "dependencies": {
     "@prisma/orm-family-sql": "^8.0.0-rc.29",

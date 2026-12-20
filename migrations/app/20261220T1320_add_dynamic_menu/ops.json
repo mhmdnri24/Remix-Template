@@ -1,0 +1,597 @@
+[
+  {
+    "id": "table.Menu",
+    "label": "Create table \"Menu\"",
+    "summary": "Creates table \"Menu\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Menu"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Menu\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Menu\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Menu\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Menu\"",
+        "sql": "CREATE TABLE \"public\".\"Menu\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" character varying(255),\n  \"externalUrl\" character varying(500),\n  \"icon\" character varying(80),\n  \"id\" uuid NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"isVisible\" bool DEFAULT true NOT NULL,\n  \"menuCode\" character varying(40) NOT NULL,\n  \"menuName\" character varying(120) NOT NULL,\n  \"menuType\" text DEFAULT 'PAGE' NOT NULL,\n  \"openInNewTab\" bool DEFAULT false NOT NULL,\n  \"parentId\" uuid,\n  \"permissionMode\" text DEFAULT 'ANY' NOT NULL,\n  \"routePath\" character varying(255),\n  \"sortOrder\" int4 DEFAULT 0 NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Menu_menuType_check_828f242c\" CHECK (\"menuType\" IN ('GROUP', 'PAGE', 'EXTERNAL')),\n  CONSTRAINT \"Menu_permissionMode_check_34a0b585\" CHECK (\"permissionMode\" IN ('ANY', 'ALL'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Menu\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Menu\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Menu\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.MenuPermission",
+    "label": "Create table \"MenuPermission\"",
+    "summary": "Creates table \"MenuPermission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MenuPermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MenuPermission\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MenuPermission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MenuPermission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MenuPermission\"",
+        "sql": "CREATE TABLE \"public\".\"MenuPermission\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"menuId\" uuid NOT NULL,\n  \"permissionId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MenuPermission\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MenuPermission\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MenuPermission\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Menu.Menu_menuCode_key",
+    "label": "Add unique constraint on \"Menu\" (menuCode)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Menu_menuCode_key",
+        "table": "Menu"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Menu_menuCode_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Menu_menuCode_key",
+          "public",
+          "\"public\".\"Menu\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Menu_menuCode_key\" on \"Menu\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Menu_menuCode_key\"",
+        "sql": "ALTER TABLE \"public\".\"Menu\" ADD CONSTRAINT \"Menu_menuCode_key\" UNIQUE (\"menuCode\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Menu_menuCode_key\" exists on (menuCode)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Menu_menuCode_key",
+          "public",
+          "\"public\".\"Menu\"",
+          "u",
+          "[\"menuCode\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.MenuPermission.MenuPermission_menuId_permissionId_key",
+    "label": "Add unique constraint on \"MenuPermission\" (menuId, permissionId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "MenuPermission_menuId_permissionId_key",
+        "table": "MenuPermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MenuPermission_menuId_permissionId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MenuPermission_menuId_permissionId_key",
+          "public",
+          "\"public\".\"MenuPermission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MenuPermission_menuId_permissionId_key\" on \"MenuPermission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"MenuPermission_menuId_permissionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"MenuPermission\" ADD CONSTRAINT \"MenuPermission_menuId_permissionId_key\" UNIQUE (\"menuId\", \"permissionId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"MenuPermission_menuId_permissionId_key\" exists on (menuId, permissionId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "MenuPermission_menuId_permissionId_key",
+          "public",
+          "\"public\".\"MenuPermission\"",
+          "u",
+          "[\"menuId\",\"permissionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Menu.Menu_isActive_isVisible_idx_ca097ea4",
+    "label": "Create index \"Menu_isActive_isVisible_idx_ca097ea4\" on \"Menu\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Menu_isActive_isVisible_idx_ca097ea4",
+        "table": "Menu"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Menu_isActive_isVisible_idx_ca097ea4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Menu_isActive_isVisible_idx_ca097ea4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Menu_isActive_isVisible_idx_ca097ea4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Menu_isActive_isVisible_idx_ca097ea4\"",
+        "sql": "CREATE INDEX \"Menu_isActive_isVisible_idx_ca097ea4\" ON \"public\".\"Menu\" (\"isActive\", \"isVisible\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Menu_isActive_isVisible_idx_ca097ea4\" exists on \"Menu\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Menu_isActive_isVisible_idx_ca097ea4\"",
+          "i",
+          "I",
+          "\"public\".\"Menu\"",
+          "btree",
+          "[\"isActive\",\"isVisible\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Menu.Menu_parentId_idx_6a68f597",
+    "label": "Create index \"Menu_parentId_idx_6a68f597\" on \"Menu\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Menu_parentId_idx_6a68f597",
+        "table": "Menu"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Menu_parentId_idx_6a68f597\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Menu_parentId_idx_6a68f597\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Menu_parentId_idx_6a68f597\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Menu_parentId_idx_6a68f597\"",
+        "sql": "CREATE INDEX \"Menu_parentId_idx_6a68f597\" ON \"public\".\"Menu\" (\"parentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Menu_parentId_idx_6a68f597\" exists on \"Menu\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Menu_parentId_idx_6a68f597\"",
+          "i",
+          "I",
+          "\"public\".\"Menu\"",
+          "btree",
+          "[\"parentId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Menu.Menu_parentId_sortOrder_idx_3d693f96",
+    "label": "Create index \"Menu_parentId_sortOrder_idx_3d693f96\" on \"Menu\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Menu_parentId_sortOrder_idx_3d693f96",
+        "table": "Menu"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Menu_parentId_sortOrder_idx_3d693f96\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Menu_parentId_sortOrder_idx_3d693f96\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Menu_parentId_sortOrder_idx_3d693f96\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Menu_parentId_sortOrder_idx_3d693f96\"",
+        "sql": "CREATE INDEX \"Menu_parentId_sortOrder_idx_3d693f96\" ON \"public\".\"Menu\" (\"parentId\", \"sortOrder\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Menu_parentId_sortOrder_idx_3d693f96\" exists on \"Menu\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Menu_parentId_sortOrder_idx_3d693f96\"",
+          "i",
+          "I",
+          "\"public\".\"Menu\"",
+          "btree",
+          "[\"parentId\",\"sortOrder\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MenuPermission.MenuPermission_menuId_idx_261f575e",
+    "label": "Create index \"MenuPermission_menuId_idx_261f575e\" on \"MenuPermission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MenuPermission_menuId_idx_261f575e",
+        "table": "MenuPermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MenuPermission_menuId_idx_261f575e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MenuPermission_menuId_idx_261f575e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MenuPermission_menuId_idx_261f575e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MenuPermission_menuId_idx_261f575e\"",
+        "sql": "CREATE INDEX \"MenuPermission_menuId_idx_261f575e\" ON \"public\".\"MenuPermission\" (\"menuId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MenuPermission_menuId_idx_261f575e\" exists on \"MenuPermission\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MenuPermission_menuId_idx_261f575e\"",
+          "i",
+          "I",
+          "\"public\".\"MenuPermission\"",
+          "btree",
+          "[\"menuId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MenuPermission.MenuPermission_permissionId_idx_f46fcdf5",
+    "label": "Create index \"MenuPermission_permissionId_idx_f46fcdf5\" on \"MenuPermission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MenuPermission_permissionId_idx_f46fcdf5",
+        "table": "MenuPermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MenuPermission_permissionId_idx_f46fcdf5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MenuPermission_permissionId_idx_f46fcdf5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MenuPermission_permissionId_idx_f46fcdf5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MenuPermission_permissionId_idx_f46fcdf5\"",
+        "sql": "CREATE INDEX \"MenuPermission_permissionId_idx_f46fcdf5\" ON \"public\".\"MenuPermission\" (\"permissionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MenuPermission_permissionId_idx_f46fcdf5\" exists on \"MenuPermission\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MenuPermission_permissionId_idx_f46fcdf5\"",
+          "i",
+          "I",
+          "\"public\".\"MenuPermission\"",
+          "btree",
+          "[\"permissionId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Menu.Menu_parentId_fkey",
+    "label": "Add foreign key \"Menu_parentId_fkey\" on \"Menu\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Menu_parentId_fkey",
+        "table": "Menu"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Menu_parentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Menu_parentId_fkey",
+          "public",
+          "\"public\".\"Menu\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Menu_parentId_fkey\" on \"Menu\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Menu_parentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Menu\"\nADD CONSTRAINT \"Menu_parentId_fkey\"\nFOREIGN KEY (\"parentId\")\nREFERENCES \"public\".\"Menu\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Menu_parentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Menu_parentId_fkey",
+          "public",
+          "\"public\".\"Menu\"",
+          "f",
+          "[\"parentId\"]",
+          "\"public\".\"Menu\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MenuPermission.MenuPermission_menuId_fkey",
+    "label": "Add foreign key \"MenuPermission_menuId_fkey\" on \"MenuPermission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MenuPermission_menuId_fkey",
+        "table": "MenuPermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MenuPermission_menuId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MenuPermission_menuId_fkey",
+          "public",
+          "\"public\".\"MenuPermission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MenuPermission_menuId_fkey\" on \"MenuPermission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MenuPermission_menuId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MenuPermission\"\nADD CONSTRAINT \"MenuPermission_menuId_fkey\"\nFOREIGN KEY (\"menuId\")\nREFERENCES \"public\".\"Menu\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MenuPermission_menuId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MenuPermission_menuId_fkey",
+          "public",
+          "\"public\".\"MenuPermission\"",
+          "f",
+          "[\"menuId\"]",
+          "\"public\".\"Menu\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MenuPermission.MenuPermission_permissionId_fkey",
+    "label": "Add foreign key \"MenuPermission_permissionId_fkey\" on \"MenuPermission\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MenuPermission_permissionId_fkey",
+        "table": "MenuPermission"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MenuPermission_permissionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MenuPermission_permissionId_fkey",
+          "public",
+          "\"public\".\"MenuPermission\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MenuPermission_permissionId_fkey\" on \"MenuPermission\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MenuPermission_permissionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MenuPermission\"\nADD CONSTRAINT \"MenuPermission_permissionId_fkey\"\nFOREIGN KEY (\"permissionId\")\nREFERENCES \"public\".\"permissions\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MenuPermission_permissionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MenuPermission_permissionId_fkey",
+          "public",
+          "\"public\".\"MenuPermission\"",
+          "f",
+          "[\"permissionId\"]",
+          "\"public\".\"permissions\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

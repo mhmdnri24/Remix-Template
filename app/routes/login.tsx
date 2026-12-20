@@ -1,11 +1,7 @@
 import { data, Form, redirect, useActionData, useSearchParams } from "react-router";
 import type { ActionFunctionArgs, LoaderFunctionArgs, MetaFunction } from "react-router";
-import {
-  createUserSession,
-  getUser,
-  safeRedirect,
-  verifyLogin,
-} from "~/.server/session";
+import { createUserSession, getUser, safeRedirect } from "~/.server/session";
+import { verifyUserCredentials } from "~/.server/auth";
 
 export const meta: MetaFunction = () => {
   return [{ title: "Masuk" }];
@@ -26,12 +22,11 @@ export async function action({ request }: ActionFunctionArgs) {
     return data({ error: "Email dan password wajib diisi." }, { status: 400 });
   }
 
-  const user = await verifyLogin(email, password);
-  if (!user) {
-    return data({ error: "Email atau password salah." }, { status: 401 });
-  }
-
-  return createUserSession(user, redirectTo);
+  const user = await verifyUserCredentials(email, password);
+if (!user) {
+  return data({ error: "Email atau password salah." }, { status: 401 });
+}
+return createUserSession(user, request, redirectTo);
 }
 
 export default function Login() {

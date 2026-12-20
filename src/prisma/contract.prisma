@@ -93,6 +93,17 @@ enum SessionStatus {
   EXPIRED
 }
 
+enum MenuType {
+  GROUP
+  PAGE
+  EXTERNAL
+}
+
+enum MenuPermissionMode {
+  ANY
+  ALL
+}
+
 // ============================================================
 // COMPANY & ORGANIZATION
 // ============================================================
@@ -951,4 +962,61 @@ model AuditLog {
   @@index([module, entityName, entityId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+model MenuPermission {
+  id           Uuid     @id @onCreate(uuid())
+
+  menuId       Uuid
+  permissionId Uuid
+
+  createdAt    DateTime @default(now()) @onCreate(now())
+
+  menu         Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([menuId, permissionId])
+  @@index([permissionId])
+}
+ 
+ model Menu {
+  id          Uuid     @id @onCreate(uuid())
+  parentId    Uuid?
+
+  menuCode   String(storage: varchar, length: 40) @unique
+  menuName   String(storage: varchar, length: 120)
+
+  menuType    MenuType @default(PAGE)
+
+  routePath   String(storage: varchar, length: 255)?
+  externalUrl String(storage: varchar, length: 500)?
+
+  icon        String(storage: varchar, length: 80)?
+  description String(storage: varchar, length: 255)?
+
+  sortOrder   Int      @default(0)
+
+  permissionMode MenuPermissionMode @default(ANY)
+
+  isVisible   Boolean  @default(true)
+  isActive    Boolean  @default(true)
+
+  openInNewTab Boolean @default(false)
+
+  createdAt   DateTime @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  parent      Menu?  @relation(
+    "MenuHierarchy",
+    fields: [parentId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  children    Menu[] @relation("MenuHierarchy")
+
+  permissions MenuPermission[]
+
+  @@index([parentId, sortOrder])
+  @@index([isActive, isVisible])
 }

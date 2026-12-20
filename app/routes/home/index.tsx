@@ -5,6 +5,7 @@ import { AgGridReact } from "ag-grid-react";
 import "~/lib/ag-grid"; // pastikan ModuleRegistry dijalankan
 import PurchaseRequisitionsPage from "~/components/manual/PurchaseRequisitionsPage";
 
+export { loader } from "./index.server";
 export function meta() {
   return [{ title: "Home" }];
 }
