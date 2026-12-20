@@ -1,3 +1,20 @@
-import { type RouteConfig, index } from "@react-router/dev/routes";
+import {
+  type RouteConfig,
+  index,
+  layout,
+  route,
+} from "@react-router/dev/routes";
 
-export default [index("routes/home.tsx")] satisfies RouteConfig;
+export default [
+  // Public
+  route("login", "routes/login.tsx"),
+  route("logout", "routes/logout.tsx"),
+
+  // Protected: semua route di dalam layout ini wajib login
+  layout("routes/protected.tsx", [
+    index("routes/home.tsx"),
+    route("ui-kit","routes/ui-kit.tsx"),
+    // route("finance", "routes/finance.tsx"),
+    // route("procurement", "routes/procurement.tsx"),
+  ]),
+] satisfies RouteConfig;
