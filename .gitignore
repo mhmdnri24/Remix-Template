@@ -5,3 +5,10 @@
 # React Router
 /.react-router/
 /build/
+node_modules/
+dist/
+
+.agents/
+.claude/
+.cursor/
+.devin/
