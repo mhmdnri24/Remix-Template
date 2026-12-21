@@ -1,0 +1,2237 @@
+[
+  {
+    "id": "renameTable.quotation_comparison_lines",
+    "label": "Rename table \"quotation_comparison_lines\" to \"QuotationComparisonLine\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"quotation_comparison_lines\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"quotation_comparison_lines\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"quotation_comparison_lines\""
+        }
+      },
+      {
+        "description": "ensure table \"QuotationComparisonLine\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"QuotationComparisonLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename table \"quotation_comparison_lines\" to \"QuotationComparisonLine\"",
+        "sql": "ALTER TABLE \"public\".\"quotation_comparison_lines\" RENAME TO \"QuotationComparisonLine\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"QuotationComparisonLine\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"QuotationComparisonLine\""
+        }
+      },
+      {
+        "description": "verify table \"quotation_comparison_lines\" no longer exists",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"quotation_comparison_lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"quotation_comparison_lines\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "primaryKey.public.QuotationComparisonLine.quotation_comparison_lines_pkey.rename",
+    "label": "Rename primary key \"quotation_comparison_lines_pkey\" to \"QuotationComparisonLine_pkey\" on \"QuotationComparisonLine\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "primaryKey",
+        "name": "QuotationComparisonLine_pkey",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"quotation_comparison_lines_pkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "quotation_comparison_lines_pkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"quotation_comparison_lines_pkey\" on \"QuotationComparisonLine\""
+        }
+      },
+      {
+        "description": "ensure constraint \"QuotationComparisonLine_pkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuotationComparisonLine_pkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"QuotationComparisonLine_pkey\" on \"QuotationComparisonLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename primary key \"quotation_comparison_lines_pkey\" to \"QuotationComparisonLine_pkey\"",
+        "sql": "ALTER TABLE \"public\".\"QuotationComparisonLine\" RENAME CONSTRAINT \"quotation_comparison_lines_pkey\" TO \"QuotationComparisonLine_pkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"QuotationComparisonLine_pkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuotationComparisonLine_pkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"QuotationComparisonLine_pkey\" on \"QuotationComparisonLine\""
+        }
+      },
+      {
+        "description": "verify constraint \"quotation_comparison_lines_pkey\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "quotation_comparison_lines_pkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"quotation_comparison_lines_pkey\" on \"QuotationComparisonLine\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.public.QuotationComparisonLine.quotation_comparison_lines_comparisonId_fkey.rename",
+    "label": "Rename foreign key \"quotation_comparison_lines_comparisonId_fkey\" to \"QuotationComparisonLine_comparisonId_fkey\" on \"QuotationComparisonLine\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "QuotationComparisonLine_comparisonId_fkey",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"quotation_comparison_lines_comparisonId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "quotation_comparison_lines_comparisonId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"quotation_comparison_lines_comparisonId_fkey\" on \"QuotationComparisonLine\""
+        }
+      },
+      {
+        "description": "ensure constraint \"QuotationComparisonLine_comparisonId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuotationComparisonLine_comparisonId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"QuotationComparisonLine_comparisonId_fkey\" on \"QuotationComparisonLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename foreign key \"quotation_comparison_lines_comparisonId_fkey\" to \"QuotationComparisonLine_comparisonId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"QuotationComparisonLine\" RENAME CONSTRAINT \"quotation_comparison_lines_comparisonId_fkey\" TO \"QuotationComparisonLine_comparisonId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"QuotationComparisonLine_comparisonId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuotationComparisonLine_comparisonId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"QuotationComparisonLine_comparisonId_fkey\" on \"QuotationComparisonLine\""
+        }
+      },
+      {
+        "description": "verify constraint \"quotation_comparison_lines_comparisonId_fkey\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "quotation_comparison_lines_comparisonId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"quotation_comparison_lines_comparisonId_fkey\" on \"QuotationComparisonLine\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.public.QuotationComparisonLine.quotation_comparison_lines_requisitionLineId_fkey.rename",
+    "label": "Rename foreign key \"quotation_comparison_lines_requisitionLineId_fkey\" to \"QuotationComparisonLine_requisitionLineId_fkey\" on \"QuotationComparisonLine\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "QuotationComparisonLine_requisitionLineId_fkey",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"quotation_comparison_lines_requisitionLineId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "quotation_comparison_lines_requisitionLineId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"quotation_comparison_lines_requisitionLineId_fkey\" on \"QuotationComparisonLine\""
+        }
+      },
+      {
+        "description": "ensure constraint \"QuotationComparisonLine_requisitionLineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuotationComparisonLine_requisitionLineId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"QuotationComparisonLine_requisitionLineId_fkey\" on \"QuotationComparisonLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename foreign key \"quotation_comparison_lines_requisitionLineId_fkey\" to \"QuotationComparisonLine_requisitionLineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"QuotationComparisonLine\" RENAME CONSTRAINT \"quotation_comparison_lines_requisitionLineId_fkey\" TO \"QuotationComparisonLine_requisitionLineId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"QuotationComparisonLine_requisitionLineId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuotationComparisonLine_requisitionLineId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"QuotationComparisonLine_requisitionLineId_fkey\" on \"QuotationComparisonLine\""
+        }
+      },
+      {
+        "description": "verify constraint \"quotation_comparison_lines_requisitionLineId_fkey\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "quotation_comparison_lines_requisitionLineId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"quotation_comparison_lines_requisitionLineId_fkey\" on \"QuotationComparisonLine\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.public.QuotationComparisonLine.quotation_comparison_lines_vendorQuotationLineId_fkey.rename",
+    "label": "Rename foreign key \"quotation_comparison_lines_vendorQuotationLineId_fkey\" to \"QuotationComparisonLine_vendorQuotationLineId_fkey\" on \"QuotationComparisonLine\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "QuotationComparisonLine_vendorQuotationLineId_fkey",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"quotation_comparison_lines_vendorQuotationLineId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "quotation_comparison_lines_vendorQuotationLineId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"quotation_comparison_lines_vendorQuotationLineId_fkey\" on \"QuotationComparisonLine\""
+        }
+      },
+      {
+        "description": "ensure constraint \"QuotationComparisonLine_vendorQuotationLineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuotationComparisonLine_vendorQuotationLineId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"QuotationComparisonLine_vendorQuotationLineId_fkey\" on \"QuotationComparisonLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename foreign key \"quotation_comparison_lines_vendorQuotationLineId_fkey\" to \"QuotationComparisonLine_vendorQuotationLineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"QuotationComparisonLine\" RENAME CONSTRAINT \"quotation_comparison_lines_vendorQuotationLineId_fkey\" TO \"QuotationComparisonLine_vendorQuotationLineId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"QuotationComparisonLine_vendorQuotationLineId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "QuotationComparisonLine_vendorQuotationLineId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"QuotationComparisonLine_vendorQuotationLineId_fkey\" on \"QuotationComparisonLine\""
+        }
+      },
+      {
+        "description": "verify constraint \"quotation_comparison_lines_vendorQuotationLineId_fkey\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "quotation_comparison_lines_vendorQuotationLineId_fkey",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"quotation_comparison_lines_vendorQuotationLineId_fkey\" on \"QuotationComparisonLine\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.public.QuotationComparisonLine.quotation_comparison_lines_comparisonId_idx_88e4a45e.rename",
+    "label": "Rename index \"quotation_comparison_lines_comparisonId_idx_88e4a45e\" to \"QuotationComparisonLine_comparisonId_idx_88e4a45e\" on \"QuotationComparisonLine\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "QuotationComparisonLine_comparisonId_idx_88e4a45e",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"quotation_comparison_lines_comparisonId_idx_88e4a45e\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"quotation_comparison_lines_comparisonId_idx_88e4a45e\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"quotation_comparison_lines_comparisonId_idx_88e4a45e\""
+        }
+      },
+      {
+        "description": "ensure index \"QuotationComparisonLine_comparisonId_idx_88e4a45e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuotationComparisonLine_comparisonId_idx_88e4a45e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"QuotationComparisonLine_comparisonId_idx_88e4a45e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename index \"quotation_comparison_lines_comparisonId_idx_88e4a45e\" to \"QuotationComparisonLine_comparisonId_idx_88e4a45e\"",
+        "sql": "ALTER INDEX \"public\".\"quotation_comparison_lines_comparisonId_idx_88e4a45e\" RENAME TO \"QuotationComparisonLine_comparisonId_idx_88e4a45e\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"QuotationComparisonLine_comparisonId_idx_88e4a45e\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"QuotationComparisonLine_comparisonId_idx_88e4a45e\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"QuotationComparisonLine_comparisonId_idx_88e4a45e\""
+        }
+      },
+      {
+        "description": "verify index \"quotation_comparison_lines_comparisonId_idx_88e4a45e\" no longer exists",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"quotation_comparison_lines_comparisonId_idx_88e4a45e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"quotation_comparison_lines_comparisonId_idx_88e4a45e\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "renameColumn.QuotationComparisonLine.evaluationRemarks",
+    "label": "Rename column \"QuotationComparisonLine\".\"evaluationRemarks\" to \"remarks\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "remarks",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"evaluationRemarks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "QuotationComparisonLine",
+          "evaluationRemarks"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"evaluationRemarks\" on \"QuotationComparisonLine\""
+        }
+      },
+      {
+        "description": "ensure column \"remarks\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "QuotationComparisonLine",
+          "remarks"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"remarks\" on \"QuotationComparisonLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"evaluationRemarks\" to \"remarks\"",
+        "sql": "ALTER TABLE \"public\".\"QuotationComparisonLine\" RENAME COLUMN \"evaluationRemarks\" TO \"remarks\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"remarks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "QuotationComparisonLine",
+          "remarks"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"remarks\" on \"QuotationComparisonLine\""
+        }
+      },
+      {
+        "description": "verify column \"evaluationRemarks\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "QuotationComparisonLine",
+          "evaluationRemarks"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"evaluationRemarks\" on \"QuotationComparisonLine\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.BankReconciliationMatch.BankReconciliationMatch_reconciliationId_statementLineId_cashTr",
+    "label": "Drop constraint \"BankReconciliationMatch_reconciliationId_statementLineId_cashTr\" on \"BankReconciliationMatch\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "BankReconciliationMatch_reconciliationId_statementLineId_cashTr",
+        "table": "BankReconciliationMatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"BankReconciliationMatch_reconciliationId_statementLineId_cashTr\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BankReconciliationMatch_reconciliationId_statementLineId_cashTr",
+          "public",
+          "\"public\".\"BankReconciliationMatch\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"BankReconciliationMatch_reconciliationId_statementLineId_cashTr\" on \"BankReconciliationMatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"BankReconciliationMatch_reconciliationId_statementLineId_cashTr\"",
+        "sql": "ALTER TABLE \"public\".\"BankReconciliationMatch\" DROP CONSTRAINT \"BankReconciliationMatch_reconciliationId_statementLineId_cashTr\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"BankReconciliationMatch_reconciliationId_statementLineId_cashTr\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BankReconciliationMatch_reconciliationId_statementLineId_cashTr",
+          "public",
+          "\"public\".\"BankReconciliationMatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"BankReconciliationMatch_reconciliationId_statementLineId_cashTr\" on \"BankReconciliationMatch\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.JournalEntry.JournalEntry_sourceModule_sourceType_sourceId_key",
+    "label": "Drop constraint \"JournalEntry_sourceModule_sourceType_sourceId_key\" on \"JournalEntry\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "JournalEntry_sourceModule_sourceType_sourceId_key",
+        "table": "JournalEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"JournalEntry_sourceModule_sourceType_sourceId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "JournalEntry_sourceModule_sourceType_sourceId_key",
+          "public",
+          "\"public\".\"JournalEntry\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"JournalEntry_sourceModule_sourceType_sourceId_key\" on \"JournalEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"JournalEntry_sourceModule_sourceType_sourceId_key\"",
+        "sql": "ALTER TABLE \"public\".\"JournalEntry\" DROP CONSTRAINT \"JournalEntry_sourceModule_sourceType_sourceId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"JournalEntry_sourceModule_sourceType_sourceId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "JournalEntry_sourceModule_sourceType_sourceId_key",
+          "public",
+          "\"public\".\"JournalEntry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"JournalEntry_sourceModule_sourceType_sourceId_key\" on \"JournalEntry\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.BankReconciliationMatch.BankReconciliationMatch_cashTransactionId_idx_5fa0efe1",
+    "label": "Drop index \"BankReconciliationMatch_cashTransactionId_idx_5fa0efe1\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BankReconciliationMatch_cashTransactionId_idx_5fa0efe1",
+        "table": "BankReconciliationMatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BankReconciliationMatch_cashTransactionId_idx_5fa0efe1\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BankReconciliationMatch_cashTransactionId_idx_5fa0efe1\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"BankReconciliationMatch_cashTransactionId_idx_5fa0efe1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"BankReconciliationMatch_cashTransactionId_idx_5fa0efe1\"",
+        "sql": "DROP INDEX \"public\".\"BankReconciliationMatch_cashTransactionId_idx_5fa0efe1\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BankReconciliationMatch_cashTransactionId_idx_5fa0efe1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BankReconciliationMatch_cashTransactionId_idx_5fa0efe1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BankReconciliationMatch_cashTransactionId_idx_5fa0efe1\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.BankReconciliationMatch.BankReconciliationMatch_statementLineId_idx_750342a1",
+    "label": "Drop index \"BankReconciliationMatch_statementLineId_idx_750342a1\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "BankReconciliationMatch_statementLineId_idx_750342a1",
+        "table": "BankReconciliationMatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BankReconciliationMatch_statementLineId_idx_750342a1\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BankReconciliationMatch_statementLineId_idx_750342a1\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"BankReconciliationMatch_statementLineId_idx_750342a1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"BankReconciliationMatch_statementLineId_idx_750342a1\"",
+        "sql": "DROP INDEX \"public\".\"BankReconciliationMatch_statementLineId_idx_750342a1\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BankReconciliationMatch_statementLineId_idx_750342a1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"BankReconciliationMatch_statementLineId_idx_750342a1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BankReconciliationMatch_statementLineId_idx_750342a1\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.QuotationComparisonLine.quotation_comparison_lines_requisitionLineId_idx_94fa5fd3",
+    "label": "Drop index \"quotation_comparison_lines_requisitionLineId_idx_94fa5fd3\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "quotation_comparison_lines_requisitionLineId_idx_94fa5fd3",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"quotation_comparison_lines_requisitionLineId_idx_94fa5fd3\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"quotation_comparison_lines_requisitionLineId_idx_94fa5fd3\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"quotation_comparison_lines_requisitionLineId_idx_94fa5fd3\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"quotation_comparison_lines_requisitionLineId_idx_94fa5fd3\"",
+        "sql": "DROP INDEX \"public\".\"quotation_comparison_lines_requisitionLineId_idx_94fa5fd3\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"quotation_comparison_lines_requisitionLineId_idx_94fa5fd3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"quotation_comparison_lines_requisitionLineId_idx_94fa5fd3\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"quotation_comparison_lines_requisitionLineId_idx_94fa5fd3\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.QuotationComparisonLine.quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6",
+    "label": "Drop index \"quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6\"",
+        "sql": "DROP INDEX \"public\".\"quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBillLine.taxCodeId",
+    "label": "Add column \"taxCodeId\" to \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "taxCodeId",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"taxCodeId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "taxCodeId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"taxCodeId\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"taxCodeId\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\" ADD COLUMN \"taxCodeId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"taxCodeId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "taxCodeId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"taxCodeId\" on \"ApBillLine\""
+        }
+      },
+      {
+        "description": "verify column \"taxCodeId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "taxCodeId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBillLine.taxRate",
+    "label": "Add column \"taxRate\" to \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "taxRate",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"taxRate\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "taxRate"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"taxRate\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"taxRate\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\" ADD COLUMN \"taxRate\" numeric(8,4) DEFAULT '0'::numeric(8,4) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"taxRate\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "taxRate"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"taxRate\" on \"ApBillLine\""
+        }
+      },
+      {
+        "description": "verify column \"taxRate\" has type \"numeric(8,4)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "taxRate",
+          "numeric(8,4)"
+        ]
+      },
+      {
+        "description": "verify column \"taxRate\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "taxRate",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ArInvoiceLine.taxCodeId",
+    "label": "Add column \"taxCodeId\" to \"ArInvoiceLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "taxCodeId",
+        "table": "ArInvoiceLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"taxCodeId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ArInvoiceLine",
+          "taxCodeId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"taxCodeId\" on \"ArInvoiceLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"taxCodeId\"",
+        "sql": "ALTER TABLE \"public\".\"ArInvoiceLine\" ADD COLUMN \"taxCodeId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"taxCodeId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ArInvoiceLine",
+          "taxCodeId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"taxCodeId\" on \"ArInvoiceLine\""
+        }
+      },
+      {
+        "description": "verify column \"taxCodeId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ArInvoiceLine",
+          "taxCodeId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ArInvoiceLine.taxRate",
+    "label": "Add column \"taxRate\" to \"ArInvoiceLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "taxRate",
+        "table": "ArInvoiceLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"taxRate\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ArInvoiceLine",
+          "taxRate"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"taxRate\" on \"ArInvoiceLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"taxRate\"",
+        "sql": "ALTER TABLE \"public\".\"ArInvoiceLine\" ADD COLUMN \"taxRate\" numeric(8,4) DEFAULT '0'::numeric(8,4) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"taxRate\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ArInvoiceLine",
+          "taxRate"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"taxRate\" on \"ArInvoiceLine\""
+        }
+      },
+      {
+        "description": "verify column \"taxRate\" has type \"numeric(8,4)\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ArInvoiceLine",
+          "taxRate",
+          "numeric(8,4)"
+        ]
+      },
+      {
+        "description": "verify column \"taxRate\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ArInvoiceLine",
+          "taxRate",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.JournalEntry.createdById",
+    "label": "Add column createdById to JournalEntry",
+    "summary": "Adds column createdById to table JournalEntry",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "createdById",
+        "table": "JournalEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"createdById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "JournalEntry",
+          "createdById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"createdById\" on \"JournalEntry\""
+        }
+      },
+      {
+        "description": "ensure table \"JournalEntry\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"JournalEntry\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "JournalEntry",
+            "column": "createdById",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"createdById\"",
+        "sql": "ALTER TABLE \"public\".\"JournalEntry\" ADD COLUMN \"createdById\" uuid NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"createdById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "JournalEntry",
+          "createdById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"createdById\" on \"JournalEntry\""
+        }
+      },
+      {
+        "description": "verify column \"createdById\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "JournalEntry",
+          "createdById",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"createdById\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "JournalEntry",
+          "createdById",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.BankReconciliationMatch.BankReconciliationMatch_cashTransactionId_key",
+    "label": "Add unique constraint on \"BankReconciliationMatch\" (cashTransactionId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "BankReconciliationMatch_cashTransactionId_key",
+        "table": "BankReconciliationMatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"BankReconciliationMatch_cashTransactionId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BankReconciliationMatch_cashTransactionId_key",
+          "public",
+          "\"public\".\"BankReconciliationMatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"BankReconciliationMatch_cashTransactionId_key\" on \"BankReconciliationMatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"BankReconciliationMatch_cashTransactionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"BankReconciliationMatch\" ADD CONSTRAINT \"BankReconciliationMatch_cashTransactionId_key\" UNIQUE (\"cashTransactionId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"BankReconciliationMatch_cashTransactionId_key\" exists on (cashTransactionId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "BankReconciliationMatch_cashTransactionId_key",
+          "public",
+          "\"public\".\"BankReconciliationMatch\"",
+          "u",
+          "[\"cashTransactionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.BankReconciliationMatch.BankReconciliationMatch_statementLineId_key",
+    "label": "Add unique constraint on \"BankReconciliationMatch\" (statementLineId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "BankReconciliationMatch_statementLineId_key",
+        "table": "BankReconciliationMatch"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"BankReconciliationMatch_statementLineId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "BankReconciliationMatch_statementLineId_key",
+          "public",
+          "\"public\".\"BankReconciliationMatch\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"BankReconciliationMatch_statementLineId_key\" on \"BankReconciliationMatch\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"BankReconciliationMatch_statementLineId_key\"",
+        "sql": "ALTER TABLE \"public\".\"BankReconciliationMatch\" ADD CONSTRAINT \"BankReconciliationMatch_statementLineId_key\" UNIQUE (\"statementLineId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"BankReconciliationMatch_statementLineId_key\" exists on (statementLineId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "BankReconciliationMatch_statementLineId_key",
+          "public",
+          "\"public\".\"BankReconciliationMatch\"",
+          "u",
+          "[\"statementLineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.InventoryCostTransaction.InventoryCostTransaction_sourceType_check_4ea2db1f",
+    "label": "Add check constraint \"InventoryCostTransaction_sourceType_check_4ea2db1f\" on \"InventoryCostTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "InventoryCostTransaction_sourceType_check_4ea2db1f",
+        "table": "InventoryCostTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"InventoryCostTransaction_sourceType_check_4ea2db1f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "InventoryCostTransaction_sourceType_check_4ea2db1f",
+          "public",
+          "\"public\".\"InventoryCostTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"InventoryCostTransaction_sourceType_check_4ea2db1f\" on \"InventoryCostTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"InventoryCostTransaction_sourceType_check_4ea2db1f\"",
+        "sql": "ALTER TABLE \"public\".\"InventoryCostTransaction\" ADD CONSTRAINT \"InventoryCostTransaction_sourceType_check_4ea2db1f\" CHECK (\"sourceType\" IN ('PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'INVENTORY_ISSUE', 'INVENTORY_RECEIPT', 'INVENTORY_ADJUSTMENT', 'INVENTORY_TRANSFER', 'STOCK_OPNAME', 'PRODUCTION_ORDER'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"InventoryCostTransaction_sourceType_check_4ea2db1f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "InventoryCostTransaction_sourceType_check_4ea2db1f",
+          "public",
+          "\"public\".\"InventoryCostTransaction\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.InventoryCostTransaction.InventoryCostTransaction_transactionType_check_3e21c6ad",
+    "label": "Add check constraint \"InventoryCostTransaction_transactionType_check_3e21c6ad\" on \"InventoryCostTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "InventoryCostTransaction_transactionType_check_3e21c6ad",
+        "table": "InventoryCostTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"InventoryCostTransaction_transactionType_check_3e21c6ad\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "InventoryCostTransaction_transactionType_check_3e21c6ad",
+          "public",
+          "\"public\".\"InventoryCostTransaction\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"InventoryCostTransaction_transactionType_check_3e21c6ad\" on \"InventoryCostTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"InventoryCostTransaction_transactionType_check_3e21c6ad\"",
+        "sql": "ALTER TABLE \"public\".\"InventoryCostTransaction\" ADD CONSTRAINT \"InventoryCostTransaction_transactionType_check_3e21c6ad\" CHECK (\"transactionType\" IN ('RECEIPT', 'ISSUE', 'ADJUSTMENT', 'TRANSFER_IN', 'TRANSFER_OUT', 'PRODUCTION_ISSUE', 'PRODUCTION_COMPLETION', 'PURCHASE_RETURN'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"InventoryCostTransaction_transactionType_check_3e21c6ad\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "InventoryCostTransaction_transactionType_check_3e21c6ad",
+          "public",
+          "\"public\".\"InventoryCostTransaction\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.JournalEntry.JournalEntry_companyId_sourceModule_sourceType_sourceId_key",
+    "label": "Add unique constraint on \"JournalEntry\" (companyId, sourceModule, sourceType, sourceId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "JournalEntry_companyId_sourceModule_sourceType_sourceId_key",
+        "table": "JournalEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"JournalEntry_companyId_sourceModule_sourceType_sourceId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "JournalEntry_companyId_sourceModule_sourceType_sourceId_key",
+          "public",
+          "\"public\".\"JournalEntry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"JournalEntry_companyId_sourceModule_sourceType_sourceId_key\" on \"JournalEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"JournalEntry_companyId_sourceModule_sourceType_sourceId_key\"",
+        "sql": "ALTER TABLE \"public\".\"JournalEntry\" ADD CONSTRAINT \"JournalEntry_companyId_sourceModule_sourceType_sourceId_key\" UNIQUE (\"companyId\", \"sourceModule\", \"sourceType\", \"sourceId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"JournalEntry_companyId_sourceModule_sourceType_sourceId_key\" exists on (companyId, sourceModule, sourceType, sourceId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "JournalEntry_companyId_sourceModule_sourceType_sourceId_key",
+          "public",
+          "\"public\".\"JournalEntry\"",
+          "u",
+          "[\"companyId\",\"sourceModule\",\"sourceType\",\"sourceId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.QuotationComparisonLine.qcl_comparison_line_uq",
+    "label": "Add unique constraint on \"QuotationComparisonLine\" (comparisonId, lineNumber)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "qcl_comparison_line_uq",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"qcl_comparison_line_uq\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "qcl_comparison_line_uq",
+          "public",
+          "\"public\".\"QuotationComparisonLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"qcl_comparison_line_uq\" on \"QuotationComparisonLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"qcl_comparison_line_uq\"",
+        "sql": "ALTER TABLE \"public\".\"QuotationComparisonLine\" ADD CONSTRAINT \"qcl_comparison_line_uq\" UNIQUE (\"comparisonId\", \"lineNumber\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"qcl_comparison_line_uq\" exists on (comparisonId, lineNumber)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "qcl_comparison_line_uq",
+          "public",
+          "\"public\".\"QuotationComparisonLine\"",
+          "u",
+          "[\"comparisonId\",\"lineNumber\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApBillLine.ApBillLine_taxAccountId_idx_9ce45d95",
+    "label": "Create index \"ApBillLine_taxAccountId_idx_9ce45d95\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApBillLine_taxAccountId_idx_9ce45d95",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApBillLine_taxAccountId_idx_9ce45d95\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_taxAccountId_idx_9ce45d95\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApBillLine_taxAccountId_idx_9ce45d95\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApBillLine_taxAccountId_idx_9ce45d95\"",
+        "sql": "CREATE INDEX \"ApBillLine_taxAccountId_idx_9ce45d95\" ON \"public\".\"ApBillLine\" (\"taxAccountId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApBillLine_taxAccountId_idx_9ce45d95\" exists on \"ApBillLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_taxAccountId_idx_9ce45d95\"",
+          "i",
+          "I",
+          "\"public\".\"ApBillLine\"",
+          "btree",
+          "[\"taxAccountId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApBillLine.ApBillLine_taxCodeId_idx_5c262fd4",
+    "label": "Create index \"ApBillLine_taxCodeId_idx_5c262fd4\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApBillLine_taxCodeId_idx_5c262fd4",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApBillLine_taxCodeId_idx_5c262fd4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_taxCodeId_idx_5c262fd4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApBillLine_taxCodeId_idx_5c262fd4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApBillLine_taxCodeId_idx_5c262fd4\"",
+        "sql": "CREATE INDEX \"ApBillLine_taxCodeId_idx_5c262fd4\" ON \"public\".\"ApBillLine\" (\"taxCodeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApBillLine_taxCodeId_idx_5c262fd4\" exists on \"ApBillLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_taxCodeId_idx_5c262fd4\"",
+          "i",
+          "I",
+          "\"public\".\"ApBillLine\"",
+          "btree",
+          "[\"taxCodeId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ArInvoiceLine.ArInvoiceLine_taxAccountId_idx_9ce45d95",
+    "label": "Create index \"ArInvoiceLine_taxAccountId_idx_9ce45d95\" on \"ArInvoiceLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ArInvoiceLine_taxAccountId_idx_9ce45d95",
+        "table": "ArInvoiceLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ArInvoiceLine_taxAccountId_idx_9ce45d95\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ArInvoiceLine_taxAccountId_idx_9ce45d95\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ArInvoiceLine_taxAccountId_idx_9ce45d95\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ArInvoiceLine_taxAccountId_idx_9ce45d95\"",
+        "sql": "CREATE INDEX \"ArInvoiceLine_taxAccountId_idx_9ce45d95\" ON \"public\".\"ArInvoiceLine\" (\"taxAccountId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ArInvoiceLine_taxAccountId_idx_9ce45d95\" exists on \"ArInvoiceLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ArInvoiceLine_taxAccountId_idx_9ce45d95\"",
+          "i",
+          "I",
+          "\"public\".\"ArInvoiceLine\"",
+          "btree",
+          "[\"taxAccountId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ArInvoiceLine.ArInvoiceLine_taxCodeId_idx_5c262fd4",
+    "label": "Create index \"ArInvoiceLine_taxCodeId_idx_5c262fd4\" on \"ArInvoiceLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ArInvoiceLine_taxCodeId_idx_5c262fd4",
+        "table": "ArInvoiceLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ArInvoiceLine_taxCodeId_idx_5c262fd4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ArInvoiceLine_taxCodeId_idx_5c262fd4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ArInvoiceLine_taxCodeId_idx_5c262fd4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ArInvoiceLine_taxCodeId_idx_5c262fd4\"",
+        "sql": "CREATE INDEX \"ArInvoiceLine_taxCodeId_idx_5c262fd4\" ON \"public\".\"ArInvoiceLine\" (\"taxCodeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ArInvoiceLine_taxCodeId_idx_5c262fd4\" exists on \"ArInvoiceLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ArInvoiceLine_taxCodeId_idx_5c262fd4\"",
+          "i",
+          "I",
+          "\"public\".\"ArInvoiceLine\"",
+          "btree",
+          "[\"taxCodeId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.InventoryCostTransaction.ict_source_idx",
+    "label": "Create index \"ict_source_idx\" on \"InventoryCostTransaction\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ict_source_idx",
+        "table": "InventoryCostTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ict_source_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ict_source_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ict_source_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ict_source_idx\"",
+        "sql": "CREATE INDEX \"ict_source_idx\" ON \"public\".\"InventoryCostTransaction\" (\"companyId\", \"sourceType\", \"sourceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ict_source_idx\" exists on \"InventoryCostTransaction\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ict_source_idx\"",
+          "i",
+          "I",
+          "\"public\".\"InventoryCostTransaction\"",
+          "btree",
+          "[\"companyId\",\"sourceType\",\"sourceId\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.JournalEntry.JournalEntry_createdById_idx_8bf640ed",
+    "label": "Create index \"JournalEntry_createdById_idx_8bf640ed\" on \"JournalEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "JournalEntry_createdById_idx_8bf640ed",
+        "table": "JournalEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"JournalEntry_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JournalEntry_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"JournalEntry_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"JournalEntry_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"JournalEntry_createdById_idx_8bf640ed\" ON \"public\".\"JournalEntry\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"JournalEntry_createdById_idx_8bf640ed\" exists on \"JournalEntry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"JournalEntry_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"JournalEntry\"",
+          "btree",
+          "[\"createdById\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.JournalEntry.JournalEntry_postedById_idx_fa804b55",
+    "label": "Create index \"JournalEntry_postedById_idx_fa804b55\" on \"JournalEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "JournalEntry_postedById_idx_fa804b55",
+        "table": "JournalEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"JournalEntry_postedById_idx_fa804b55\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"JournalEntry_postedById_idx_fa804b55\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"JournalEntry_postedById_idx_fa804b55\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"JournalEntry_postedById_idx_fa804b55\"",
+        "sql": "CREATE INDEX \"JournalEntry_postedById_idx_fa804b55\" ON \"public\".\"JournalEntry\" (\"postedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"JournalEntry_postedById_idx_fa804b55\" exists on \"JournalEntry\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"JournalEntry_postedById_idx_fa804b55\"",
+          "i",
+          "I",
+          "\"public\".\"JournalEntry\"",
+          "btree",
+          "[\"postedById\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.QuotationComparisonLine.qcl_comparison_req_idx",
+    "label": "Create index \"qcl_comparison_req_idx\" on \"QuotationComparisonLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "qcl_comparison_req_idx",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"qcl_comparison_req_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"qcl_comparison_req_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"qcl_comparison_req_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"qcl_comparison_req_idx\"",
+        "sql": "CREATE INDEX \"qcl_comparison_req_idx\" ON \"public\".\"QuotationComparisonLine\" (\"comparisonId\", \"requisitionLineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"qcl_comparison_req_idx\" exists on \"QuotationComparisonLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"qcl_comparison_req_idx\"",
+          "i",
+          "I",
+          "\"public\".\"QuotationComparisonLine\"",
+          "btree",
+          "[\"comparisonId\",\"requisitionLineId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.QuotationComparisonLine.qcl_req_line_idx",
+    "label": "Create index \"qcl_req_line_idx\" on \"QuotationComparisonLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "qcl_req_line_idx",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"qcl_req_line_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"qcl_req_line_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"qcl_req_line_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"qcl_req_line_idx\"",
+        "sql": "CREATE INDEX \"qcl_req_line_idx\" ON \"public\".\"QuotationComparisonLine\" (\"requisitionLineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"qcl_req_line_idx\" exists on \"QuotationComparisonLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"qcl_req_line_idx\"",
+          "i",
+          "I",
+          "\"public\".\"QuotationComparisonLine\"",
+          "btree",
+          "[\"requisitionLineId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.QuotationComparisonLine.qcl_vendor_quote_idx",
+    "label": "Create index \"qcl_vendor_quote_idx\" on \"QuotationComparisonLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "qcl_vendor_quote_idx",
+        "table": "QuotationComparisonLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"qcl_vendor_quote_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"qcl_vendor_quote_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"qcl_vendor_quote_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"qcl_vendor_quote_idx\"",
+        "sql": "CREATE INDEX \"qcl_vendor_quote_idx\" ON \"public\".\"QuotationComparisonLine\" (\"vendorQuotationLineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"qcl_vendor_quote_idx\" exists on \"QuotationComparisonLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"qcl_vendor_quote_idx\"",
+          "i",
+          "I",
+          "\"public\".\"QuotationComparisonLine\"",
+          "btree",
+          "[\"vendorQuotationLineId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApBillLine.ApBillLine_taxAccountId_fkey",
+    "label": "Add foreign key \"ApBillLine_taxAccountId_fkey\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApBillLine_taxAccountId_fkey",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApBillLine_taxAccountId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApBillLine_taxAccountId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApBillLine_taxAccountId_fkey\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApBillLine_taxAccountId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\"\nADD CONSTRAINT \"ApBillLine_taxAccountId_fkey\"\nFOREIGN KEY (\"taxAccountId\")\nREFERENCES \"public\".\"chart_of_accounts\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApBillLine_taxAccountId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApBillLine_taxAccountId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\"",
+          "f",
+          "[\"taxAccountId\"]",
+          "\"public\".\"chart_of_accounts\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApBillLine.ApBillLine_taxCodeId_fkey",
+    "label": "Add foreign key \"ApBillLine_taxCodeId_fkey\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApBillLine_taxCodeId_fkey",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApBillLine_taxCodeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApBillLine_taxCodeId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApBillLine_taxCodeId_fkey\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApBillLine_taxCodeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\"\nADD CONSTRAINT \"ApBillLine_taxCodeId_fkey\"\nFOREIGN KEY (\"taxCodeId\")\nREFERENCES \"public\".\"tax_codes\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApBillLine_taxCodeId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApBillLine_taxCodeId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\"",
+          "f",
+          "[\"taxCodeId\"]",
+          "\"public\".\"tax_codes\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ArInvoiceLine.ArInvoiceLine_taxAccountId_fkey",
+    "label": "Add foreign key \"ArInvoiceLine_taxAccountId_fkey\" on \"ArInvoiceLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ArInvoiceLine_taxAccountId_fkey",
+        "table": "ArInvoiceLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ArInvoiceLine_taxAccountId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ArInvoiceLine_taxAccountId_fkey",
+          "public",
+          "\"public\".\"ArInvoiceLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ArInvoiceLine_taxAccountId_fkey\" on \"ArInvoiceLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ArInvoiceLine_taxAccountId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ArInvoiceLine\"\nADD CONSTRAINT \"ArInvoiceLine_taxAccountId_fkey\"\nFOREIGN KEY (\"taxAccountId\")\nREFERENCES \"public\".\"chart_of_accounts\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ArInvoiceLine_taxAccountId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ArInvoiceLine_taxAccountId_fkey",
+          "public",
+          "\"public\".\"ArInvoiceLine\"",
+          "f",
+          "[\"taxAccountId\"]",
+          "\"public\".\"chart_of_accounts\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ArInvoiceLine.ArInvoiceLine_taxCodeId_fkey",
+    "label": "Add foreign key \"ArInvoiceLine_taxCodeId_fkey\" on \"ArInvoiceLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ArInvoiceLine_taxCodeId_fkey",
+        "table": "ArInvoiceLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ArInvoiceLine_taxCodeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ArInvoiceLine_taxCodeId_fkey",
+          "public",
+          "\"public\".\"ArInvoiceLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ArInvoiceLine_taxCodeId_fkey\" on \"ArInvoiceLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ArInvoiceLine_taxCodeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ArInvoiceLine\"\nADD CONSTRAINT \"ArInvoiceLine_taxCodeId_fkey\"\nFOREIGN KEY (\"taxCodeId\")\nREFERENCES \"public\".\"tax_codes\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ArInvoiceLine_taxCodeId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ArInvoiceLine_taxCodeId_fkey",
+          "public",
+          "\"public\".\"ArInvoiceLine\"",
+          "f",
+          "[\"taxCodeId\"]",
+          "\"public\".\"tax_codes\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.JournalEntry.JournalEntry_createdById_fkey",
+    "label": "Add foreign key \"JournalEntry_createdById_fkey\" on \"JournalEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "JournalEntry_createdById_fkey",
+        "table": "JournalEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"JournalEntry_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "JournalEntry_createdById_fkey",
+          "public",
+          "\"public\".\"JournalEntry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"JournalEntry_createdById_fkey\" on \"JournalEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"JournalEntry_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"JournalEntry\"\nADD CONSTRAINT \"JournalEntry_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"app_users\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"JournalEntry_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "JournalEntry_createdById_fkey",
+          "public",
+          "\"public\".\"JournalEntry\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"app_users\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.JournalEntry.JournalEntry_postedById_fkey",
+    "label": "Add foreign key \"JournalEntry_postedById_fkey\" on \"JournalEntry\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "JournalEntry_postedById_fkey",
+        "table": "JournalEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"JournalEntry_postedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "JournalEntry_postedById_fkey",
+          "public",
+          "\"public\".\"JournalEntry\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"JournalEntry_postedById_fkey\" on \"JournalEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"JournalEntry_postedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"JournalEntry\"\nADD CONSTRAINT \"JournalEntry_postedById_fkey\"\nFOREIGN KEY (\"postedById\")\nREFERENCES \"public\".\"app_users\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"JournalEntry_postedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "JournalEntry_postedById_fkey",
+          "public",
+          "\"public\".\"JournalEntry\"",
+          "f",
+          "[\"postedById\"]",
+          "\"public\".\"app_users\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

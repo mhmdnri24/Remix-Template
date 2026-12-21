@@ -311,6 +311,28 @@ enum RfqVendorStatus {
   CANCELLED
 }
 
+enum InventoryCostTransactionType {
+  RECEIPT
+  ISSUE
+  ADJUSTMENT
+  TRANSFER_IN
+  TRANSFER_OUT
+  PRODUCTION_ISSUE
+  PRODUCTION_COMPLETION
+  PURCHASE_RETURN
+}
+
+enum InventoryCostSourceType {
+  PURCHASE_RECEIPT
+  PURCHASE_RETURN
+  INVENTORY_ISSUE
+  INVENTORY_RECEIPT
+  INVENTORY_ADJUSTMENT
+  INVENTORY_TRANSFER
+  STOCK_OPNAME
+  PRODUCTION_ORDER
+}
+
 // ============================================================
 // COMPANY & ORGANIZATION
 // ============================================================
@@ -721,9 +743,13 @@ model ChartOfAccount {
   journalLines              JournalEntryLine[]
   accountDeterminationLines AccountDeterminationLine[]
   glAccountPeriodBalances   GlAccountPeriodBalance[]
-  apBillLines               ApBillLine[]
-  arInvoiceLines            ArInvoiceLine[]
-  cashTransactions          CashTransaction[]
+  
+  arInvoiceLines     ArInvoiceLine[] @relation("ArInvoiceLineRevenueAccount")
+arInvoiceTaxLines  ArInvoiceLine[] @relation("ArInvoiceTaxAccount")
+
+cashTransactions          CashTransaction[]
+ apBillLines     ApBillLine[] @relation("ApBillLineAccount")
+apBillTaxLines  ApBillLine[] @relation("ApBillLineTaxAccount")
 
   purchaseOrderLines        PurchaseOrderLine[]
 
@@ -987,6 +1013,8 @@ model TaxCode {
 
   taxCategory        TaxCategory                           @relation(fields: [taxCategoryId], references: [id])
   purchaseOrderLines PurchaseOrderLine[]
+  apBillLines     ApBillLine[]
+arInvoiceLines  ArInvoiceLine[]
 
   @@unique([taxCategoryId, taxCode, effectiveFrom])
   @@map("tax_codes")
@@ -1099,7 +1127,8 @@ model AppUser {
   companies          UserCompany[]
   sessions           UserSession[]
   auditLogs          AuditLog[]                            @relation("AuditActor")
-
+createdJournalEntries JournalEntry[] @relation("JournalCreator")
+postedJournalEntries  JournalEntry[] @relation("JournalPoster")
   @@map("app_users")
 }
 
@@ -1454,8 +1483,13 @@ model JournalEntry {
   customerReceipts   CustomerReceipt[]
   cashTransactions   CashTransaction[]
 
+  createdById Uuid
+createdBy   AppUser @relation("JournalCreator", fields: [createdById], references: [id])
+
+postedBy    AppUser? @relation("JournalPoster", fields: [postedById], references: [id])
+
   @@unique([companyId, journalNumber])
-  @@unique([sourceModule, sourceType, sourceId])
+  @@unique([companyId, sourceModule, sourceType, sourceId])
   @@index([companyId, journalDate])
   @@index([companyId, accountingPeriodId, status])
 }
@@ -1568,8 +1602,7 @@ model ApBill {
   @@index([companyId, vendorId, billDate])
   @@index([companyId, dueDate, status])
 }
-
-model ApBillLine {
+ model ApBillLine {
   id              Uuid                   @id @onCreate(uuid())
 
   apBillId        Uuid
@@ -1587,17 +1620,41 @@ model ApBillLine {
 
   accountId       Uuid
   taxAccountId    Uuid?
+  taxCodeId       Uuid?
+
+  taxRate         Decimal(precision: 8, scale: 4) @default(0)
 
   sourceType      String?
   sourceId        Uuid?
 
-  apBill          ApBill                 @relation(fields: [apBillId], references: [id])
-  account         ChartOfAccount         @relation(fields: [accountId], references: [id])
+  apBill ApBill @relation(
+    fields: [apBillId],
+    references: [id]
+  )
 
-  createdAt       DateTime               @default(now()) @onCreate(now())
+  account ChartOfAccount @relation(
+    "ApBillLineAccount",
+    fields: [accountId],
+    references: [id]
+  )
+
+  taxAccount ChartOfAccount? @relation(
+    "ApBillLineTaxAccount",
+    fields: [taxAccountId],
+    references: [id]
+  )
+
+  taxCode TaxCode? @relation(
+    fields: [taxCodeId],
+    references: [id]
+  )
+
+  createdAt DateTime @default(now()) @onCreate(now())
 
   @@unique([apBillId, lineNumber])
   @@index([accountId])
+  @@index([taxAccountId])
+  @@index([taxCodeId])
 }
 
 model VendorPayment {
@@ -1724,8 +1781,26 @@ model ArInvoiceLine {
   taxAccountId     Uuid?
 
   arInvoice        ArInvoice              @relation(fields: [arInvoiceId], references: [id])
-  revenueAccount   ChartOfAccount         @relation(fields: [revenueAccountId], references: [id])
+   
+taxCodeId Uuid?
+taxRate   Decimal(precision: 8, scale: 4) @default(0)
 
+revenueAccount ChartOfAccount @relation(
+  "ArInvoiceLineRevenueAccount",
+  fields: [revenueAccountId],
+  references: [id]
+)
+
+taxAccount ChartOfAccount? @relation(
+  "ArInvoiceTaxAccount",
+  fields: [taxAccountId],
+  references: [id]
+)
+
+taxCode TaxCode? @relation(
+  fields: [taxCodeId],
+  references: [id]
+)
   createdAt        DateTime               @default(now()) @onCreate(now())
 
   @@unique([arInvoiceId, lineNumber])
@@ -1911,9 +1986,8 @@ model InventoryCostTransaction {
   warehouseId     Uuid
 
   transactionDate Date
-  transactionType String
-
-  sourceType      String
+  transactionType InventoryCostTransactionType
+sourceType      InventoryCostSourceType
   sourceId        Uuid
   sourceLineId    Uuid?
 
@@ -1933,7 +2007,18 @@ model InventoryCostTransaction {
   createdAt       DateTime               @default(now()) @onCreate(now())
 
   @@unique([companyId, sourceType, sourceId, sourceLineId])
-  @@index([companyId, inventoryItemId, warehouseId, transactionDate], map: "ict_item_warehouse_date_idx")
+  
+  
+
+@@index(
+  [companyId, inventoryItemId, warehouseId, transactionDate],
+  map: "ict_item_warehouse_date_idx"
+)
+
+@@index(
+  [companyId, sourceType, sourceId],
+  map: "ict_source_idx"
+)
 }
 
 model BankReconciliationMatch {
@@ -1951,7 +2036,8 @@ model BankReconciliationMatch {
 
   createdAt         DateTime               @default(now()) @onCreate(now())
 
-  @@unique([reconciliationId, statementLineId, cashTransactionId])
+@@unique([statementLineId])
+@@unique([cashTransactionId])
   @@index([cashTransactionId])
 }
 
@@ -2102,6 +2188,7 @@ model RequestForQuotation {
   lines       RequestForQuotationLine[]
   quotations  VendorQuotation[]
 
+vendors RequestForQuotationVendor[]
   createdAt   DateTime                  @default(now()) @onCreate(now())
   updatedAt   temporal.UpdatedAt
 
@@ -2255,37 +2342,50 @@ requisition PurchaseRequisition @relation(
 }
 
 model QuotationComparisonLine {
-  id                     Uuid @id @onCreate(uuid())
-  comparisonId           Uuid
-  requisitionLineId       Uuid
-  lineNumber              Int
+  id                  Uuid @id @onCreate(uuid())
 
-  vendorQuotationLineId   Uuid
-  isSelected              Boolean @default(false)
+  comparisonId        Uuid
+  requisitionLineId   Uuid
+  lineNumber          Int
+  vendorQuotationLineId Uuid
 
-  evaluatedUnitPrice      Decimal(as: bigNumber)?
-  evaluatedAmount         Decimal(as: bigNumber)?
-  evaluationRemarks       String?
+  isSelected          Boolean @default(false)
+  evaluatedUnitPrice  Decimal?
+  evaluatedAmount     Decimal?
+  remarks             String?
 
-  comparison QuotationComparison @relation(
+  comparison          QuotationComparison @relation(
     fields: [comparisonId],
     references: [id]
   )
 
-  requisitionLine PurchaseRequisitionLine @relation(
+  requisitionLine     PurchaseRequisitionLine @relation(
     fields: [requisitionLineId],
     references: [id]
   )
 
-  quotationLine VendorQuotationLine @relation(
+  vendorQuotationLine VendorQuotationLine @relation(
     fields: [vendorQuotationLineId],
     references: [id]
   )
 
-  @@index([comparisonId])
-  @@index([requisitionLineId])
-  @@index([vendorQuotationLineId])
-  @@map("quotation_comparison_lines")
+  // Nomor baris tidak boleh duplikat dalam satu comparison.
+  @@unique([comparisonId, lineNumber], map: "qcl_comparison_line_uq")
+
+@@index(
+  [comparisonId, requisitionLineId],
+  map: "qcl_comparison_req_idx"
+)
+
+@@index(
+  [requisitionLineId],
+  map: "qcl_req_line_idx"
+)
+
+@@index(
+  [vendorQuotationLineId],
+  map: "qcl_vendor_quote_idx"
+)
 }
 
 model PurchaseOrder {
@@ -2347,46 +2447,33 @@ model PurchaseOrder {
   @@index([companyId, orderDate, status])
   @@map("purchase_orders")
 }
-
 model PurchaseOrderLine {
   id                Uuid                         @id @onCreate(uuid())
   purchaseOrderId   Uuid
   lineNumber        Int
-
   requisitionLineId Uuid?
   quotationLineId   Uuid?
-
   inventoryItemId   Uuid?
   description       String
-
   quantity          Decimal(as: bigNumber)
   receivedQuantity  Decimal(as: bigNumber)       @default(0)
   returnedQuantity  Decimal(as: bigNumber)       @default(0)
-
   uomId             Uuid
-
   unitPrice         Decimal(as: bigNumber)
   discountAmount    Decimal(as: bigNumber)       @default(0)
   taxAmount         Decimal(as: bigNumber)       @default(0)
   lineTotal         Decimal(as: bigNumber)       @default(0)
-
   requiredDate      Date?
-
   accountId         Uuid?
   taxCodeId         Uuid?
-
   status            ProcurementLineStatus        @default(OPEN)
-
   purchaseOrder     PurchaseOrder                @relation(fields: [purchaseOrderId], references: [id])
   requisitionLine   PurchaseRequisitionLine?     @relation(fields: [requisitionLineId], references: [id])
   quotationLine     VendorQuotationLine?         @relation(fields: [quotationLineId], references: [id])
-
   inventoryItem     InventoryItem?               @relation(fields: [inventoryItemId], references: [id])
   uom               UnitOfMeasure                @relation(fields: [uomId], references: [id])
-
   account           ChartOfAccount?              @relation(fields: [accountId], references: [id])
   taxCode           TaxCode?                     @relation(fields: [taxCodeId], references: [id])
-
   receiptLines      PurchaseReceiptLine[]
   returnLines       PurchaseReturnLine[]
   amendmentLines    PurchaseOrderAmendmentLine[]
@@ -2646,10 +2733,8 @@ model RequestForQuotationVendor {
     fields: [vendorId],
     references: [id]
   )
-
   createdAt DateTime @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
-
   @@unique([rfqId, vendorId])
   @@index([rfqId])
   @@index([vendorId])
