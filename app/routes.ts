@@ -61,9 +61,17 @@ export default [
     route("master-data/items/new", "routes/master-data/items/new/index.tsx"),
     route("master-data/items/:id", "routes/master-data/items/edit/$id.tsx"),
 
-    route("master-data/vendors", "routes/master-data/vendors/index.tsx"),
-route("master-data/vendors/new", "routes/master-data/vendors/new/index.tsx"),
-route("master-data/vendors/:id", "routes/master-data/vendors/edit/$id.tsx"),
+    route("master-data/cost-centers", "routes/master-data/cost-centers/index.tsx"),
+route("master-data/cost-centers/new", "routes/master-data/cost-centers/new/index.tsx"),
+route("master-data/cost-centers/:id", "routes/master-data/cost-centers/edit/$id.tsx"),
+
+    route("master-data/item-categories", "routes/master-data/item-categories/index.tsx"),
+route("master-data/item-categories/new", "routes/master-data/item-categories/new/index.tsx"),
+route("master-data/item-categories/:id", "routes/master-data/item-categories/edit/$id.tsx"),
+    
+// route("master-data/item-account-mapping", "routes/master-data/item-account-mapping/index.tsx"),
+// route("master-data/item-account-mapping/new", "routes/master-data/item-account-mapping/new/index.tsx"),
+// route("master-data/item-account-mapping/:id", "routes/master-data/item-account-mapping/edit/$id.tsx"),
 
     route("ui-kit", "routes/ui-kit.tsx"),
     // route("finance", "routes/finance.tsx"),

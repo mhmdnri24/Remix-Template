@@ -21,7 +21,7 @@ export function BrandLogo() {
         fill="#fff"
         letterSpacing="-.5"
       >
-        SAP
+        ERHA
       </text>
     </svg>
   );
