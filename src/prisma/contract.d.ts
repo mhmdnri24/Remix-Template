@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0c483e3d6f1381f1acd6fa2f6266f88f7048142790a65d8d620baa3d535df6f7'>;
+  StorageHashBase<'d61152b31af48e5d48a32782532361a9e746dbedd66f49174338afacd7bed924'>;
 export type ExecutionHash =
-  ExecutionHashBase<'96ee51d2f93de974360a2cff111475777b5a29add285753a39f0ed07dd18d97e'>;
+  ExecutionHashBase<'c12edf20ac8c7842faa4eb2cb95fd68b40de8b718a4b99a39c484b62cd79403d'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -389,6 +389,176 @@ type FieldTypeOverrides = {
         readonly status: {
           readonly output: 'ACTIVE' | 'INACTIVE' | 'LOCKED';
           readonly input: 'ACTIVE' | 'INACTIVE' | 'LOCKED';
+        };
+      };
+      readonly ApprovalCycle: {
+        readonly documentType: {
+          readonly output:
+            | 'PURCHASE_REQUEST'
+            | 'PURCHASE_REQUISITION'
+            | 'REQUEST_FOR_QUOTATION'
+            | 'VENDOR_QUOTATION'
+            | 'QUOTATION_COMPARISON'
+            | 'PURCHASE_ORDER'
+            | 'PURCHASE_RECEIPT'
+            | 'PURCHASE_RETURN'
+            | 'PURCHASE_ORDER_AMENDMENT';
+          readonly input:
+            | 'PURCHASE_REQUEST'
+            | 'PURCHASE_REQUISITION'
+            | 'REQUEST_FOR_QUOTATION'
+            | 'VENDOR_QUOTATION'
+            | 'QUOTATION_COMPARISON'
+            | 'PURCHASE_ORDER'
+            | 'PURCHASE_RECEIPT'
+            | 'PURCHASE_RETURN'
+            | 'PURCHASE_ORDER_AMENDMENT';
+        };
+        readonly status: {
+          readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED';
+          readonly input: 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED';
+        };
+      };
+      readonly ApprovalDecision: {
+        readonly decision: {
+          readonly output: 'APPROVE' | 'REJECT' | 'RETURN';
+          readonly input: 'APPROVE' | 'REJECT' | 'RETURN';
+        };
+      };
+      readonly ApprovalEntitySetting: {
+        readonly documentType: {
+          readonly output:
+            | 'PURCHASE_REQUEST'
+            | 'PURCHASE_REQUISITION'
+            | 'REQUEST_FOR_QUOTATION'
+            | 'VENDOR_QUOTATION'
+            | 'QUOTATION_COMPARISON'
+            | 'PURCHASE_ORDER'
+            | 'PURCHASE_RECEIPT'
+            | 'PURCHASE_RETURN'
+            | 'PURCHASE_ORDER_AMENDMENT';
+          readonly input:
+            | 'PURCHASE_REQUEST'
+            | 'PURCHASE_REQUISITION'
+            | 'REQUEST_FOR_QUOTATION'
+            | 'VENDOR_QUOTATION'
+            | 'QUOTATION_COMPARISON'
+            | 'PURCHASE_ORDER'
+            | 'PURCHASE_RECEIPT'
+            | 'PURCHASE_RETURN'
+            | 'PURCHASE_ORDER_AMENDMENT';
+        };
+      };
+      readonly ApprovalHistory: {
+        readonly action: {
+          readonly output:
+            | 'SUBMITTED'
+            | 'TASK_ASSIGNED'
+            | 'STEP_STARTED'
+            | 'STEP_COMPLETED'
+            | 'TASK_COMPLETED'
+            | 'APPROVED'
+            | 'REJECTED'
+            | 'RETURNED'
+            | 'CANCELLED';
+          readonly input:
+            | 'SUBMITTED'
+            | 'TASK_ASSIGNED'
+            | 'STEP_STARTED'
+            | 'STEP_COMPLETED'
+            | 'TASK_COMPLETED'
+            | 'APPROVED'
+            | 'REJECTED'
+            | 'RETURNED'
+            | 'CANCELLED';
+        };
+      };
+      readonly ApprovalMap: {
+        readonly documentType: {
+          readonly output:
+            | 'PURCHASE_REQUEST'
+            | 'PURCHASE_REQUISITION'
+            | 'REQUEST_FOR_QUOTATION'
+            | 'VENDOR_QUOTATION'
+            | 'QUOTATION_COMPARISON'
+            | 'PURCHASE_ORDER'
+            | 'PURCHASE_RECEIPT'
+            | 'PURCHASE_RETURN'
+            | 'PURCHASE_ORDER_AMENDMENT';
+          readonly input:
+            | 'PURCHASE_REQUEST'
+            | 'PURCHASE_REQUISITION'
+            | 'REQUEST_FOR_QUOTATION'
+            | 'VENDOR_QUOTATION'
+            | 'QUOTATION_COMPARISON'
+            | 'PURCHASE_ORDER'
+            | 'PURCHASE_RECEIPT'
+            | 'PURCHASE_RETURN'
+            | 'PURCHASE_ORDER_AMENDMENT';
+        };
+      };
+      readonly ApprovalMapRule: {
+        readonly conditionLogic: { readonly output: 'AND' | 'OR'; readonly input: 'AND' | 'OR' };
+      };
+      readonly ApprovalMapStep: {
+        readonly approvalMode: { readonly output: 'ANY' | 'ALL'; readonly input: 'ANY' | 'ALL' };
+      };
+      readonly ApprovalRuleApprover: {
+        readonly approverType: {
+          readonly output: 'USER' | 'WORKGROUP';
+          readonly input: 'USER' | 'WORKGROUP';
+        };
+        readonly workgroupMode: {
+          readonly output: 'ANY_MEMBER' | 'ALL_MEMBERS';
+          readonly input: 'ANY_MEMBER' | 'ALL_MEMBERS';
+        };
+      };
+      readonly ApprovalRuleCondition: {
+        readonly operator: {
+          readonly output:
+            | 'EQUALS'
+            | 'NOT_EQUALS'
+            | 'GREATER_THAN'
+            | 'GREATER_THAN_OR_EQUAL'
+            | 'LESS_THAN'
+            | 'LESS_THAN_OR_EQUAL'
+            | 'IN'
+            | 'NOT_IN'
+            | 'CONTAINS'
+            | 'IS_EMPTY'
+            | 'IS_NOT_EMPTY'
+            | 'BETWEEN';
+          readonly input:
+            | 'EQUALS'
+            | 'NOT_EQUALS'
+            | 'GREATER_THAN'
+            | 'GREATER_THAN_OR_EQUAL'
+            | 'LESS_THAN'
+            | 'LESS_THAN_OR_EQUAL'
+            | 'IN'
+            | 'NOT_IN'
+            | 'CONTAINS'
+            | 'IS_EMPTY'
+            | 'IS_NOT_EMPTY'
+            | 'BETWEEN';
+        };
+      };
+      readonly ApprovalTask: {
+        readonly approverType: {
+          readonly output: 'USER' | 'WORKGROUP';
+          readonly input: 'USER' | 'WORKGROUP';
+        };
+        readonly status: {
+          readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED';
+          readonly input: 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED';
+        };
+        readonly stepApprovalMode: {
+          readonly output: 'ANY' | 'ALL';
+          readonly input: 'ANY' | 'ALL';
+        };
+        readonly workgroupMode: {
+          readonly output: 'ANY_MEMBER' | 'ALL_MEMBERS';
+          readonly input: 'ANY_MEMBER' | 'ALL_MEMBERS';
         };
       };
       readonly ArInvoice: {
@@ -896,6 +1066,173 @@ type ColumnTypeOverrides = {
       readonly status: {
         readonly output: 'DRAFT' | 'POSTED' | 'PARTIALLY_PAID' | 'PAID' | 'VOIDED';
         readonly input: 'DRAFT' | 'POSTED' | 'PARTIALLY_PAID' | 'PAID' | 'VOIDED';
+      };
+    };
+    readonly ApprovalCycle: {
+      readonly documentType: {
+        readonly output:
+          | 'PURCHASE_REQUEST'
+          | 'PURCHASE_REQUISITION'
+          | 'REQUEST_FOR_QUOTATION'
+          | 'VENDOR_QUOTATION'
+          | 'QUOTATION_COMPARISON'
+          | 'PURCHASE_ORDER'
+          | 'PURCHASE_RECEIPT'
+          | 'PURCHASE_RETURN'
+          | 'PURCHASE_ORDER_AMENDMENT';
+        readonly input:
+          | 'PURCHASE_REQUEST'
+          | 'PURCHASE_REQUISITION'
+          | 'REQUEST_FOR_QUOTATION'
+          | 'VENDOR_QUOTATION'
+          | 'QUOTATION_COMPARISON'
+          | 'PURCHASE_ORDER'
+          | 'PURCHASE_RECEIPT'
+          | 'PURCHASE_RETURN'
+          | 'PURCHASE_ORDER_AMENDMENT';
+      };
+      readonly status: {
+        readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED';
+        readonly input: 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED';
+      };
+    };
+    readonly ApprovalDecision: {
+      readonly decision: {
+        readonly output: 'APPROVE' | 'REJECT' | 'RETURN';
+        readonly input: 'APPROVE' | 'REJECT' | 'RETURN';
+      };
+    };
+    readonly ApprovalEntitySetting: {
+      readonly documentType: {
+        readonly output:
+          | 'PURCHASE_REQUEST'
+          | 'PURCHASE_REQUISITION'
+          | 'REQUEST_FOR_QUOTATION'
+          | 'VENDOR_QUOTATION'
+          | 'QUOTATION_COMPARISON'
+          | 'PURCHASE_ORDER'
+          | 'PURCHASE_RECEIPT'
+          | 'PURCHASE_RETURN'
+          | 'PURCHASE_ORDER_AMENDMENT';
+        readonly input:
+          | 'PURCHASE_REQUEST'
+          | 'PURCHASE_REQUISITION'
+          | 'REQUEST_FOR_QUOTATION'
+          | 'VENDOR_QUOTATION'
+          | 'QUOTATION_COMPARISON'
+          | 'PURCHASE_ORDER'
+          | 'PURCHASE_RECEIPT'
+          | 'PURCHASE_RETURN'
+          | 'PURCHASE_ORDER_AMENDMENT';
+      };
+    };
+    readonly ApprovalHistory: {
+      readonly action: {
+        readonly output:
+          | 'SUBMITTED'
+          | 'TASK_ASSIGNED'
+          | 'STEP_STARTED'
+          | 'STEP_COMPLETED'
+          | 'TASK_COMPLETED'
+          | 'APPROVED'
+          | 'REJECTED'
+          | 'RETURNED'
+          | 'CANCELLED';
+        readonly input:
+          | 'SUBMITTED'
+          | 'TASK_ASSIGNED'
+          | 'STEP_STARTED'
+          | 'STEP_COMPLETED'
+          | 'TASK_COMPLETED'
+          | 'APPROVED'
+          | 'REJECTED'
+          | 'RETURNED'
+          | 'CANCELLED';
+      };
+    };
+    readonly ApprovalMap: {
+      readonly documentType: {
+        readonly output:
+          | 'PURCHASE_REQUEST'
+          | 'PURCHASE_REQUISITION'
+          | 'REQUEST_FOR_QUOTATION'
+          | 'VENDOR_QUOTATION'
+          | 'QUOTATION_COMPARISON'
+          | 'PURCHASE_ORDER'
+          | 'PURCHASE_RECEIPT'
+          | 'PURCHASE_RETURN'
+          | 'PURCHASE_ORDER_AMENDMENT';
+        readonly input:
+          | 'PURCHASE_REQUEST'
+          | 'PURCHASE_REQUISITION'
+          | 'REQUEST_FOR_QUOTATION'
+          | 'VENDOR_QUOTATION'
+          | 'QUOTATION_COMPARISON'
+          | 'PURCHASE_ORDER'
+          | 'PURCHASE_RECEIPT'
+          | 'PURCHASE_RETURN'
+          | 'PURCHASE_ORDER_AMENDMENT';
+      };
+    };
+    readonly ApprovalMapRule: {
+      readonly conditionLogic: { readonly output: 'AND' | 'OR'; readonly input: 'AND' | 'OR' };
+    };
+    readonly ApprovalMapStep: {
+      readonly approvalMode: { readonly output: 'ANY' | 'ALL'; readonly input: 'ANY' | 'ALL' };
+    };
+    readonly ApprovalRuleApprover: {
+      readonly approverType: {
+        readonly output: 'USER' | 'WORKGROUP';
+        readonly input: 'USER' | 'WORKGROUP';
+      };
+      readonly workgroupMode: {
+        readonly output: 'ANY_MEMBER' | 'ALL_MEMBERS';
+        readonly input: 'ANY_MEMBER' | 'ALL_MEMBERS';
+      };
+    };
+    readonly ApprovalRuleCondition: {
+      readonly operator: {
+        readonly output:
+          | 'EQUALS'
+          | 'NOT_EQUALS'
+          | 'GREATER_THAN'
+          | 'GREATER_THAN_OR_EQUAL'
+          | 'LESS_THAN'
+          | 'LESS_THAN_OR_EQUAL'
+          | 'IN'
+          | 'NOT_IN'
+          | 'CONTAINS'
+          | 'IS_EMPTY'
+          | 'IS_NOT_EMPTY'
+          | 'BETWEEN';
+        readonly input:
+          | 'EQUALS'
+          | 'NOT_EQUALS'
+          | 'GREATER_THAN'
+          | 'GREATER_THAN_OR_EQUAL'
+          | 'LESS_THAN'
+          | 'LESS_THAN_OR_EQUAL'
+          | 'IN'
+          | 'NOT_IN'
+          | 'CONTAINS'
+          | 'IS_EMPTY'
+          | 'IS_NOT_EMPTY'
+          | 'BETWEEN';
+      };
+    };
+    readonly ApprovalTask: {
+      readonly approverType: {
+        readonly output: 'USER' | 'WORKGROUP';
+        readonly input: 'USER' | 'WORKGROUP';
+      };
+      readonly status: {
+        readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED';
+        readonly input: 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED';
+      };
+      readonly stepApprovalMode: { readonly output: 'ANY' | 'ALL'; readonly input: 'ANY' | 'ALL' };
+      readonly workgroupMode: {
+        readonly output: 'ANY_MEMBER' | 'ALL_MEMBERS';
+        readonly input: 'ANY_MEMBER' | 'ALL_MEMBERS';
       };
     };
     readonly ArInvoice: {
@@ -1434,13 +1771,180 @@ export namespace Models {
     status: FieldOutputTypes['public']['AppUser']['status'];
     updatedAt: FieldOutputTypes['public']['AppUser']['updatedAt'];
     username: FieldOutputTypes['public']['AppUser']['username'];
+    approvalCyclesSubmitted: public_ApprovalCycle[];
+    approvalDecisions: public_ApprovalDecision[];
+    approvalHistories: public_ApprovalHistory[];
+    approvalMapsCreated: public_ApprovalMap[];
+    approvalRuleUserApprovers: public_ApprovalRuleApprover[];
+    approvalTasksAssigned: public_ApprovalTask[];
     auditLogs: public_AuditLog[];
     companies: public_UserCompany[];
     createdJournalEntries: public_JournalEntry[];
     postedJournalEntries: public_JournalEntry[];
     sessions: public_UserSession[];
+    workgroupsCreated: public_Workgroup[];
     readonly [RelationKeys]?:
-      'auditLogs' | 'companies' | 'createdJournalEntries' | 'postedJournalEntries' | 'sessions';
+      | 'approvalCyclesSubmitted'
+      | 'approvalDecisions'
+      | 'approvalHistories'
+      | 'approvalMapsCreated'
+      | 'approvalRuleUserApprovers'
+      | 'approvalTasksAssigned'
+      | 'auditLogs'
+      | 'companies'
+      | 'createdJournalEntries'
+      | 'postedJournalEntries'
+      | 'sessions'
+      | 'workgroupsCreated';
+  };
+  export type public_ApprovalCycle = {
+    approvalMapId: FieldOutputTypes['public']['ApprovalCycle']['approvalMapId'];
+    companyId: FieldOutputTypes['public']['ApprovalCycle']['companyId'];
+    completedAt: FieldOutputTypes['public']['ApprovalCycle']['completedAt'];
+    createdAt: FieldOutputTypes['public']['ApprovalCycle']['createdAt'];
+    currentStepNumber: FieldOutputTypes['public']['ApprovalCycle']['currentStepNumber'];
+    cycleNumber: FieldOutputTypes['public']['ApprovalCycle']['cycleNumber'];
+    documentId: FieldOutputTypes['public']['ApprovalCycle']['documentId'];
+    documentType: FieldOutputTypes['public']['ApprovalCycle']['documentType'];
+    id: FieldOutputTypes['public']['ApprovalCycle']['id'];
+    mapVersion: FieldOutputTypes['public']['ApprovalCycle']['mapVersion'];
+    snapshot: FieldOutputTypes['public']['ApprovalCycle']['snapshot'];
+    status: FieldOutputTypes['public']['ApprovalCycle']['status'];
+    submittedAt: FieldOutputTypes['public']['ApprovalCycle']['submittedAt'];
+    submittedById: FieldOutputTypes['public']['ApprovalCycle']['submittedById'];
+    updatedAt: FieldOutputTypes['public']['ApprovalCycle']['updatedAt'];
+    approvalMap: public_ApprovalMap | null;
+    company: public_Company;
+    histories: public_ApprovalHistory[];
+    submittedBy: public_AppUser;
+    tasks: public_ApprovalTask[];
+    readonly [RelationKeys]?: 'approvalMap' | 'company' | 'histories' | 'submittedBy' | 'tasks';
+  };
+  export type public_ApprovalDecision = {
+    actorUserId: FieldOutputTypes['public']['ApprovalDecision']['actorUserId'];
+    approvalTaskId: FieldOutputTypes['public']['ApprovalDecision']['approvalTaskId'];
+    comments: FieldOutputTypes['public']['ApprovalDecision']['comments'];
+    decidedAt: FieldOutputTypes['public']['ApprovalDecision']['decidedAt'];
+    decision: FieldOutputTypes['public']['ApprovalDecision']['decision'];
+    id: FieldOutputTypes['public']['ApprovalDecision']['id'];
+    actor: public_AppUser;
+    approvalTask: public_ApprovalTask;
+    readonly [RelationKeys]?: 'actor' | 'approvalTask';
+  };
+  export type public_ApprovalEntitySetting = {
+    approvalMapId: FieldOutputTypes['public']['ApprovalEntitySetting']['approvalMapId'];
+    companyId: FieldOutputTypes['public']['ApprovalEntitySetting']['companyId'];
+    createdAt: FieldOutputTypes['public']['ApprovalEntitySetting']['createdAt'];
+    documentType: FieldOutputTypes['public']['ApprovalEntitySetting']['documentType'];
+    id: FieldOutputTypes['public']['ApprovalEntitySetting']['id'];
+    isActive: FieldOutputTypes['public']['ApprovalEntitySetting']['isActive'];
+    requireApproval: FieldOutputTypes['public']['ApprovalEntitySetting']['requireApproval'];
+    updatedAt: FieldOutputTypes['public']['ApprovalEntitySetting']['updatedAt'];
+    approvalMap: public_ApprovalMap | null;
+    company: public_Company;
+    readonly [RelationKeys]?: 'approvalMap' | 'company';
+  };
+  export type public_ApprovalHistory = {
+    action: FieldOutputTypes['public']['ApprovalHistory']['action'];
+    actorUserId: FieldOutputTypes['public']['ApprovalHistory']['actorUserId'];
+    approvalCycleId: FieldOutputTypes['public']['ApprovalHistory']['approvalCycleId'];
+    createdAt: FieldOutputTypes['public']['ApprovalHistory']['createdAt'];
+    description: FieldOutputTypes['public']['ApprovalHistory']['description'];
+    details: FieldOutputTypes['public']['ApprovalHistory']['details'];
+    id: FieldOutputTypes['public']['ApprovalHistory']['id'];
+    actor: public_AppUser | null;
+    approvalCycle: public_ApprovalCycle;
+    readonly [RelationKeys]?: 'actor' | 'approvalCycle';
+  };
+  export type public_ApprovalMap = {
+    code: FieldOutputTypes['public']['ApprovalMap']['code'];
+    companyId: FieldOutputTypes['public']['ApprovalMap']['companyId'];
+    createdAt: FieldOutputTypes['public']['ApprovalMap']['createdAt'];
+    createdById: FieldOutputTypes['public']['ApprovalMap']['createdById'];
+    description: FieldOutputTypes['public']['ApprovalMap']['description'];
+    documentType: FieldOutputTypes['public']['ApprovalMap']['documentType'];
+    id: FieldOutputTypes['public']['ApprovalMap']['id'];
+    isActive: FieldOutputTypes['public']['ApprovalMap']['isActive'];
+    name: FieldOutputTypes['public']['ApprovalMap']['name'];
+    updatedAt: FieldOutputTypes['public']['ApprovalMap']['updatedAt'];
+    version: FieldOutputTypes['public']['ApprovalMap']['version'];
+    company: public_Company;
+    createdBy: public_AppUser | null;
+    cycles: public_ApprovalCycle[];
+    settings: public_ApprovalEntitySetting[];
+    steps: public_ApprovalMapStep[];
+    readonly [RelationKeys]?: 'company' | 'createdBy' | 'cycles' | 'settings' | 'steps';
+  };
+  export type public_ApprovalMapRule = {
+    approvalMapStepId: FieldOutputTypes['public']['ApprovalMapRule']['approvalMapStepId'];
+    conditionLogic: FieldOutputTypes['public']['ApprovalMapRule']['conditionLogic'];
+    createdAt: FieldOutputTypes['public']['ApprovalMapRule']['createdAt'];
+    id: FieldOutputTypes['public']['ApprovalMapRule']['id'];
+    isActive: FieldOutputTypes['public']['ApprovalMapRule']['isActive'];
+    isDefault: FieldOutputTypes['public']['ApprovalMapRule']['isDefault'];
+    name: FieldOutputTypes['public']['ApprovalMapRule']['name'];
+    priority: FieldOutputTypes['public']['ApprovalMapRule']['priority'];
+    updatedAt: FieldOutputTypes['public']['ApprovalMapRule']['updatedAt'];
+    approvalMapStep: public_ApprovalMapStep;
+    approvers: public_ApprovalRuleApprover[];
+    conditions: public_ApprovalRuleCondition[];
+    readonly [RelationKeys]?: 'approvalMapStep' | 'approvers' | 'conditions';
+  };
+  export type public_ApprovalMapStep = {
+    approvalMapId: FieldOutputTypes['public']['ApprovalMapStep']['approvalMapId'];
+    approvalMode: FieldOutputTypes['public']['ApprovalMapStep']['approvalMode'];
+    description: FieldOutputTypes['public']['ApprovalMapStep']['description'];
+    id: FieldOutputTypes['public']['ApprovalMapStep']['id'];
+    isActive: FieldOutputTypes['public']['ApprovalMapStep']['isActive'];
+    name: FieldOutputTypes['public']['ApprovalMapStep']['name'];
+    stepNumber: FieldOutputTypes['public']['ApprovalMapStep']['stepNumber'];
+    approvalMap: public_ApprovalMap;
+    rules: public_ApprovalMapRule[];
+    readonly [RelationKeys]?: 'approvalMap' | 'rules';
+  };
+  export type public_ApprovalRuleApprover = {
+    approvalRuleId: FieldOutputTypes['public']['ApprovalRuleApprover']['approvalRuleId'];
+    approverType: FieldOutputTypes['public']['ApprovalRuleApprover']['approverType'];
+    id: FieldOutputTypes['public']['ApprovalRuleApprover']['id'];
+    userId: FieldOutputTypes['public']['ApprovalRuleApprover']['userId'];
+    workgroupId: FieldOutputTypes['public']['ApprovalRuleApprover']['workgroupId'];
+    workgroupMode: FieldOutputTypes['public']['ApprovalRuleApprover']['workgroupMode'];
+    approvalRule: public_ApprovalMapRule;
+    user: public_AppUser | null;
+    workgroup: public_Workgroup | null;
+    readonly [RelationKeys]?: 'approvalRule' | 'user' | 'workgroup';
+  };
+  export type public_ApprovalRuleCondition = {
+    approvalRuleId: FieldOutputTypes['public']['ApprovalRuleCondition']['approvalRuleId'];
+    fieldCode: FieldOutputTypes['public']['ApprovalRuleCondition']['fieldCode'];
+    id: FieldOutputTypes['public']['ApprovalRuleCondition']['id'];
+    operator: FieldOutputTypes['public']['ApprovalRuleCondition']['operator'];
+    value: FieldOutputTypes['public']['ApprovalRuleCondition']['value'];
+    valueTo: FieldOutputTypes['public']['ApprovalRuleCondition']['valueTo'];
+    approvalRule: public_ApprovalMapRule;
+    readonly [RelationKeys]?: 'approvalRule';
+  };
+  export type public_ApprovalTask = {
+    approvalCycleId: FieldOutputTypes['public']['ApprovalTask']['approvalCycleId'];
+    approverType: FieldOutputTypes['public']['ApprovalTask']['approverType'];
+    assignedUserId: FieldOutputTypes['public']['ApprovalTask']['assignedUserId'];
+    assignedWorkgroupId: FieldOutputTypes['public']['ApprovalTask']['assignedWorkgroupId'];
+    completedAt: FieldOutputTypes['public']['ApprovalTask']['completedAt'];
+    createdAt: FieldOutputTypes['public']['ApprovalTask']['createdAt'];
+    dueAt: FieldOutputTypes['public']['ApprovalTask']['dueAt'];
+    id: FieldOutputTypes['public']['ApprovalTask']['id'];
+    snapshot: FieldOutputTypes['public']['ApprovalTask']['snapshot'];
+    status: FieldOutputTypes['public']['ApprovalTask']['status'];
+    stepApprovalMode: FieldOutputTypes['public']['ApprovalTask']['stepApprovalMode'];
+    stepName: FieldOutputTypes['public']['ApprovalTask']['stepName'];
+    stepNumber: FieldOutputTypes['public']['ApprovalTask']['stepNumber'];
+    updatedAt: FieldOutputTypes['public']['ApprovalTask']['updatedAt'];
+    workgroupMode: FieldOutputTypes['public']['ApprovalTask']['workgroupMode'];
+    approvalCycle: public_ApprovalCycle;
+    assignedUser: public_AppUser | null;
+    assignedWorkgroup: public_Workgroup | null;
+    decisions: public_ApprovalDecision[];
+    readonly [RelationKeys]?: 'approvalCycle' | 'assignedUser' | 'assignedWorkgroup' | 'decisions';
   };
   export type public_ArInvoice = {
     companyId: FieldOutputTypes['public']['ArInvoice']['companyId'];
@@ -1627,6 +2131,7 @@ export namespace Models {
     purchaseReturns: public_PurchaseReturn[];
     userRoles: public_UserRole[];
     warehouses: public_Warehouse[];
+    workgroups: public_Workgroup[];
     readonly [RelationKeys]?:
       | 'accountDeterminationRules'
       | 'company'
@@ -1641,7 +2146,8 @@ export namespace Models {
       | 'purchaseRequisitions'
       | 'purchaseReturns'
       | 'userRoles'
-      | 'warehouses';
+      | 'warehouses'
+      | 'workgroups';
   };
   export type public_CashTransaction = {
     accountId: FieldOutputTypes['public']['CashTransaction']['accountId'];
@@ -1730,6 +2236,9 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Company']['updatedAt'];
     accountDeterminationRules: public_AccountDeterminationRule[];
     apBills: public_ApBill[];
+    approvalCycles: public_ApprovalCycle[];
+    approvalEntitySettings: public_ApprovalEntitySetting[];
+    approvalMaps: public_ApprovalMap[];
     arInvoices: public_ArInvoice[];
     bankAccounts: public_BankAccount[];
     bankReconciliations: public_BankReconciliation[];
@@ -1764,9 +2273,13 @@ export namespace Models {
     vendorPayments: public_VendorPayment[];
     vendorQuotations: public_VendorQuotation[];
     vendors: public_Vendor[];
+    workgroups: public_Workgroup[];
     readonly [RelationKeys]?:
       | 'accountDeterminationRules'
       | 'apBills'
+      | 'approvalCycles'
+      | 'approvalEntitySettings'
+      | 'approvalMaps'
       | 'arInvoices'
       | 'bankAccounts'
       | 'bankReconciliations'
@@ -1800,7 +2313,8 @@ export namespace Models {
       | 'userCompanies'
       | 'vendorPayments'
       | 'vendorQuotations'
-      | 'vendors';
+      | 'vendors'
+      | 'workgroups';
   };
   export type public_CostCenter = {
     branchId: FieldOutputTypes['public']['CostCenter']['branchId'];
@@ -1964,7 +2478,8 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Department']['updatedAt'];
     branch: public_Branch | null;
     company: public_Company;
-    readonly [RelationKeys]?: 'branch' | 'company';
+    workgroups: public_Workgroup[];
+    readonly [RelationKeys]?: 'branch' | 'company' | 'workgroups';
   };
   export type public_ExchangeRate = {
     createdAt: FieldOutputTypes['public']['ExchangeRate']['createdAt'];
@@ -2857,7 +3372,8 @@ export namespace Models {
     company: public_Company;
     user: public_AppUser;
     userRoles: public_UserRole[];
-    readonly [RelationKeys]?: 'company' | 'user' | 'userRoles';
+    workgroupMemberships: public_WorkgroupMember[];
+    readonly [RelationKeys]?: 'company' | 'user' | 'userRoles' | 'workgroupMemberships';
   };
   export type public_UserRole = {
     assignedAt: FieldOutputTypes['public']['UserRole']['assignedAt'];
@@ -3106,6 +3622,44 @@ export namespace Models {
     warehouse: public_Warehouse;
     readonly [RelationKeys]?: 'itemWarehouses' | 'purchaseReceiptLines' | 'warehouse';
   };
+  export type public_Workgroup = {
+    branchId: FieldOutputTypes['public']['Workgroup']['branchId'];
+    code: FieldOutputTypes['public']['Workgroup']['code'];
+    companyId: FieldOutputTypes['public']['Workgroup']['companyId'];
+    createdAt: FieldOutputTypes['public']['Workgroup']['createdAt'];
+    createdById: FieldOutputTypes['public']['Workgroup']['createdById'];
+    departmentId: FieldOutputTypes['public']['Workgroup']['departmentId'];
+    description: FieldOutputTypes['public']['Workgroup']['description'];
+    id: FieldOutputTypes['public']['Workgroup']['id'];
+    isActive: FieldOutputTypes['public']['Workgroup']['isActive'];
+    name: FieldOutputTypes['public']['Workgroup']['name'];
+    updatedAt: FieldOutputTypes['public']['Workgroup']['updatedAt'];
+    approvalTasks: public_ApprovalTask[];
+    branch: public_Branch | null;
+    company: public_Company;
+    createdBy: public_AppUser | null;
+    department: public_Department | null;
+    members: public_WorkgroupMember[];
+    ruleApprovers: public_ApprovalRuleApprover[];
+    readonly [RelationKeys]?:
+      | 'approvalTasks'
+      | 'branch'
+      | 'company'
+      | 'createdBy'
+      | 'department'
+      | 'members'
+      | 'ruleApprovers';
+  };
+  export type public_WorkgroupMember = {
+    id: FieldOutputTypes['public']['WorkgroupMember']['id'];
+    isActive: FieldOutputTypes['public']['WorkgroupMember']['isActive'];
+    joinedAt: FieldOutputTypes['public']['WorkgroupMember']['joinedAt'];
+    userCompanyId: FieldOutputTypes['public']['WorkgroupMember']['userCompanyId'];
+    workgroupId: FieldOutputTypes['public']['WorkgroupMember']['workgroupId'];
+    userCompany: public_UserCompany;
+    workgroup: public_Workgroup;
+    readonly [RelationKeys]?: 'userCompany' | 'workgroup';
+  };
 }
 
 export declare const models: {
@@ -3116,6 +3670,16 @@ export declare const models: {
     ApBill: Models.public_ApBill;
     ApBillLine: Models.public_ApBillLine;
     AppUser: Models.public_AppUser;
+    ApprovalCycle: Models.public_ApprovalCycle;
+    ApprovalDecision: Models.public_ApprovalDecision;
+    ApprovalEntitySetting: Models.public_ApprovalEntitySetting;
+    ApprovalHistory: Models.public_ApprovalHistory;
+    ApprovalMap: Models.public_ApprovalMap;
+    ApprovalMapRule: Models.public_ApprovalMapRule;
+    ApprovalMapStep: Models.public_ApprovalMapStep;
+    ApprovalRuleApprover: Models.public_ApprovalRuleApprover;
+    ApprovalRuleCondition: Models.public_ApprovalRuleCondition;
+    ApprovalTask: Models.public_ApprovalTask;
     ArInvoice: Models.public_ArInvoice;
     ArInvoiceLine: Models.public_ArInvoiceLine;
     AuditLog: Models.public_AuditLog;
@@ -3192,6 +3756,8 @@ export declare const models: {
     VendorQuotationLine: Models.public_VendorQuotationLine;
     Warehouse: Models.public_Warehouse;
     WarehouseLocation: Models.public_WarehouseLocation;
+    Workgroup: Models.public_Workgroup;
+    WorkgroupMember: Models.public_WorkgroupMember;
   };
 };
 
@@ -4052,6 +4618,1165 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'tax_codes';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ApprovalCycle: {
+              columns: {
+                readonly approvalMapId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly companyId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly completedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly currentStepNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+                readonly cycleNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+                readonly documentId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly documentType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly mapVersion: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly snapshot: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly submittedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly submittedById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                {
+                  readonly columns: readonly [
+                    'companyId',
+                    'documentType',
+                    'documentId',
+                    'cycleNumber',
+                  ];
+                  readonly name: 'approval_cycle_doc_uq';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'ApprovalCycle_approvalMapId_idx_c0c04ec0';
+                  readonly prefix: 'ApprovalCycle_approvalMapId_idx';
+                  readonly columns: readonly ['approvalMapId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalCycle_companyId_idx_33acc5ed';
+                  readonly prefix: 'ApprovalCycle_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalCycle_submittedById_idx_89341c73';
+                  readonly prefix: 'ApprovalCycle_submittedById_idx';
+                  readonly columns: readonly ['submittedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'approval_cycle_doc_status_idx';
+                  readonly columns: readonly ['companyId', 'documentType', 'documentId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'approval_cycle_status_date_idx';
+                  readonly columns: readonly ['status', 'submittedAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalCycle';
+                    readonly columns: readonly ['approvalMapId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalMap';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalCycle';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'companies';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalCycle';
+                    readonly columns: readonly ['submittedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ApprovalDecision: {
+              columns: {
+                readonly actorUserId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly approvalTaskId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly comments: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly decidedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly decision: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['approvalTaskId', 'actorUserId'];
+                  readonly name: 'approval_decision_actor_uq';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'ApprovalDecision_actorUserId_idx_96dac96c';
+                  readonly prefix: 'ApprovalDecision_actorUserId_idx';
+                  readonly columns: readonly ['actorUserId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalDecision_approvalTaskId_idx_9ec44bcb';
+                  readonly prefix: 'ApprovalDecision_approvalTaskId_idx';
+                  readonly columns: readonly ['approvalTaskId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'approval_decision_actor_date_idx';
+                  readonly columns: readonly ['actorUserId', 'decidedAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalDecision';
+                    readonly columns: readonly ['actorUserId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalDecision';
+                    readonly columns: readonly ['approvalTaskId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalTask';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ApprovalEntitySetting: {
+              columns: {
+                readonly approvalMapId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly companyId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly documentType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly requireApproval: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['companyId', 'documentType'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ApprovalEntitySetting_approvalMapId_idx_c0c04ec0';
+                  readonly prefix: 'ApprovalEntitySetting_approvalMapId_idx';
+                  readonly columns: readonly ['approvalMapId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalEntitySetting_companyId_idx_33acc5ed';
+                  readonly prefix: 'ApprovalEntitySetting_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalEntitySetting';
+                    readonly columns: readonly ['approvalMapId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalMap';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalEntitySetting';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'companies';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ApprovalHistory: {
+              columns: {
+                readonly action: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly actorUserId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly approvalCycleId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly details: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ApprovalHistory_actorUserId_idx_96dac96c';
+                  readonly prefix: 'ApprovalHistory_actorUserId_idx';
+                  readonly columns: readonly ['actorUserId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalHistory_approvalCycleId_idx_62a0f209';
+                  readonly prefix: 'ApprovalHistory_approvalCycleId_idx';
+                  readonly columns: readonly ['approvalCycleId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'approval_history_actor_date_idx';
+                  readonly columns: readonly ['actorUserId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'approval_history_cycle_date_idx';
+                  readonly columns: readonly ['approvalCycleId', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalHistory';
+                    readonly columns: readonly ['actorUserId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalHistory';
+                    readonly columns: readonly ['approvalCycleId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalCycle';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ApprovalMap: {
+              columns: {
+                readonly code: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly companyId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly documentType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['companyId', 'documentType', 'code'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'ApprovalMap_companyId_documentType_isActive_idx_5e2582b3';
+                  readonly prefix: 'ApprovalMap_companyId_documentType_isActive_idx';
+                  readonly columns: readonly ['companyId', 'documentType', 'isActive'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalMap_companyId_idx_33acc5ed';
+                  readonly prefix: 'ApprovalMap_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalMap_createdById_idx_8bf640ed';
+                  readonly prefix: 'ApprovalMap_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalMap';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'companies';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalMap';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ApprovalMapRule: {
+              columns: {
+                readonly approvalMapStepId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly conditionLogic: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'AND'>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly isDefault: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly priority: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['approvalMapStepId', 'priority'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ApprovalMapRule_approvalMapStepId_idx_32e73208';
+                  readonly prefix: 'ApprovalMapRule_approvalMapStepId_idx';
+                  readonly columns: readonly ['approvalMapStepId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalMapRule_approvalMapStepId_isActive_idx_f41a99b2';
+                  readonly prefix: 'ApprovalMapRule_approvalMapStepId_isActive_idx';
+                  readonly columns: readonly ['approvalMapStepId', 'isActive'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalMapRule';
+                    readonly columns: readonly ['approvalMapStepId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalMapStep';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ApprovalMapStep: {
+              columns: {
+                readonly approvalMapId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly approvalMode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ANY'>;
+                  };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stepNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['approvalMapId', 'stepNumber'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ApprovalMapStep_approvalMapId_idx_c0c04ec0';
+                  readonly prefix: 'ApprovalMapStep_approvalMapId_idx';
+                  readonly columns: readonly ['approvalMapId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalMapStep_approvalMapId_isActive_idx_3c1dbd76';
+                  readonly prefix: 'ApprovalMapStep_approvalMapId_isActive_idx';
+                  readonly columns: readonly ['approvalMapId', 'isActive'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalMapStep';
+                    readonly columns: readonly ['approvalMapId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalMap';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ApprovalRuleApprover: {
+              columns: {
+                readonly approvalRuleId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly approverType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly workgroupId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly workgroupMode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ANY_MEMBER'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ApprovalRuleApprover_approvalRuleId_idx_76a86012';
+                  readonly prefix: 'ApprovalRuleApprover_approvalRuleId_idx';
+                  readonly columns: readonly ['approvalRuleId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalRuleApprover_userId_idx_a489d58a';
+                  readonly prefix: 'ApprovalRuleApprover_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalRuleApprover_workgroupId_idx_8dbf4685';
+                  readonly prefix: 'ApprovalRuleApprover_workgroupId_idx';
+                  readonly columns: readonly ['workgroupId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalRuleApprover';
+                    readonly columns: readonly ['approvalRuleId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalMapRule';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalRuleApprover';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalRuleApprover';
+                    readonly columns: readonly ['workgroupId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Workgroup';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ApprovalRuleCondition: {
+              columns: {
+                readonly approvalRuleId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly fieldCode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly operator: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly value: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly valueTo: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ApprovalRuleCondition_approvalRuleId_idx_76a86012';
+                  readonly prefix: 'ApprovalRuleCondition_approvalRuleId_idx';
+                  readonly columns: readonly ['approvalRuleId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalRuleCondition';
+                    readonly columns: readonly ['approvalRuleId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalMapRule';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ApprovalTask: {
+              columns: {
+                readonly approvalCycleId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly approverType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly assignedUserId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly assignedWorkgroupId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly completedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly dueAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly snapshot: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly stepApprovalMode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stepName: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stepNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly workgroupMode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ApprovalTask_approvalCycleId_idx_62a0f209';
+                  readonly prefix: 'ApprovalTask_approvalCycleId_idx';
+                  readonly columns: readonly ['approvalCycleId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalTask_assignedUserId_idx_d0c6c9aa';
+                  readonly prefix: 'ApprovalTask_assignedUserId_idx';
+                  readonly columns: readonly ['assignedUserId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApprovalTask_assignedWorkgroupId_idx_04576794';
+                  readonly prefix: 'ApprovalTask_assignedWorkgroupId_idx';
+                  readonly columns: readonly ['assignedWorkgroupId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'approval_task_cycle_step_idx';
+                  readonly columns: readonly ['approvalCycleId', 'stepNumber', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'approval_task_group_status_idx';
+                  readonly columns: readonly ['assignedWorkgroupId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'approval_task_user_status_idx';
+                  readonly columns: readonly ['assignedUserId', 'status'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalTask';
+                    readonly columns: readonly ['approvalCycleId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalCycle';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalTask';
+                    readonly columns: readonly ['assignedUserId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalTask';
+                    readonly columns: readonly ['assignedWorkgroupId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Workgroup';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -7120,6 +8845,255 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'VendorPayment';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Workgroup: {
+              columns: {
+                readonly branchId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly code: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly companyId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly departmentId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['companyId', 'code'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Workgroup_branchId_idx_d04da5bb';
+                  readonly prefix: 'Workgroup_branchId_idx';
+                  readonly columns: readonly ['branchId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Workgroup_companyId_idx_33acc5ed';
+                  readonly prefix: 'Workgroup_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Workgroup_companyId_isActive_idx_6f8da694';
+                  readonly prefix: 'Workgroup_companyId_isActive_idx';
+                  readonly columns: readonly ['companyId', 'isActive'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Workgroup_createdById_idx_8bf640ed';
+                  readonly prefix: 'Workgroup_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Workgroup_departmentId_idx_8e261ed8';
+                  readonly prefix: 'Workgroup_departmentId_idx';
+                  readonly columns: readonly ['departmentId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Workgroup';
+                    readonly columns: readonly ['branchId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'branches';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Workgroup';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'companies';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Workgroup';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Workgroup';
+                    readonly columns: readonly ['departmentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'departments';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly WorkgroupMember: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly joinedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userCompanyId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly workgroupId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['workgroupId', 'userCompanyId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'WorkgroupMember_userCompanyId_idx_16e560e2';
+                  readonly prefix: 'WorkgroupMember_userCompanyId_idx';
+                  readonly columns: readonly ['userCompanyId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'WorkgroupMember_userCompanyId_isActive_idx_8f505560';
+                  readonly prefix: 'WorkgroupMember_userCompanyId_isActive_idx';
+                  readonly columns: readonly ['userCompanyId', 'isActive'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'WorkgroupMember_workgroupId_idx_8dbf4685';
+                  readonly prefix: 'WorkgroupMember_workgroupId_idx';
+                  readonly columns: readonly ['workgroupId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'WorkgroupMember';
+                    readonly columns: readonly ['userCompanyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'user_companies';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'WorkgroupMember';
+                    readonly columns: readonly ['workgroupId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Workgroup';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -14687,6 +16661,87 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['DRAFT', 'POSTED', 'PARTIALLY_PAID', 'PAID', 'VOIDED'];
             };
+            readonly ApprovalApproverType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['USER', 'WORKGROUP'];
+            };
+            readonly ApprovalConditionLogic: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['AND', 'OR'];
+            };
+            readonly ApprovalConditionOperator: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'EQUALS',
+                'NOT_EQUALS',
+                'GREATER_THAN',
+                'GREATER_THAN_OR_EQUAL',
+                'LESS_THAN',
+                'LESS_THAN_OR_EQUAL',
+                'IN',
+                'NOT_IN',
+                'CONTAINS',
+                'IS_EMPTY',
+                'IS_NOT_EMPTY',
+                'BETWEEN',
+              ];
+            };
+            readonly ApprovalCycleStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'PENDING',
+                'APPROVED',
+                'REJECTED',
+                'RETURNED',
+                'CANCELLED',
+              ];
+            };
+            readonly ApprovalDecisionType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['APPROVE', 'REJECT', 'RETURN'];
+            };
+            readonly ApprovalDocumentType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'PURCHASE_REQUEST',
+                'PURCHASE_REQUISITION',
+                'REQUEST_FOR_QUOTATION',
+                'VENDOR_QUOTATION',
+                'QUOTATION_COMPARISON',
+                'PURCHASE_ORDER',
+                'PURCHASE_RECEIPT',
+                'PURCHASE_RETURN',
+                'PURCHASE_ORDER_AMENDMENT',
+              ];
+            };
+            readonly ApprovalHistoryAction: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'SUBMITTED',
+                'TASK_ASSIGNED',
+                'STEP_STARTED',
+                'STEP_COMPLETED',
+                'TASK_COMPLETED',
+                'APPROVED',
+                'REJECTED',
+                'RETURNED',
+                'CANCELLED',
+              ];
+            };
+            readonly ApprovalStepMode: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ANY', 'ALL'];
+            };
+            readonly ApprovalTaskStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'PENDING',
+                'APPROVED',
+                'REJECTED',
+                'RETURNED',
+                'CANCELLED',
+              ];
+            };
             readonly ArInvoiceStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['DRAFT', 'POSTED', 'PARTIALLY_PAID', 'PAID', 'VOIDED'];
@@ -14931,6 +16986,10 @@ type ContractBase = Omit<
                 'CONSIGNMENT',
               ];
             };
+            readonly WorkgroupApprovalMode: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ANY_MEMBER', 'ALL_MEMBERS'];
+            };
           };
         };
       };
@@ -14958,6 +17017,46 @@ type ContractBase = Omit<
     readonly ApBillLine: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ApBillLine';
+    };
+    readonly ApprovalCycle: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApprovalCycle';
+    };
+    readonly ApprovalDecision: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApprovalDecision';
+    };
+    readonly ApprovalEntitySetting: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApprovalEntitySetting';
+    };
+    readonly ApprovalHistory: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApprovalHistory';
+    };
+    readonly ApprovalMap: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApprovalMap';
+    };
+    readonly ApprovalMapRule: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApprovalMapRule';
+    };
+    readonly ApprovalMapStep: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApprovalMapStep';
+    };
+    readonly ApprovalRuleApprover: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApprovalRuleApprover';
+    };
+    readonly ApprovalRuleCondition: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApprovalRuleCondition';
+    };
+    readonly ApprovalTask: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApprovalTask';
     };
     readonly ArInvoice: { readonly namespace: 'public' & NamespaceId; readonly model: 'ArInvoice' };
     readonly ArInvoiceLine: {
@@ -15028,6 +17127,11 @@ type ContractBase = Omit<
     readonly VendorPaymentApplication: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'VendorPaymentApplication';
+    };
+    readonly Workgroup: { readonly namespace: 'public' & NamespaceId; readonly model: 'Workgroup' };
+    readonly WorkgroupMember: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WorkgroupMember';
     };
     readonly app_users: { readonly namespace: 'public' & NamespaceId; readonly model: 'AppUser' };
     readonly audit_logs: { readonly namespace: 'public' & NamespaceId; readonly model: 'AuditLog' };
@@ -16054,6 +18158,72 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly approvalCyclesSubmitted: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalCycle';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['submittedById'];
+                };
+              };
+              readonly approvalDecisions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalDecision';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['actorUserId'];
+                };
+              };
+              readonly approvalHistories: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalHistory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['actorUserId'];
+                };
+              };
+              readonly approvalMapsCreated: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalMap';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['createdById'];
+                };
+              };
+              readonly approvalRuleUserApprovers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalRuleApprover';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly approvalTasksAssigned: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalTask';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['assignedUserId'];
+                };
+              };
               readonly auditLogs: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -16109,6 +18279,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
+              readonly workgroupsCreated: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Workgroup';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['createdById'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'app_users';
@@ -16130,6 +18311,979 @@ type ContractBase = Omit<
                 readonly status: { readonly column: 'status' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly username: { readonly column: 'username' };
+              };
+            };
+          };
+          readonly ApprovalCycle: {
+            readonly fields: {
+              readonly approvalMapId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly completedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly currentStepNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly cycleNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly documentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly documentType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly mapVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly snapshot: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly submittedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly submittedById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly approvalMap: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalMap';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['approvalMapId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly histories: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalHistory';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['approvalCycleId'];
+                };
+              };
+              readonly submittedBy: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['submittedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly tasks: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalTask';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['approvalCycleId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ApprovalCycle';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly approvalMapId: { readonly column: 'approvalMapId' };
+                readonly companyId: { readonly column: 'companyId' };
+                readonly completedAt: { readonly column: 'completedAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly currentStepNumber: { readonly column: 'currentStepNumber' };
+                readonly cycleNumber: { readonly column: 'cycleNumber' };
+                readonly documentId: { readonly column: 'documentId' };
+                readonly documentType: { readonly column: 'documentType' };
+                readonly id: { readonly column: 'id' };
+                readonly mapVersion: { readonly column: 'mapVersion' };
+                readonly snapshot: { readonly column: 'snapshot' };
+                readonly status: { readonly column: 'status' };
+                readonly submittedAt: { readonly column: 'submittedAt' };
+                readonly submittedById: { readonly column: 'submittedById' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly ApprovalDecision: {
+            readonly fields: {
+              readonly actorUserId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly approvalTaskId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly comments: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly decidedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly decision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly actor: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['actorUserId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly approvalTask: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalTask';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['approvalTaskId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ApprovalDecision';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly actorUserId: { readonly column: 'actorUserId' };
+                readonly approvalTaskId: { readonly column: 'approvalTaskId' };
+                readonly comments: { readonly column: 'comments' };
+                readonly decidedAt: { readonly column: 'decidedAt' };
+                readonly decision: { readonly column: 'decision' };
+                readonly id: { readonly column: 'id' };
+              };
+            };
+          };
+          readonly ApprovalEntitySetting: {
+            readonly fields: {
+              readonly approvalMapId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly documentType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly requireApproval: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly approvalMap: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalMap';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['approvalMapId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ApprovalEntitySetting';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly approvalMapId: { readonly column: 'approvalMapId' };
+                readonly companyId: { readonly column: 'companyId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly documentType: { readonly column: 'documentType' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly requireApproval: { readonly column: 'requireApproval' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly ApprovalHistory: {
+            readonly fields: {
+              readonly action: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly actorUserId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly approvalCycleId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly details: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly actor: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['actorUserId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly approvalCycle: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalCycle';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['approvalCycleId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ApprovalHistory';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly action: { readonly column: 'action' };
+                readonly actorUserId: { readonly column: 'actorUserId' };
+                readonly approvalCycleId: { readonly column: 'approvalCycleId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
+                readonly details: { readonly column: 'details' };
+                readonly id: { readonly column: 'id' };
+              };
+            };
+          };
+          readonly ApprovalMap: {
+            readonly fields: {
+              readonly code: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly documentType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly createdBy: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly cycles: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalCycle';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['approvalMapId'];
+                };
+              };
+              readonly settings: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalEntitySetting';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['approvalMapId'];
+                };
+              };
+              readonly steps: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalMapStep';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['approvalMapId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ApprovalMap';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly code: { readonly column: 'code' };
+                readonly companyId: { readonly column: 'companyId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly description: { readonly column: 'description' };
+                readonly documentType: { readonly column: 'documentType' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly name: { readonly column: 'name' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly ApprovalMapRule: {
+            readonly fields: {
+              readonly approvalMapStepId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly conditionLogic: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly isDefault: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly priority: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly approvalMapStep: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalMapStep';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['approvalMapStepId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly approvers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalRuleApprover';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['approvalRuleId'];
+                };
+              };
+              readonly conditions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalRuleCondition';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['approvalRuleId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ApprovalMapRule';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly approvalMapStepId: { readonly column: 'approvalMapStepId' };
+                readonly conditionLogic: { readonly column: 'conditionLogic' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly isDefault: { readonly column: 'isDefault' };
+                readonly name: { readonly column: 'name' };
+                readonly priority: { readonly column: 'priority' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly ApprovalMapStep: {
+            readonly fields: {
+              readonly approvalMapId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly approvalMode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stepNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly approvalMap: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalMap';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['approvalMapId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly rules: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalMapRule';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['approvalMapStepId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ApprovalMapStep';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly approvalMapId: { readonly column: 'approvalMapId' };
+                readonly approvalMode: { readonly column: 'approvalMode' };
+                readonly description: { readonly column: 'description' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly name: { readonly column: 'name' };
+                readonly stepNumber: { readonly column: 'stepNumber' };
+              };
+            };
+          };
+          readonly ApprovalRuleApprover: {
+            readonly fields: {
+              readonly approvalRuleId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly approverType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly userId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly workgroupId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly workgroupMode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly approvalRule: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalMapRule';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['approvalRuleId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly workgroup: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Workgroup';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['workgroupId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ApprovalRuleApprover';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly approvalRuleId: { readonly column: 'approvalRuleId' };
+                readonly approverType: { readonly column: 'approverType' };
+                readonly id: { readonly column: 'id' };
+                readonly userId: { readonly column: 'userId' };
+                readonly workgroupId: { readonly column: 'workgroupId' };
+                readonly workgroupMode: { readonly column: 'workgroupMode' };
+              };
+            };
+          };
+          readonly ApprovalRuleCondition: {
+            readonly fields: {
+              readonly approvalRuleId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly fieldCode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly operator: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly value: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly valueTo: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+            };
+            readonly relations: {
+              readonly approvalRule: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalMapRule';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['approvalRuleId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ApprovalRuleCondition';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly approvalRuleId: { readonly column: 'approvalRuleId' };
+                readonly fieldCode: { readonly column: 'fieldCode' };
+                readonly id: { readonly column: 'id' };
+                readonly operator: { readonly column: 'operator' };
+                readonly value: { readonly column: 'value' };
+                readonly valueTo: { readonly column: 'valueTo' };
+              };
+            };
+          };
+          readonly ApprovalTask: {
+            readonly fields: {
+              readonly approvalCycleId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly approverType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly assignedUserId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly assignedWorkgroupId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly completedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly dueAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly snapshot: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stepApprovalMode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stepName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stepNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly workgroupMode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly approvalCycle: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalCycle';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['approvalCycleId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly assignedUser: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['assignedUserId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly assignedWorkgroup: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Workgroup';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['assignedWorkgroupId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly decisions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalDecision';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['approvalTaskId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ApprovalTask';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly approvalCycleId: { readonly column: 'approvalCycleId' };
+                readonly approverType: { readonly column: 'approverType' };
+                readonly assignedUserId: { readonly column: 'assignedUserId' };
+                readonly assignedWorkgroupId: { readonly column: 'assignedWorkgroupId' };
+                readonly completedAt: { readonly column: 'completedAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly dueAt: { readonly column: 'dueAt' };
+                readonly id: { readonly column: 'id' };
+                readonly snapshot: { readonly column: 'snapshot' };
+                readonly status: { readonly column: 'status' };
+                readonly stepApprovalMode: { readonly column: 'stepApprovalMode' };
+                readonly stepName: { readonly column: 'stepName' };
+                readonly stepNumber: { readonly column: 'stepNumber' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly workgroupMode: { readonly column: 'workgroupMode' };
               };
             };
           };
@@ -17440,6 +20594,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['branchId'];
                 };
               };
+              readonly workgroups: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Workgroup';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['branchId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'branches';
@@ -17994,6 +21159,39 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['companyId'];
                 };
               };
+              readonly approvalCycles: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalCycle';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
+              readonly approvalEntitySettings: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalEntitySetting';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
+              readonly approvalMaps: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalMap';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
               readonly arInvoices: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -18359,6 +21557,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'Vendor';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
+              readonly workgroups: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Workgroup';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -19412,6 +22621,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['companyId'];
                   readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly workgroups: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Workgroup';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['departmentId'];
                 };
               };
             };
@@ -25225,6 +28445,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userCompanyId'];
                 };
               };
+              readonly workgroupMemberships: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WorkgroupMember';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userCompanyId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'user_companies';
@@ -26834,6 +30065,227 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Workgroup: {
+            readonly fields: {
+              readonly branchId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly code: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly departmentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly approvalTasks: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalTask';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['assignedWorkgroupId'];
+                };
+              };
+              readonly branch: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Branch';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['branchId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly createdBy: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly department: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Department';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['departmentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly members: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WorkgroupMember';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['workgroupId'];
+                };
+              };
+              readonly ruleApprovers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalRuleApprover';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['workgroupId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Workgroup';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly branchId: { readonly column: 'branchId' };
+                readonly code: { readonly column: 'code' };
+                readonly companyId: { readonly column: 'companyId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly departmentId: { readonly column: 'departmentId' };
+                readonly description: { readonly column: 'description' };
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly name: { readonly column: 'name' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly WorkgroupMember: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly joinedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userCompanyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly workgroupId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+            };
+            readonly relations: {
+              readonly userCompany: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserCompany';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userCompanyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly workgroup: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Workgroup';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['workgroupId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'WorkgroupMember';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly joinedAt: { readonly column: 'joinedAt' };
+                readonly userCompanyId: { readonly column: 'userCompanyId' };
+                readonly workgroupId: { readonly column: 'workgroupId' };
+              };
+            };
+          };
         };
         readonly enum: {
           readonly AccountDeterminationEvent: {
@@ -26910,6 +30362,103 @@ type ContractBase = Omit<
               { readonly name: 'PARTIALLY_PAID'; readonly value: 'PARTIALLY_PAID' },
               { readonly name: 'PAID'; readonly value: 'PAID' },
               { readonly name: 'VOIDED'; readonly value: 'VOIDED' },
+            ];
+          };
+          readonly ApprovalApproverType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'USER'; readonly value: 'USER' },
+              { readonly name: 'WORKGROUP'; readonly value: 'WORKGROUP' },
+            ];
+          };
+          readonly ApprovalConditionLogic: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'AND'; readonly value: 'AND' },
+              { readonly name: 'OR'; readonly value: 'OR' },
+            ];
+          };
+          readonly ApprovalConditionOperator: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'EQUALS'; readonly value: 'EQUALS' },
+              { readonly name: 'NOT_EQUALS'; readonly value: 'NOT_EQUALS' },
+              { readonly name: 'GREATER_THAN'; readonly value: 'GREATER_THAN' },
+              { readonly name: 'GREATER_THAN_OR_EQUAL'; readonly value: 'GREATER_THAN_OR_EQUAL' },
+              { readonly name: 'LESS_THAN'; readonly value: 'LESS_THAN' },
+              { readonly name: 'LESS_THAN_OR_EQUAL'; readonly value: 'LESS_THAN_OR_EQUAL' },
+              { readonly name: 'IN'; readonly value: 'IN' },
+              { readonly name: 'NOT_IN'; readonly value: 'NOT_IN' },
+              { readonly name: 'CONTAINS'; readonly value: 'CONTAINS' },
+              { readonly name: 'IS_EMPTY'; readonly value: 'IS_EMPTY' },
+              { readonly name: 'IS_NOT_EMPTY'; readonly value: 'IS_NOT_EMPTY' },
+              { readonly name: 'BETWEEN'; readonly value: 'BETWEEN' },
+            ];
+          };
+          readonly ApprovalCycleStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+              { readonly name: 'RETURNED'; readonly value: 'RETURNED' },
+              { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+            ];
+          };
+          readonly ApprovalDecisionType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'APPROVE'; readonly value: 'APPROVE' },
+              { readonly name: 'REJECT'; readonly value: 'REJECT' },
+              { readonly name: 'RETURN'; readonly value: 'RETURN' },
+            ];
+          };
+          readonly ApprovalDocumentType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PURCHASE_REQUEST'; readonly value: 'PURCHASE_REQUEST' },
+              { readonly name: 'PURCHASE_REQUISITION'; readonly value: 'PURCHASE_REQUISITION' },
+              { readonly name: 'REQUEST_FOR_QUOTATION'; readonly value: 'REQUEST_FOR_QUOTATION' },
+              { readonly name: 'VENDOR_QUOTATION'; readonly value: 'VENDOR_QUOTATION' },
+              { readonly name: 'QUOTATION_COMPARISON'; readonly value: 'QUOTATION_COMPARISON' },
+              { readonly name: 'PURCHASE_ORDER'; readonly value: 'PURCHASE_ORDER' },
+              { readonly name: 'PURCHASE_RECEIPT'; readonly value: 'PURCHASE_RECEIPT' },
+              { readonly name: 'PURCHASE_RETURN'; readonly value: 'PURCHASE_RETURN' },
+              {
+                readonly name: 'PURCHASE_ORDER_AMENDMENT';
+                readonly value: 'PURCHASE_ORDER_AMENDMENT';
+              },
+            ];
+          };
+          readonly ApprovalHistoryAction: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'SUBMITTED'; readonly value: 'SUBMITTED' },
+              { readonly name: 'TASK_ASSIGNED'; readonly value: 'TASK_ASSIGNED' },
+              { readonly name: 'STEP_STARTED'; readonly value: 'STEP_STARTED' },
+              { readonly name: 'STEP_COMPLETED'; readonly value: 'STEP_COMPLETED' },
+              { readonly name: 'TASK_COMPLETED'; readonly value: 'TASK_COMPLETED' },
+              { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+              { readonly name: 'RETURNED'; readonly value: 'RETURNED' },
+              { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+            ];
+          };
+          readonly ApprovalStepMode: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ANY'; readonly value: 'ANY' },
+              { readonly name: 'ALL'; readonly value: 'ALL' },
+            ];
+          };
+          readonly ApprovalTaskStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+              { readonly name: 'RETURNED'; readonly value: 'RETURNED' },
+              { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
             ];
           };
           readonly ArInvoiceStatus: {
@@ -27241,6 +30790,13 @@ type ContractBase = Omit<
               { readonly name: 'CONSIGNMENT'; readonly value: 'CONSIGNMENT' },
             ];
           };
+          readonly WorkgroupApprovalMode: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ANY_MEMBER'; readonly value: 'ANY_MEMBER' },
+              { readonly name: 'ALL_MEMBERS'; readonly value: 'ALL_MEMBERS' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly AccountDeterminationEvent: readonly [
@@ -27300,6 +30856,76 @@ type ContractBase = Omit<
             { readonly name: 'PARTIALLY_PAID'; readonly value: 'PARTIALLY_PAID' },
             { readonly name: 'PAID'; readonly value: 'PAID' },
             { readonly name: 'VOIDED'; readonly value: 'VOIDED' },
+          ];
+          readonly ApprovalApproverType: readonly [
+            { readonly name: 'USER'; readonly value: 'USER' },
+            { readonly name: 'WORKGROUP'; readonly value: 'WORKGROUP' },
+          ];
+          readonly ApprovalConditionLogic: readonly [
+            { readonly name: 'AND'; readonly value: 'AND' },
+            { readonly name: 'OR'; readonly value: 'OR' },
+          ];
+          readonly ApprovalConditionOperator: readonly [
+            { readonly name: 'EQUALS'; readonly value: 'EQUALS' },
+            { readonly name: 'NOT_EQUALS'; readonly value: 'NOT_EQUALS' },
+            { readonly name: 'GREATER_THAN'; readonly value: 'GREATER_THAN' },
+            { readonly name: 'GREATER_THAN_OR_EQUAL'; readonly value: 'GREATER_THAN_OR_EQUAL' },
+            { readonly name: 'LESS_THAN'; readonly value: 'LESS_THAN' },
+            { readonly name: 'LESS_THAN_OR_EQUAL'; readonly value: 'LESS_THAN_OR_EQUAL' },
+            { readonly name: 'IN'; readonly value: 'IN' },
+            { readonly name: 'NOT_IN'; readonly value: 'NOT_IN' },
+            { readonly name: 'CONTAINS'; readonly value: 'CONTAINS' },
+            { readonly name: 'IS_EMPTY'; readonly value: 'IS_EMPTY' },
+            { readonly name: 'IS_NOT_EMPTY'; readonly value: 'IS_NOT_EMPTY' },
+            { readonly name: 'BETWEEN'; readonly value: 'BETWEEN' },
+          ];
+          readonly ApprovalCycleStatus: readonly [
+            { readonly name: 'PENDING'; readonly value: 'PENDING' },
+            { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+            { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            { readonly name: 'RETURNED'; readonly value: 'RETURNED' },
+            { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+          ];
+          readonly ApprovalDecisionType: readonly [
+            { readonly name: 'APPROVE'; readonly value: 'APPROVE' },
+            { readonly name: 'REJECT'; readonly value: 'REJECT' },
+            { readonly name: 'RETURN'; readonly value: 'RETURN' },
+          ];
+          readonly ApprovalDocumentType: readonly [
+            { readonly name: 'PURCHASE_REQUEST'; readonly value: 'PURCHASE_REQUEST' },
+            { readonly name: 'PURCHASE_REQUISITION'; readonly value: 'PURCHASE_REQUISITION' },
+            { readonly name: 'REQUEST_FOR_QUOTATION'; readonly value: 'REQUEST_FOR_QUOTATION' },
+            { readonly name: 'VENDOR_QUOTATION'; readonly value: 'VENDOR_QUOTATION' },
+            { readonly name: 'QUOTATION_COMPARISON'; readonly value: 'QUOTATION_COMPARISON' },
+            { readonly name: 'PURCHASE_ORDER'; readonly value: 'PURCHASE_ORDER' },
+            { readonly name: 'PURCHASE_RECEIPT'; readonly value: 'PURCHASE_RECEIPT' },
+            { readonly name: 'PURCHASE_RETURN'; readonly value: 'PURCHASE_RETURN' },
+            {
+              readonly name: 'PURCHASE_ORDER_AMENDMENT';
+              readonly value: 'PURCHASE_ORDER_AMENDMENT';
+            },
+          ];
+          readonly ApprovalHistoryAction: readonly [
+            { readonly name: 'SUBMITTED'; readonly value: 'SUBMITTED' },
+            { readonly name: 'TASK_ASSIGNED'; readonly value: 'TASK_ASSIGNED' },
+            { readonly name: 'STEP_STARTED'; readonly value: 'STEP_STARTED' },
+            { readonly name: 'STEP_COMPLETED'; readonly value: 'STEP_COMPLETED' },
+            { readonly name: 'TASK_COMPLETED'; readonly value: 'TASK_COMPLETED' },
+            { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+            { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            { readonly name: 'RETURNED'; readonly value: 'RETURNED' },
+            { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+          ];
+          readonly ApprovalStepMode: readonly [
+            { readonly name: 'ANY'; readonly value: 'ANY' },
+            { readonly name: 'ALL'; readonly value: 'ALL' },
+          ];
+          readonly ApprovalTaskStatus: readonly [
+            { readonly name: 'PENDING'; readonly value: 'PENDING' },
+            { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+            { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            { readonly name: 'RETURNED'; readonly value: 'RETURNED' },
+            { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
           ];
           readonly ArInvoiceStatus: readonly [
             { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
@@ -27528,6 +31154,10 @@ type ContractBase = Omit<
             { readonly name: 'TRANSIT'; readonly value: 'TRANSIT' },
             { readonly name: 'CONSIGNMENT'; readonly value: 'CONSIGNMENT' },
           ];
+          readonly WorkgroupApprovalMode: readonly [
+            { readonly name: 'ANY_MEMBER'; readonly value: 'ANY_MEMBER' },
+            { readonly name: 'ALL_MEMBERS'; readonly value: 'ALL_MEMBERS' },
+          ];
         };
       };
     };
@@ -27707,6 +31337,171 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'ApBillLine';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ApprovalCycle';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ApprovalCycle';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ApprovalDecision';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ApprovalEntitySetting';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ApprovalEntitySetting';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ApprovalHistory';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ApprovalMap';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ApprovalMap';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ApprovalMapRule';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ApprovalMapRule';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ApprovalMapStep';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ApprovalRuleApprover';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ApprovalRuleCondition';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ApprovalTask';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ApprovalTask';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },
@@ -28232,6 +32027,39 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'VendorPaymentApplication';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Workgroup';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Workgroup';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'WorkgroupMember';
             readonly field: 'id';
             readonly namespace: 'public';
           };

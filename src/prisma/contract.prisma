@@ -333,6 +333,87 @@ enum InventoryCostSourceType {
   PRODUCTION_ORDER
 }
 
+enum ApprovalDocumentType {
+  PURCHASE_REQUEST
+  PURCHASE_REQUISITION
+  REQUEST_FOR_QUOTATION
+  VENDOR_QUOTATION
+  QUOTATION_COMPARISON
+  PURCHASE_ORDER
+  PURCHASE_RECEIPT
+  PURCHASE_RETURN
+  PURCHASE_ORDER_AMENDMENT
+}
+
+enum ApprovalCycleStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RETURNED
+  CANCELLED
+}
+
+enum ApprovalStepMode {
+  ANY
+  ALL
+}
+
+enum ApprovalApproverType {
+  USER
+  WORKGROUP
+}
+
+enum WorkgroupApprovalMode {
+  ANY_MEMBER
+  ALL_MEMBERS
+}
+
+enum ApprovalConditionLogic {
+  AND
+  OR
+}
+
+enum ApprovalConditionOperator {
+  EQUALS
+  NOT_EQUALS
+  GREATER_THAN
+  GREATER_THAN_OR_EQUAL
+  LESS_THAN
+  LESS_THAN_OR_EQUAL
+  IN
+  NOT_IN
+  CONTAINS
+  IS_EMPTY
+  IS_NOT_EMPTY
+  BETWEEN
+}
+
+enum ApprovalTaskStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RETURNED
+  CANCELLED
+}
+
+enum ApprovalDecisionType {
+  APPROVE
+  REJECT
+  RETURN
+}
+
+enum ApprovalHistoryAction {
+  SUBMITTED
+  TASK_ASSIGNED
+  STEP_STARTED
+  STEP_COMPLETED
+  TASK_COMPLETED
+  APPROVED
+  REJECTED
+  RETURNED
+  CANCELLED
+}
+
 // ============================================================
 // COMPANY & ORGANIZATION
 // ============================================================
@@ -385,6 +466,10 @@ model Company {
   purchaseReceipts          PurchaseReceipt[]
   purchaseReturns           PurchaseReturn[]
   poAmendments              PurchaseOrderAmendment[]
+  workgroups                 Workgroup[]
+approvalMaps               ApprovalMap[]
+approvalEntitySettings     ApprovalEntitySetting[]
+approvalCycles             ApprovalCycle[]
 
   @@map("companies")
 }
@@ -416,6 +501,7 @@ model Branch {
   purchaseReceipts          PurchaseReceipt[]
   purchaseReturns           PurchaseReturn[]
 journalLines JournalEntryLine[]
+workgroups Workgroup[]
 
   @@unique([companyId, branchCode])
   @@unique([companyId, id])
@@ -435,6 +521,7 @@ model Department {
 
   company        Company                               @relation(fields: [companyId], references: [id])
   branch         Branch?                               @relation(fields: [branchId], references: [id])
+  workgroups Workgroup[]
 
   @@unique([companyId, departmentCode])
 
@@ -1129,6 +1216,17 @@ model AppUser {
   auditLogs          AuditLog[]                            @relation("AuditActor")
 createdJournalEntries JournalEntry[] @relation("JournalCreator")
 postedJournalEntries  JournalEntry[] @relation("JournalPoster")
+
+workgroupsCreated          Workgroup[] @relation("WorkgroupCreatedBy")
+approvalMapsCreated        ApprovalMap[] @relation("ApprovalMapCreatedBy")
+
+approvalCyclesSubmitted    ApprovalCycle[] @relation("ApprovalCycleSubmittedBy")
+
+approvalRuleUserApprovers  ApprovalRuleApprover[] @relation("ApprovalRuleUser")
+approvalTasksAssigned      ApprovalTask[] @relation("ApprovalTaskAssignedUser")
+
+approvalDecisions          ApprovalDecision[] @relation("ApprovalDecisionActor")
+approvalHistories           ApprovalHistory[] @relation("ApprovalHistoryActor")
   @@map("app_users")
 }
 
@@ -1143,6 +1241,8 @@ model UserCompany {
 
   user      AppUser    @relation(fields: [userId], references: [id])
   company   Company    @relation(fields: [companyId], references: [id])
+
+  workgroupMemberships WorkgroupMember[]
   userRoles UserRole[]
 
   @@unique([userId, companyId])
@@ -2739,4 +2839,321 @@ model RequestForQuotationVendor {
   @@index([rfqId])
   @@index([vendorId])
   @@map("request_for_quotation_vendors")
+}
+
+// APPROVAL AREA
+
+model Workgroup {
+  id          Uuid @id @onCreate(uuid())
+
+  companyId   Uuid
+  branchId    Uuid?
+  departmentId Uuid?
+
+  code        String
+  name        String
+  description String?
+
+  isActive    Boolean @default(true)
+
+  createdById Uuid?
+  createdAt   DateTime @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  company     Company @relation(fields: [companyId], references: [id])
+  branch      Branch? @relation(fields: [branchId], references: [id])
+  department  Department? @relation(fields: [departmentId], references: [id])
+
+  createdBy   AppUser? @relation("WorkgroupCreatedBy", fields: [createdById], references: [id])
+
+  members     WorkgroupMember[]
+  ruleApprovers ApprovalRuleApprover[]
+  approvalTasks ApprovalTask[]
+
+  @@unique([companyId, code])
+  @@index([companyId, isActive])
+  @@index([branchId])
+  @@index([departmentId])
+}
+
+model WorkgroupMember {
+  id            Uuid @id @onCreate(uuid())
+
+  workgroupId   Uuid
+  userCompanyId Uuid
+
+  isActive      Boolean @default(true)
+  joinedAt      DateTime @default(now())
+
+  workgroup     Workgroup @relation(fields: [workgroupId], references: [id])
+  userCompany   UserCompany @relation(fields: [userCompanyId], references: [id])
+
+  @@unique([workgroupId, userCompanyId])
+  @@index([userCompanyId, isActive])
+}
+
+model ApprovalMap {
+  id           Uuid @id @onCreate(uuid())
+
+  companyId    Uuid
+  documentType ApprovalDocumentType
+
+  code         String
+  name         String
+  description  String?
+
+  version      Int @default(1)
+  isActive     Boolean @default(true)
+
+  createdById  Uuid?
+  createdAt    DateTime @default(now())
+  updatedAt    temporal.UpdatedAt
+
+  company      Company @relation(fields: [companyId], references: [id])
+  createdBy    AppUser? @relation("ApprovalMapCreatedBy", fields: [createdById], references: [id])
+
+  steps        ApprovalMapStep[]
+  settings     ApprovalEntitySetting[]
+  cycles       ApprovalCycle[]
+
+  @@unique([companyId, documentType, code])
+  @@index([companyId, documentType, isActive])
+}
+
+model ApprovalMapStep {
+  id             Uuid @id @onCreate(uuid())
+
+  approvalMapId  Uuid
+
+  stepNumber     Int
+  name           String
+  description    String?
+
+  // ANY = salah satu approver cukup
+  // ALL = seluruh target approver harus menyetujui
+  approvalMode   ApprovalStepMode @default(ANY)
+
+  isActive       Boolean @default(true)
+
+  approvalMap    ApprovalMap @relation(fields: [approvalMapId], references: [id])
+
+  rules          ApprovalMapRule[]
+
+  @@unique([approvalMapId, stepNumber])
+  @@index([approvalMapId, isActive])
+}
+
+model ApprovalMapRule {
+  id              Uuid @id @onCreate(uuid())
+
+  approvalMapStepId Uuid
+
+  name            String
+  priority        Int @default(1)
+
+  conditionLogic  ApprovalConditionLogic @default(AND)
+
+  // Rule tanpa condition dapat dijadikan fallback.
+  isDefault       Boolean @default(false)
+  isActive        Boolean @default(true)
+
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  approvalMapStep ApprovalMapStep @relation(fields: [approvalMapStepId], references: [id])
+
+  conditions      ApprovalRuleCondition[]
+  approvers       ApprovalRuleApprover[]
+
+  @@unique([approvalMapStepId, priority])
+  @@index([approvalMapStepId, isActive])
+}
+
+model ApprovalRuleCondition {
+  id            Uuid @id @onCreate(uuid())
+
+  approvalRuleId Uuid
+
+  // Contoh: document.totalAmount, document.branchId
+  fieldCode     String
+
+  operator      ApprovalConditionOperator
+
+  // Nilai disimpan dalam format JSON agar mendukung
+  // string, number, boolean, dan array.
+  value         Jsonb?
+  valueTo       Jsonb?
+
+  approvalRule  ApprovalMapRule @relation(fields: [approvalRuleId], references: [id])
+
+  @@index([approvalRuleId])
+}
+
+model ApprovalRuleApprover {
+  id            Uuid @id @onCreate(uuid())
+
+  approvalRuleId Uuid
+
+  approverType  ApprovalApproverType
+
+  userId        Uuid?
+  workgroupId   Uuid?
+
+  // Hanya berlaku apabila approverType = WORKGROUP.
+  workgroupMode WorkgroupApprovalMode @default(ANY_MEMBER)
+
+  approvalRule  ApprovalMapRule @relation(fields: [approvalRuleId], references: [id])
+
+  user          AppUser? @relation("ApprovalRuleUser", fields: [userId], references: [id])
+  workgroup     Workgroup? @relation(fields: [workgroupId], references: [id])
+
+  @@index([approvalRuleId])
+  @@index([userId])
+  @@index([workgroupId])
+}
+
+model ApprovalEntitySetting {
+  id             Uuid @id @onCreate(uuid())
+
+  companyId      Uuid
+  documentType   ApprovalDocumentType
+
+  requireApproval Boolean @default(true)
+  approvalMapId  Uuid?
+
+  isActive       Boolean @default(true)
+
+  createdAt      DateTime @default(now())
+  updatedAt      temporal.UpdatedAt
+
+  company        Company @relation(fields: [companyId], references: [id])
+  approvalMap    ApprovalMap? @relation(fields: [approvalMapId], references: [id])
+
+  @@unique([companyId, documentType])
+  @@index([approvalMapId])
+}
+
+model ApprovalCycle {
+  id             Uuid @id @onCreate(uuid())
+
+  companyId      Uuid
+
+  documentType   ApprovalDocumentType
+  documentId     Uuid
+
+  approvalMapId  Uuid?
+  mapVersion     Int?
+
+  cycleNumber    Int @default(1)
+
+  currentStepNumber Int @default(1)
+
+  status         ApprovalCycleStatus @default(PENDING)
+
+  submittedById  Uuid
+  submittedAt    DateTime @default(now())
+  completedAt   DateTime?
+
+  // Snapshot map, steps, conditions, dan approver
+  // ketika dokumen disubmit.
+  snapshot       Jsonb
+
+  createdAt      DateTime @default(now())
+  updatedAt      temporal.UpdatedAt
+
+  company        Company @relation(fields: [companyId], references: [id])
+  approvalMap    ApprovalMap? @relation(fields: [approvalMapId], references: [id])
+
+  submittedBy    AppUser @relation("ApprovalCycleSubmittedBy", fields: [submittedById], references: [id])
+
+  tasks          ApprovalTask[]
+  histories      ApprovalHistory[]
+
+ @@unique([companyId, documentType, documentId, cycleNumber], map: "approval_cycle_doc_uq")
+@@index([companyId, documentType, documentId, status], map: "approval_cycle_doc_status_idx")
+@@index([status, submittedAt], map: "approval_cycle_status_date_idx")
+}
+
+model ApprovalTask {
+  id              Uuid @id @onCreate(uuid())
+
+  approvalCycleId Uuid
+
+  stepNumber      Int
+  stepName        String
+
+  stepApprovalMode ApprovalStepMode
+
+  approverType    ApprovalApproverType
+
+  assignedUserId  Uuid?
+  assignedWorkgroupId Uuid?
+
+  workgroupMode   WorkgroupApprovalMode?
+
+  status          ApprovalTaskStatus @default(PENDING)
+
+  dueAt           DateTime?
+  completedAt     DateTime?
+
+  // Snapshot target approver dan anggota workgroup
+  // pada saat task dibuat.
+  snapshot        Jsonb?
+
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  approvalCycle   ApprovalCycle @relation(fields: [approvalCycleId], references: [id])
+
+  assignedUser    AppUser? @relation("ApprovalTaskAssignedUser", fields: [assignedUserId], references: [id])
+  assignedWorkgroup Workgroup? @relation(fields: [assignedWorkgroupId], references: [id])
+
+  decisions       ApprovalDecision[]
+
+  @@index([approvalCycleId, stepNumber, status], map: "approval_task_cycle_step_idx")
+@@index([assignedUserId, status], map: "approval_task_user_status_idx")
+@@index([assignedWorkgroupId, status], map: "approval_task_group_status_idx")
+
+}
+
+model ApprovalDecision {
+  id             Uuid @id @onCreate(uuid())
+
+  approvalTaskId Uuid
+  actorUserId    Uuid
+
+  decision       ApprovalDecisionType
+
+  comments       String?
+
+  decidedAt      DateTime @default(now())
+
+  approvalTask   ApprovalTask @relation(fields: [approvalTaskId], references: [id])
+  actor          AppUser @relation("ApprovalDecisionActor", fields: [actorUserId], references: [id])
+
+  @@unique([approvalTaskId, actorUserId], map: "approval_decision_actor_uq")
+@@index([actorUserId, decidedAt], map: "approval_decision_actor_date_idx")
+}
+
+model ApprovalHistory {
+  id              Uuid @id @onCreate(uuid())
+
+  approvalCycleId Uuid
+
+  actorUserId     Uuid?
+
+  action          ApprovalHistoryAction
+
+  description     String?
+  details         Jsonb?
+
+  createdAt       DateTime @default(now())
+
+  approvalCycle   ApprovalCycle @relation(fields: [approvalCycleId], references: [id])
+
+  actor           AppUser? @relation("ApprovalHistoryActor", fields: [actorUserId], references: [id])
+
+  
+@@index([approvalCycleId, createdAt], map: "approval_history_cycle_date_idx")
+@@index([actorUserId, createdAt], map: "approval_history_actor_date_idx")
 }

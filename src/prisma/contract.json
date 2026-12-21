@@ -24,6 +24,46 @@
       "model": "ApBillLine",
       "namespace": "public"
     },
+    "ApprovalCycle": {
+      "model": "ApprovalCycle",
+      "namespace": "public"
+    },
+    "ApprovalDecision": {
+      "model": "ApprovalDecision",
+      "namespace": "public"
+    },
+    "ApprovalEntitySetting": {
+      "model": "ApprovalEntitySetting",
+      "namespace": "public"
+    },
+    "ApprovalHistory": {
+      "model": "ApprovalHistory",
+      "namespace": "public"
+    },
+    "ApprovalMap": {
+      "model": "ApprovalMap",
+      "namespace": "public"
+    },
+    "ApprovalMapRule": {
+      "model": "ApprovalMapRule",
+      "namespace": "public"
+    },
+    "ApprovalMapStep": {
+      "model": "ApprovalMapStep",
+      "namespace": "public"
+    },
+    "ApprovalRuleApprover": {
+      "model": "ApprovalRuleApprover",
+      "namespace": "public"
+    },
+    "ApprovalRuleCondition": {
+      "model": "ApprovalRuleCondition",
+      "namespace": "public"
+    },
+    "ApprovalTask": {
+      "model": "ApprovalTask",
+      "namespace": "public"
+    },
     "ArInvoice": {
       "model": "ArInvoice",
       "namespace": "public"
@@ -98,6 +138,14 @@
     },
     "VendorPaymentApplication": {
       "model": "VendorPaymentApplication",
+      "namespace": "public"
+    },
+    "Workgroup": {
+      "model": "Workgroup",
+      "namespace": "public"
+    },
+    "WorkgroupMember": {
+      "model": "WorkgroupMember",
       "namespace": "public"
     },
     "app_users": {
@@ -551,6 +599,247 @@
               {
                 "name": "VOIDED",
                 "value": "VOIDED"
+              }
+            ]
+          },
+          "ApprovalApproverType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "USER",
+                "value": "USER"
+              },
+              {
+                "name": "WORKGROUP",
+                "value": "WORKGROUP"
+              }
+            ]
+          },
+          "ApprovalConditionLogic": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "AND",
+                "value": "AND"
+              },
+              {
+                "name": "OR",
+                "value": "OR"
+              }
+            ]
+          },
+          "ApprovalConditionOperator": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "EQUALS",
+                "value": "EQUALS"
+              },
+              {
+                "name": "NOT_EQUALS",
+                "value": "NOT_EQUALS"
+              },
+              {
+                "name": "GREATER_THAN",
+                "value": "GREATER_THAN"
+              },
+              {
+                "name": "GREATER_THAN_OR_EQUAL",
+                "value": "GREATER_THAN_OR_EQUAL"
+              },
+              {
+                "name": "LESS_THAN",
+                "value": "LESS_THAN"
+              },
+              {
+                "name": "LESS_THAN_OR_EQUAL",
+                "value": "LESS_THAN_OR_EQUAL"
+              },
+              {
+                "name": "IN",
+                "value": "IN"
+              },
+              {
+                "name": "NOT_IN",
+                "value": "NOT_IN"
+              },
+              {
+                "name": "CONTAINS",
+                "value": "CONTAINS"
+              },
+              {
+                "name": "IS_EMPTY",
+                "value": "IS_EMPTY"
+              },
+              {
+                "name": "IS_NOT_EMPTY",
+                "value": "IS_NOT_EMPTY"
+              },
+              {
+                "name": "BETWEEN",
+                "value": "BETWEEN"
+              }
+            ]
+          },
+          "ApprovalCycleStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDING",
+                "value": "PENDING"
+              },
+              {
+                "name": "APPROVED",
+                "value": "APPROVED"
+              },
+              {
+                "name": "REJECTED",
+                "value": "REJECTED"
+              },
+              {
+                "name": "RETURNED",
+                "value": "RETURNED"
+              },
+              {
+                "name": "CANCELLED",
+                "value": "CANCELLED"
+              }
+            ]
+          },
+          "ApprovalDecisionType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "APPROVE",
+                "value": "APPROVE"
+              },
+              {
+                "name": "REJECT",
+                "value": "REJECT"
+              },
+              {
+                "name": "RETURN",
+                "value": "RETURN"
+              }
+            ]
+          },
+          "ApprovalDocumentType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PURCHASE_REQUEST",
+                "value": "PURCHASE_REQUEST"
+              },
+              {
+                "name": "PURCHASE_REQUISITION",
+                "value": "PURCHASE_REQUISITION"
+              },
+              {
+                "name": "REQUEST_FOR_QUOTATION",
+                "value": "REQUEST_FOR_QUOTATION"
+              },
+              {
+                "name": "VENDOR_QUOTATION",
+                "value": "VENDOR_QUOTATION"
+              },
+              {
+                "name": "QUOTATION_COMPARISON",
+                "value": "QUOTATION_COMPARISON"
+              },
+              {
+                "name": "PURCHASE_ORDER",
+                "value": "PURCHASE_ORDER"
+              },
+              {
+                "name": "PURCHASE_RECEIPT",
+                "value": "PURCHASE_RECEIPT"
+              },
+              {
+                "name": "PURCHASE_RETURN",
+                "value": "PURCHASE_RETURN"
+              },
+              {
+                "name": "PURCHASE_ORDER_AMENDMENT",
+                "value": "PURCHASE_ORDER_AMENDMENT"
+              }
+            ]
+          },
+          "ApprovalHistoryAction": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "SUBMITTED",
+                "value": "SUBMITTED"
+              },
+              {
+                "name": "TASK_ASSIGNED",
+                "value": "TASK_ASSIGNED"
+              },
+              {
+                "name": "STEP_STARTED",
+                "value": "STEP_STARTED"
+              },
+              {
+                "name": "STEP_COMPLETED",
+                "value": "STEP_COMPLETED"
+              },
+              {
+                "name": "TASK_COMPLETED",
+                "value": "TASK_COMPLETED"
+              },
+              {
+                "name": "APPROVED",
+                "value": "APPROVED"
+              },
+              {
+                "name": "REJECTED",
+                "value": "REJECTED"
+              },
+              {
+                "name": "RETURNED",
+                "value": "RETURNED"
+              },
+              {
+                "name": "CANCELLED",
+                "value": "CANCELLED"
+              }
+            ]
+          },
+          "ApprovalStepMode": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ANY",
+                "value": "ANY"
+              },
+              {
+                "name": "ALL",
+                "value": "ALL"
+              }
+            ]
+          },
+          "ApprovalTaskStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDING",
+                "value": "PENDING"
+              },
+              {
+                "name": "APPROVED",
+                "value": "APPROVED"
+              },
+              {
+                "name": "REJECTED",
+                "value": "REJECTED"
+              },
+              {
+                "name": "RETURNED",
+                "value": "RETURNED"
+              },
+              {
+                "name": "CANCELLED",
+                "value": "CANCELLED"
               }
             ]
           },
@@ -1357,6 +1646,19 @@
               {
                 "name": "CONSIGNMENT",
                 "value": "CONSIGNMENT"
+              }
+            ]
+          },
+          "WorkgroupApprovalMode": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ANY_MEMBER",
+                "value": "ANY_MEMBER"
+              },
+              {
+                "name": "ALL_MEMBERS",
+                "value": "ALL_MEMBERS"
               }
             ]
           }
@@ -2617,6 +2919,96 @@
               }
             },
             "relations": {
+              "approvalCyclesSubmitted": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "submittedById"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalCycle",
+                  "namespace": "public"
+                }
+              },
+              "approvalDecisions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "actorUserId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalDecision",
+                  "namespace": "public"
+                }
+              },
+              "approvalHistories": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "actorUserId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalHistory",
+                  "namespace": "public"
+                }
+              },
+              "approvalMapsCreated": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "createdById"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalMap",
+                  "namespace": "public"
+                }
+              },
+              "approvalRuleUserApprovers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalRuleApprover",
+                  "namespace": "public"
+                }
+              },
+              "approvalTasksAssigned": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "assignedUserId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalTask",
+                  "namespace": "public"
+                }
+              },
               "auditLogs": {
                 "cardinality": "1:N",
                 "on": {
@@ -2691,6 +3083,21 @@
                   "model": "UserSession",
                   "namespace": "public"
                 }
+              },
+              "workgroupsCreated": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "createdById"
+                  ]
+                },
+                "to": {
+                  "model": "Workgroup",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -2746,6 +3153,1619 @@
               },
               "namespaceId": "public",
               "table": "app_users"
+            }
+          },
+          "ApprovalCycle": {
+            "fields": {
+              "approvalMapId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "completedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "currentStepNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "cycleNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "documentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "documentType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalDocumentType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "mapVersion": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "snapshot": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalCycleStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "submittedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "submittedById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "approvalMap": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "approvalMapId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalMap",
+                  "namespace": "public"
+                }
+              },
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "public"
+                }
+              },
+              "histories": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "approvalCycleId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalHistory",
+                  "namespace": "public"
+                }
+              },
+              "submittedBy": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "submittedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              },
+              "tasks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "approvalCycleId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalTask",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "approvalMapId": {
+                  "column": "approvalMapId"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "completedAt": {
+                  "column": "completedAt"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "currentStepNumber": {
+                  "column": "currentStepNumber"
+                },
+                "cycleNumber": {
+                  "column": "cycleNumber"
+                },
+                "documentId": {
+                  "column": "documentId"
+                },
+                "documentType": {
+                  "column": "documentType"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "mapVersion": {
+                  "column": "mapVersion"
+                },
+                "snapshot": {
+                  "column": "snapshot"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "submittedAt": {
+                  "column": "submittedAt"
+                },
+                "submittedById": {
+                  "column": "submittedById"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ApprovalCycle"
+            }
+          },
+          "ApprovalDecision": {
+            "fields": {
+              "actorUserId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "approvalTaskId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "comments": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "decidedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "decision": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalDecisionType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "actor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "actorUserId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              },
+              "approvalTask": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "approvalTaskId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalTask",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "actorUserId": {
+                  "column": "actorUserId"
+                },
+                "approvalTaskId": {
+                  "column": "approvalTaskId"
+                },
+                "comments": {
+                  "column": "comments"
+                },
+                "decidedAt": {
+                  "column": "decidedAt"
+                },
+                "decision": {
+                  "column": "decision"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ApprovalDecision"
+            }
+          },
+          "ApprovalEntitySetting": {
+            "fields": {
+              "approvalMapId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "documentType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalDocumentType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "requireApproval": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "approvalMap": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "approvalMapId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalMap",
+                  "namespace": "public"
+                }
+              },
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "approvalMapId": {
+                  "column": "approvalMapId"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "documentType": {
+                  "column": "documentType"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isActive": {
+                  "column": "isActive"
+                },
+                "requireApproval": {
+                  "column": "requireApproval"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ApprovalEntitySetting"
+            }
+          },
+          "ApprovalHistory": {
+            "fields": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalHistoryAction",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "actorUserId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "approvalCycleId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "details": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "actor": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "actorUserId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              },
+              "approvalCycle": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "approvalCycleId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalCycle",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "action"
+                },
+                "actorUserId": {
+                  "column": "actorUserId"
+                },
+                "approvalCycleId": {
+                  "column": "approvalCycleId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "details": {
+                  "column": "details"
+                },
+                "id": {
+                  "column": "id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ApprovalHistory"
+            }
+          },
+          "ApprovalMap": {
+            "fields": {
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "documentType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalDocumentType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "public"
+                }
+              },
+              "createdBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              },
+              "cycles": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "approvalMapId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalCycle",
+                  "namespace": "public"
+                }
+              },
+              "settings": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "approvalMapId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalEntitySetting",
+                  "namespace": "public"
+                }
+              },
+              "steps": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "approvalMapId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalMapStep",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "code": {
+                  "column": "code"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "documentType": {
+                  "column": "documentType"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isActive": {
+                  "column": "isActive"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "version": {
+                  "column": "version"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ApprovalMap"
+            }
+          },
+          "ApprovalMapRule": {
+            "fields": {
+              "approvalMapStepId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "conditionLogic": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalConditionLogic",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "isDefault": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "priority": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "approvalMapStep": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "approvalMapStepId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalMapStep",
+                  "namespace": "public"
+                }
+              },
+              "approvers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "approvalRuleId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalRuleApprover",
+                  "namespace": "public"
+                }
+              },
+              "conditions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "approvalRuleId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalRuleCondition",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "approvalMapStepId": {
+                  "column": "approvalMapStepId"
+                },
+                "conditionLogic": {
+                  "column": "conditionLogic"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isActive": {
+                  "column": "isActive"
+                },
+                "isDefault": {
+                  "column": "isDefault"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "priority": {
+                  "column": "priority"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ApprovalMapRule"
+            }
+          },
+          "ApprovalMapStep": {
+            "fields": {
+              "approvalMapId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "approvalMode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalStepMode",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "stepNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "approvalMap": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "approvalMapId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalMap",
+                  "namespace": "public"
+                }
+              },
+              "rules": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "approvalMapStepId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalMapRule",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "approvalMapId": {
+                  "column": "approvalMapId"
+                },
+                "approvalMode": {
+                  "column": "approvalMode"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isActive": {
+                  "column": "isActive"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "stepNumber": {
+                  "column": "stepNumber"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ApprovalMapStep"
+            }
+          },
+          "ApprovalRuleApprover": {
+            "fields": {
+              "approvalRuleId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "approverType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalApproverType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "workgroupId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "workgroupMode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "WorkgroupApprovalMode",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "approvalRule": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "approvalRuleId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalMapRule",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              },
+              "workgroup": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "workgroupId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Workgroup",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "approvalRuleId": {
+                  "column": "approvalRuleId"
+                },
+                "approverType": {
+                  "column": "approverType"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "userId": {
+                  "column": "userId"
+                },
+                "workgroupId": {
+                  "column": "workgroupId"
+                },
+                "workgroupMode": {
+                  "column": "workgroupMode"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ApprovalRuleApprover"
+            }
+          },
+          "ApprovalRuleCondition": {
+            "fields": {
+              "approvalRuleId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "fieldCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "operator": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalConditionOperator",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "value": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "valueTo": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "approvalRule": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "approvalRuleId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalMapRule",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "approvalRuleId": {
+                  "column": "approvalRuleId"
+                },
+                "fieldCode": {
+                  "column": "fieldCode"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "operator": {
+                  "column": "operator"
+                },
+                "value": {
+                  "column": "value"
+                },
+                "valueTo": {
+                  "column": "valueTo"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ApprovalRuleCondition"
+            }
+          },
+          "ApprovalTask": {
+            "fields": {
+              "approvalCycleId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "approverType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalApproverType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "assignedUserId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "assignedWorkgroupId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "completedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dueAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "snapshot": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalTaskStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "stepApprovalMode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalStepMode",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "stepName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "stepNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "workgroupMode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "WorkgroupApprovalMode",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "approvalCycle": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "approvalCycleId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalCycle",
+                  "namespace": "public"
+                }
+              },
+              "assignedUser": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "assignedUserId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              },
+              "assignedWorkgroup": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "assignedWorkgroupId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Workgroup",
+                  "namespace": "public"
+                }
+              },
+              "decisions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "approvalTaskId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalDecision",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "approvalCycleId": {
+                  "column": "approvalCycleId"
+                },
+                "approverType": {
+                  "column": "approverType"
+                },
+                "assignedUserId": {
+                  "column": "assignedUserId"
+                },
+                "assignedWorkgroupId": {
+                  "column": "assignedWorkgroupId"
+                },
+                "completedAt": {
+                  "column": "completedAt"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "dueAt": {
+                  "column": "dueAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "snapshot": {
+                  "column": "snapshot"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "stepApprovalMode": {
+                  "column": "stepApprovalMode"
+                },
+                "stepName": {
+                  "column": "stepName"
+                },
+                "stepNumber": {
+                  "column": "stepNumber"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "workgroupMode": {
+                  "column": "workgroupMode"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ApprovalTask"
             }
           },
           "ArInvoice": {
@@ -4672,6 +6692,21 @@
                   "model": "Warehouse",
                   "namespace": "public"
                 }
+              },
+              "workgroups": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "branchId"
+                  ]
+                },
+                "to": {
+                  "model": "Workgroup",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -5512,6 +7547,51 @@
                   "namespace": "public"
                 }
               },
+              "approvalCycles": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalCycle",
+                  "namespace": "public"
+                }
+              },
+              "approvalEntitySettings": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalEntitySetting",
+                  "namespace": "public"
+                }
+              },
+              "approvalMaps": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalMap",
+                  "namespace": "public"
+                }
+              },
               "arInvoices": {
                 "cardinality": "1:N",
                 "on": {
@@ -6020,6 +8100,21 @@
                 },
                 "to": {
                   "model": "Vendor",
+                  "namespace": "public"
+                }
+              },
+              "workgroups": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "Workgroup",
                   "namespace": "public"
                 }
               }
@@ -7574,6 +9669,21 @@
                 },
                 "to": {
                   "model": "Company",
+                  "namespace": "public"
+                }
+              },
+              "workgroups": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "departmentId"
+                  ]
+                },
+                "to": {
+                  "model": "Workgroup",
                   "namespace": "public"
                 }
               }
@@ -16498,6 +18608,21 @@
                   "model": "UserRole",
                   "namespace": "public"
                 }
+              },
+              "workgroupMemberships": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userCompanyId"
+                  ]
+                },
+                "to": {
+                  "model": "WorkgroupMember",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -18935,6 +21060,340 @@
               "namespaceId": "public",
               "table": "warehouse_locations"
             }
+          },
+          "Workgroup": {
+            "fields": {
+              "branchId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "departmentId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "approvalTasks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "assignedWorkgroupId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalTask",
+                  "namespace": "public"
+                }
+              },
+              "branch": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "branchId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Branch",
+                  "namespace": "public"
+                }
+              },
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "public"
+                }
+              },
+              "createdBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              },
+              "department": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "departmentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Department",
+                  "namespace": "public"
+                }
+              },
+              "members": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "workgroupId"
+                  ]
+                },
+                "to": {
+                  "model": "WorkgroupMember",
+                  "namespace": "public"
+                }
+              },
+              "ruleApprovers": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "workgroupId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalRuleApprover",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "branchId": {
+                  "column": "branchId"
+                },
+                "code": {
+                  "column": "code"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "departmentId": {
+                  "column": "departmentId"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isActive": {
+                  "column": "isActive"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Workgroup"
+            }
+          },
+          "WorkgroupMember": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "joinedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userCompanyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "workgroupId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "userCompany": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userCompanyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "UserCompany",
+                  "namespace": "public"
+                }
+              },
+              "workgroup": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "workgroupId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Workgroup",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "isActive": {
+                  "column": "isActive"
+                },
+                "joinedAt": {
+                  "column": "joinedAt"
+                },
+                "userCompanyId": {
+                  "column": "userCompanyId"
+                },
+                "workgroupId": {
+                  "column": "workgroupId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "WorkgroupMember"
+            }
           }
         }
       }
@@ -20024,6 +22483,1603 @@
                   ]
                 }
               ]
+            },
+            "ApprovalCycle": {
+              "checks": [
+                {
+                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT')",
+                  "name": "ApprovalCycle_documentType_check_10ef2372",
+                  "prefix": "ApprovalCycle_documentType_check"
+                },
+                {
+                  "expression": "\"status\" IN ('PENDING', 'APPROVED', 'REJECTED', 'RETURNED', 'CANCELLED')",
+                  "name": "ApprovalCycle_status_check_fa15eb0d",
+                  "prefix": "ApprovalCycle_status_check"
+                }
+              ],
+              "columns": {
+                "approvalMapId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "companyId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "completedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "currentStepNumber": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "cycleNumber": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "documentId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "documentType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalDocumentType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "mapVersion": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "snapshot": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDING"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalCycleStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "submittedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "submittedById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ApprovalCycle_approvalMapId_idx_c0c04ec0"
+                  },
+                  "source": {
+                    "columns": [
+                      "approvalMapId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalCycle"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalMap"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApprovalCycle_companyId_idx_33acc5ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalCycle"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "companies"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApprovalCycle_submittedById_idx_89341c73"
+                  },
+                  "source": {
+                    "columns": [
+                      "submittedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalCycle"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "approvalMapId"
+                  ],
+                  "name": "ApprovalCycle_approvalMapId_idx_c0c04ec0",
+                  "prefix": "ApprovalCycle_approvalMapId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId"
+                  ],
+                  "name": "ApprovalCycle_companyId_idx_33acc5ed",
+                  "prefix": "ApprovalCycle_companyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "submittedById"
+                  ],
+                  "name": "ApprovalCycle_submittedById_idx_89341c73",
+                  "prefix": "ApprovalCycle_submittedById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "documentType",
+                    "documentId",
+                    "status"
+                  ],
+                  "name": "approval_cycle_doc_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "submittedAt"
+                  ],
+                  "name": "approval_cycle_status_date_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "companyId",
+                    "documentType",
+                    "documentId",
+                    "cycleNumber"
+                  ],
+                  "name": "approval_cycle_doc_uq"
+                }
+              ]
+            },
+            "ApprovalDecision": {
+              "checks": [
+                {
+                  "expression": "\"decision\" IN ('APPROVE', 'REJECT', 'RETURN')",
+                  "name": "ApprovalDecision_decision_check_4675d039",
+                  "prefix": "ApprovalDecision_decision_check"
+                }
+              ],
+              "columns": {
+                "actorUserId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "approvalTaskId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "comments": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "decidedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "decision": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalDecisionType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ApprovalDecision_actorUserId_idx_96dac96c"
+                  },
+                  "source": {
+                    "columns": [
+                      "actorUserId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalDecision"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApprovalDecision_approvalTaskId_idx_9ec44bcb"
+                  },
+                  "source": {
+                    "columns": [
+                      "approvalTaskId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalDecision"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalTask"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "actorUserId"
+                  ],
+                  "name": "ApprovalDecision_actorUserId_idx_96dac96c",
+                  "prefix": "ApprovalDecision_actorUserId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "approvalTaskId"
+                  ],
+                  "name": "ApprovalDecision_approvalTaskId_idx_9ec44bcb",
+                  "prefix": "ApprovalDecision_approvalTaskId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "actorUserId",
+                    "decidedAt"
+                  ],
+                  "name": "approval_decision_actor_date_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "approvalTaskId",
+                    "actorUserId"
+                  ],
+                  "name": "approval_decision_actor_uq"
+                }
+              ]
+            },
+            "ApprovalEntitySetting": {
+              "checks": [
+                {
+                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT')",
+                  "name": "ApprovalEntitySetting_documentType_check_10ef2372",
+                  "prefix": "ApprovalEntitySetting_documentType_check"
+                }
+              ],
+              "columns": {
+                "approvalMapId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "companyId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "documentType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalDocumentType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "isActive": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "requireApproval": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ApprovalEntitySetting_approvalMapId_idx_c0c04ec0"
+                  },
+                  "source": {
+                    "columns": [
+                      "approvalMapId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalEntitySetting"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalMap"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApprovalEntitySetting_companyId_idx_33acc5ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalEntitySetting"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "companies"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "approvalMapId"
+                  ],
+                  "name": "ApprovalEntitySetting_approvalMapId_idx_c0c04ec0",
+                  "prefix": "ApprovalEntitySetting_approvalMapId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId"
+                  ],
+                  "name": "ApprovalEntitySetting_companyId_idx_33acc5ed",
+                  "prefix": "ApprovalEntitySetting_companyId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "companyId",
+                    "documentType"
+                  ]
+                }
+              ]
+            },
+            "ApprovalHistory": {
+              "checks": [
+                {
+                  "expression": "\"action\" IN ('SUBMITTED', 'TASK_ASSIGNED', 'STEP_STARTED', 'STEP_COMPLETED', 'TASK_COMPLETED', 'APPROVED', 'REJECTED', 'RETURNED', 'CANCELLED')",
+                  "name": "ApprovalHistory_action_check_56b56628",
+                  "prefix": "ApprovalHistory_action_check"
+                }
+              ],
+              "columns": {
+                "action": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalHistoryAction",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "actorUserId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "approvalCycleId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "details": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ApprovalHistory_actorUserId_idx_96dac96c"
+                  },
+                  "source": {
+                    "columns": [
+                      "actorUserId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalHistory"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApprovalHistory_approvalCycleId_idx_62a0f209"
+                  },
+                  "source": {
+                    "columns": [
+                      "approvalCycleId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalHistory"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalCycle"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "actorUserId"
+                  ],
+                  "name": "ApprovalHistory_actorUserId_idx_96dac96c",
+                  "prefix": "ApprovalHistory_actorUserId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "approvalCycleId"
+                  ],
+                  "name": "ApprovalHistory_approvalCycleId_idx_62a0f209",
+                  "prefix": "ApprovalHistory_approvalCycleId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "actorUserId",
+                    "createdAt"
+                  ],
+                  "name": "approval_history_actor_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "approvalCycleId",
+                    "createdAt"
+                  ],
+                  "name": "approval_history_cycle_date_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ApprovalMap": {
+              "checks": [
+                {
+                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT')",
+                  "name": "ApprovalMap_documentType_check_10ef2372",
+                  "prefix": "ApprovalMap_documentType_check"
+                }
+              ],
+              "columns": {
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "companyId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "documentType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalDocumentType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "isActive": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ApprovalMap_companyId_idx_33acc5ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalMap"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "companies"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApprovalMap_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalMap"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "companyId",
+                    "documentType",
+                    "isActive"
+                  ],
+                  "name": "ApprovalMap_companyId_documentType_isActive_idx_5e2582b3",
+                  "prefix": "ApprovalMap_companyId_documentType_isActive_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId"
+                  ],
+                  "name": "ApprovalMap_companyId_idx_33acc5ed",
+                  "prefix": "ApprovalMap_companyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "ApprovalMap_createdById_idx_8bf640ed",
+                  "prefix": "ApprovalMap_createdById_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "companyId",
+                    "documentType",
+                    "code"
+                  ]
+                }
+              ]
+            },
+            "ApprovalMapRule": {
+              "checks": [
+                {
+                  "expression": "\"conditionLogic\" IN ('AND', 'OR')",
+                  "name": "ApprovalMapRule_conditionLogic_check_04868c5a",
+                  "prefix": "ApprovalMapRule_conditionLogic_check"
+                }
+              ],
+              "columns": {
+                "approvalMapStepId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "conditionLogic": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "AND"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalConditionLogic",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "isActive": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "isDefault": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "priority": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ApprovalMapRule_approvalMapStepId_idx_32e73208"
+                  },
+                  "source": {
+                    "columns": [
+                      "approvalMapStepId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalMapRule"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalMapStep"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "approvalMapStepId"
+                  ],
+                  "name": "ApprovalMapRule_approvalMapStepId_idx_32e73208",
+                  "prefix": "ApprovalMapRule_approvalMapStepId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "approvalMapStepId",
+                    "isActive"
+                  ],
+                  "name": "ApprovalMapRule_approvalMapStepId_isActive_idx_f41a99b2",
+                  "prefix": "ApprovalMapRule_approvalMapStepId_isActive_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "approvalMapStepId",
+                    "priority"
+                  ]
+                }
+              ]
+            },
+            "ApprovalMapStep": {
+              "checks": [
+                {
+                  "expression": "\"approvalMode\" IN ('ANY', 'ALL')",
+                  "name": "ApprovalMapStep_approvalMode_check_f5175a2f",
+                  "prefix": "ApprovalMapStep_approvalMode_check"
+                }
+              ],
+              "columns": {
+                "approvalMapId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "approvalMode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ANY"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalStepMode",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "isActive": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "stepNumber": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ApprovalMapStep_approvalMapId_idx_c0c04ec0"
+                  },
+                  "source": {
+                    "columns": [
+                      "approvalMapId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalMapStep"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalMap"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "approvalMapId"
+                  ],
+                  "name": "ApprovalMapStep_approvalMapId_idx_c0c04ec0",
+                  "prefix": "ApprovalMapStep_approvalMapId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "approvalMapId",
+                    "isActive"
+                  ],
+                  "name": "ApprovalMapStep_approvalMapId_isActive_idx_3c1dbd76",
+                  "prefix": "ApprovalMapStep_approvalMapId_isActive_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "approvalMapId",
+                    "stepNumber"
+                  ]
+                }
+              ]
+            },
+            "ApprovalRuleApprover": {
+              "checks": [
+                {
+                  "expression": "\"approverType\" IN ('USER', 'WORKGROUP')",
+                  "name": "ApprovalRuleApprover_approverType_check_2e9dfa02",
+                  "prefix": "ApprovalRuleApprover_approverType_check"
+                },
+                {
+                  "expression": "\"workgroupMode\" IN ('ANY_MEMBER', 'ALL_MEMBERS')",
+                  "name": "ApprovalRuleApprover_workgroupMode_check_08b4d4be",
+                  "prefix": "ApprovalRuleApprover_workgroupMode_check"
+                }
+              ],
+              "columns": {
+                "approvalRuleId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "approverType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalApproverType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "workgroupId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "workgroupMode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ANY_MEMBER"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "WorkgroupApprovalMode",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ApprovalRuleApprover_approvalRuleId_idx_76a86012"
+                  },
+                  "source": {
+                    "columns": [
+                      "approvalRuleId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalRuleApprover"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalMapRule"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApprovalRuleApprover_userId_idx_a489d58a"
+                  },
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalRuleApprover"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApprovalRuleApprover_workgroupId_idx_8dbf4685"
+                  },
+                  "source": {
+                    "columns": [
+                      "workgroupId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalRuleApprover"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Workgroup"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "approvalRuleId"
+                  ],
+                  "name": "ApprovalRuleApprover_approvalRuleId_idx_76a86012",
+                  "prefix": "ApprovalRuleApprover_approvalRuleId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "ApprovalRuleApprover_userId_idx_a489d58a",
+                  "prefix": "ApprovalRuleApprover_userId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "workgroupId"
+                  ],
+                  "name": "ApprovalRuleApprover_workgroupId_idx_8dbf4685",
+                  "prefix": "ApprovalRuleApprover_workgroupId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ApprovalRuleCondition": {
+              "checks": [
+                {
+                  "expression": "\"operator\" IN ('EQUALS', 'NOT_EQUALS', 'GREATER_THAN', 'GREATER_THAN_OR_EQUAL', 'LESS_THAN', 'LESS_THAN_OR_EQUAL', 'IN', 'NOT_IN', 'CONTAINS', 'IS_EMPTY', 'IS_NOT_EMPTY', 'BETWEEN')",
+                  "name": "ApprovalRuleCondition_operator_check_6651658e",
+                  "prefix": "ApprovalRuleCondition_operator_check"
+                }
+              ],
+              "columns": {
+                "approvalRuleId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "fieldCode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "operator": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalConditionOperator",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "value": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "valueTo": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ApprovalRuleCondition_approvalRuleId_idx_76a86012"
+                  },
+                  "source": {
+                    "columns": [
+                      "approvalRuleId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalRuleCondition"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalMapRule"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "approvalRuleId"
+                  ],
+                  "name": "ApprovalRuleCondition_approvalRuleId_idx_76a86012",
+                  "prefix": "ApprovalRuleCondition_approvalRuleId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ApprovalTask": {
+              "checks": [
+                {
+                  "expression": "\"approverType\" IN ('USER', 'WORKGROUP')",
+                  "name": "ApprovalTask_approverType_check_2e9dfa02",
+                  "prefix": "ApprovalTask_approverType_check"
+                },
+                {
+                  "expression": "\"status\" IN ('PENDING', 'APPROVED', 'REJECTED', 'RETURNED', 'CANCELLED')",
+                  "name": "ApprovalTask_status_check_fa15eb0d",
+                  "prefix": "ApprovalTask_status_check"
+                },
+                {
+                  "expression": "\"stepApprovalMode\" IN ('ANY', 'ALL')",
+                  "name": "ApprovalTask_stepApprovalMode_check_13f79e7c",
+                  "prefix": "ApprovalTask_stepApprovalMode_check"
+                },
+                {
+                  "expression": "\"workgroupMode\" IN ('ANY_MEMBER', 'ALL_MEMBERS')",
+                  "name": "ApprovalTask_workgroupMode_check_08b4d4be",
+                  "prefix": "ApprovalTask_workgroupMode_check"
+                }
+              ],
+              "columns": {
+                "approvalCycleId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "approverType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalApproverType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "assignedUserId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "assignedWorkgroupId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "completedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "dueAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "snapshot": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDING"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalTaskStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "stepApprovalMode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalStepMode",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "stepName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "stepNumber": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "workgroupMode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "WorkgroupApprovalMode",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ApprovalTask_approvalCycleId_idx_62a0f209"
+                  },
+                  "source": {
+                    "columns": [
+                      "approvalCycleId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalTask"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalCycle"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApprovalTask_assignedUserId_idx_d0c6c9aa"
+                  },
+                  "source": {
+                    "columns": [
+                      "assignedUserId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalTask"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApprovalTask_assignedWorkgroupId_idx_04576794"
+                  },
+                  "source": {
+                    "columns": [
+                      "assignedWorkgroupId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalTask"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Workgroup"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "approvalCycleId"
+                  ],
+                  "name": "ApprovalTask_approvalCycleId_idx_62a0f209",
+                  "prefix": "ApprovalTask_approvalCycleId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "assignedUserId"
+                  ],
+                  "name": "ApprovalTask_assignedUserId_idx_d0c6c9aa",
+                  "prefix": "ApprovalTask_assignedUserId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "assignedWorkgroupId"
+                  ],
+                  "name": "ApprovalTask_assignedWorkgroupId_idx_04576794",
+                  "prefix": "ApprovalTask_assignedWorkgroupId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "approvalCycleId",
+                    "stepNumber",
+                    "status"
+                  ],
+                  "name": "approval_task_cycle_step_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "assignedWorkgroupId",
+                    "status"
+                  ],
+                  "name": "approval_task_group_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "assignedUserId",
+                    "status"
+                  ],
+                  "name": "approval_task_user_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "ArInvoice": {
               "checks": [
@@ -23871,6 +27927,333 @@
                   "columns": [
                     "vendorPaymentId",
                     "apBillId"
+                  ]
+                }
+              ]
+            },
+            "Workgroup": {
+              "columns": {
+                "branchId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "companyId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "departmentId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "isActive": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Workgroup_branchId_idx_d04da5bb"
+                  },
+                  "source": {
+                    "columns": [
+                      "branchId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Workgroup"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "branches"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Workgroup_companyId_idx_33acc5ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Workgroup"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "companies"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Workgroup_createdById_idx_8bf640ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Workgroup"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Workgroup_departmentId_idx_8e261ed8"
+                  },
+                  "source": {
+                    "columns": [
+                      "departmentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Workgroup"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "departments"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "branchId"
+                  ],
+                  "name": "Workgroup_branchId_idx_d04da5bb",
+                  "prefix": "Workgroup_branchId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId"
+                  ],
+                  "name": "Workgroup_companyId_idx_33acc5ed",
+                  "prefix": "Workgroup_companyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "isActive"
+                  ],
+                  "name": "Workgroup_companyId_isActive_idx_6f8da694",
+                  "prefix": "Workgroup_companyId_isActive_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "Workgroup_createdById_idx_8bf640ed",
+                  "prefix": "Workgroup_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "departmentId"
+                  ],
+                  "name": "Workgroup_departmentId_idx_8e261ed8",
+                  "prefix": "Workgroup_departmentId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "companyId",
+                    "code"
+                  ]
+                }
+              ]
+            },
+            "WorkgroupMember": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "isActive": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "joinedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "userCompanyId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "workgroupId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "WorkgroupMember_userCompanyId_idx_16e560e2"
+                  },
+                  "source": {
+                    "columns": [
+                      "userCompanyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "WorkgroupMember"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user_companies"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "WorkgroupMember_workgroupId_idx_8dbf4685"
+                  },
+                  "source": {
+                    "columns": [
+                      "workgroupId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "WorkgroupMember"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Workgroup"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "userCompanyId"
+                  ],
+                  "name": "WorkgroupMember_userCompanyId_idx_16e560e2",
+                  "prefix": "WorkgroupMember_userCompanyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userCompanyId",
+                    "isActive"
+                  ],
+                  "name": "WorkgroupMember_userCompanyId_isActive_idx_8f505560",
+                  "prefix": "WorkgroupMember_userCompanyId_isActive_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "workgroupId"
+                  ],
+                  "name": "WorkgroupMember_workgroupId_idx_8dbf4685",
+                  "prefix": "WorkgroupMember_workgroupId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "workgroupId",
+                    "userCompanyId"
                   ]
                 }
               ]
@@ -33632,6 +38015,100 @@
                 "VOIDED"
               ]
             },
+            "ApprovalApproverType": {
+              "kind": "valueSet",
+              "values": [
+                "USER",
+                "WORKGROUP"
+              ]
+            },
+            "ApprovalConditionLogic": {
+              "kind": "valueSet",
+              "values": [
+                "AND",
+                "OR"
+              ]
+            },
+            "ApprovalConditionOperator": {
+              "kind": "valueSet",
+              "values": [
+                "EQUALS",
+                "NOT_EQUALS",
+                "GREATER_THAN",
+                "GREATER_THAN_OR_EQUAL",
+                "LESS_THAN",
+                "LESS_THAN_OR_EQUAL",
+                "IN",
+                "NOT_IN",
+                "CONTAINS",
+                "IS_EMPTY",
+                "IS_NOT_EMPTY",
+                "BETWEEN"
+              ]
+            },
+            "ApprovalCycleStatus": {
+              "kind": "valueSet",
+              "values": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED",
+                "RETURNED",
+                "CANCELLED"
+              ]
+            },
+            "ApprovalDecisionType": {
+              "kind": "valueSet",
+              "values": [
+                "APPROVE",
+                "REJECT",
+                "RETURN"
+              ]
+            },
+            "ApprovalDocumentType": {
+              "kind": "valueSet",
+              "values": [
+                "PURCHASE_REQUEST",
+                "PURCHASE_REQUISITION",
+                "REQUEST_FOR_QUOTATION",
+                "VENDOR_QUOTATION",
+                "QUOTATION_COMPARISON",
+                "PURCHASE_ORDER",
+                "PURCHASE_RECEIPT",
+                "PURCHASE_RETURN",
+                "PURCHASE_ORDER_AMENDMENT"
+              ]
+            },
+            "ApprovalHistoryAction": {
+              "kind": "valueSet",
+              "values": [
+                "SUBMITTED",
+                "TASK_ASSIGNED",
+                "STEP_STARTED",
+                "STEP_COMPLETED",
+                "TASK_COMPLETED",
+                "APPROVED",
+                "REJECTED",
+                "RETURNED",
+                "CANCELLED"
+              ]
+            },
+            "ApprovalStepMode": {
+              "kind": "valueSet",
+              "values": [
+                "ANY",
+                "ALL"
+              ]
+            },
+            "ApprovalTaskStatus": {
+              "kind": "valueSet",
+              "values": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED",
+                "RETURNED",
+                "CANCELLED"
+              ]
+            },
             "ArInvoiceStatus": {
               "kind": "valueSet",
               "values": [
@@ -33960,6 +38437,13 @@
                 "TRANSIT",
                 "CONSIGNMENT"
               ]
+            },
+            "WorkgroupApprovalMode": {
+              "kind": "valueSet",
+              "values": [
+                "ANY_MEMBER",
+                "ALL_MEMBERS"
+              ]
             }
           }
         },
@@ -33967,10 +38451,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0c483e3d6f1381f1acd6fa2f6266f88f7048142790a65d8d620baa3d535df6f7"
+    "storageHash": "d61152b31af48e5d48a32782532361a9e746dbedd66f49174338afacd7bed924"
   },
   "execution": {
-    "executionHash": "96ee51d2f93de974360a2cff111475777b5a29add285753a39f0ed07dd18d97e",
+    "executionHash": "c12edf20ac8c7842faa4eb2cb95fd68b40de8b718a4b99a39c484b62cd79403d",
     "mutations": {
       "defaults": [
         {
@@ -34158,6 +38642,221 @@
           "ref": {
             "entry": "ApBillLine",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ApprovalCycle",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ApprovalCycle",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ApprovalDecision",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ApprovalEntitySetting",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ApprovalEntitySetting",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ApprovalHistory",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ApprovalMap",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ApprovalMap",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ApprovalMapRule",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ApprovalMapRule",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ApprovalMapStep",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ApprovalRuleApprover",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ApprovalRuleCondition",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ApprovalTask",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ApprovalTask",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },
@@ -34814,6 +39513,49 @@
           },
           "ref": {
             "entry": "VendorPaymentApplication",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Workgroup",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "Workgroup",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "WorkgroupMember",
             "field": "id",
             "namespace": "public"
           }
