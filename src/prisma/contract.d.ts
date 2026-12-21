@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d61152b31af48e5d48a32782532361a9e746dbedd66f49174338afacd7bed924'>;
+  StorageHashBase<'0f95ab21d0a5dd6c3e900368924719b8812d2e9ad16ce1744544e7351ac1ee9b'>;
 export type ExecutionHash =
   ExecutionHashBase<'c12edf20ac8c7842faa4eb2cb95fd68b40de8b718a4b99a39c484b62cd79403d'>;
 export type ProfileHash =
@@ -495,6 +495,10 @@ type FieldTypeOverrides = {
             | 'PURCHASE_RECEIPT'
             | 'PURCHASE_RETURN'
             | 'PURCHASE_ORDER_AMENDMENT';
+        };
+        readonly returnTarget: {
+          readonly output: 'SUBMITTER' | 'PREVIOUS_STEP_APPROVER';
+          readonly input: 'SUBMITTER' | 'PREVIOUS_STEP_APPROVER';
         };
       };
       readonly ApprovalMapRule: {
@@ -1173,6 +1177,10 @@ type ColumnTypeOverrides = {
           | 'PURCHASE_RETURN'
           | 'PURCHASE_ORDER_AMENDMENT';
       };
+      readonly returnTarget: {
+        readonly output: 'SUBMITTER' | 'PREVIOUS_STEP_APPROVER';
+        readonly input: 'SUBMITTER' | 'PREVIOUS_STEP_APPROVER';
+      };
     };
     readonly ApprovalMapRule: {
       readonly conditionLogic: { readonly output: 'AND' | 'OR'; readonly input: 'AND' | 'OR' };
@@ -1771,6 +1779,7 @@ export namespace Models {
     status: FieldOutputTypes['public']['AppUser']['status'];
     updatedAt: FieldOutputTypes['public']['AppUser']['updatedAt'];
     username: FieldOutputTypes['public']['AppUser']['username'];
+    approvalCyclesReturnedTo: public_ApprovalCycle[];
     approvalCyclesSubmitted: public_ApprovalCycle[];
     approvalDecisions: public_ApprovalDecision[];
     approvalHistories: public_ApprovalHistory[];
@@ -1784,6 +1793,7 @@ export namespace Models {
     sessions: public_UserSession[];
     workgroupsCreated: public_Workgroup[];
     readonly [RelationKeys]?:
+      | 'approvalCyclesReturnedTo'
       | 'approvalCyclesSubmitted'
       | 'approvalDecisions'
       | 'approvalHistories'
@@ -1808,6 +1818,8 @@ export namespace Models {
     documentType: FieldOutputTypes['public']['ApprovalCycle']['documentType'];
     id: FieldOutputTypes['public']['ApprovalCycle']['id'];
     mapVersion: FieldOutputTypes['public']['ApprovalCycle']['mapVersion'];
+    returnedAt: FieldOutputTypes['public']['ApprovalCycle']['returnedAt'];
+    returnedToUserId: FieldOutputTypes['public']['ApprovalCycle']['returnedToUserId'];
     snapshot: FieldOutputTypes['public']['ApprovalCycle']['snapshot'];
     status: FieldOutputTypes['public']['ApprovalCycle']['status'];
     submittedAt: FieldOutputTypes['public']['ApprovalCycle']['submittedAt'];
@@ -1816,9 +1828,11 @@ export namespace Models {
     approvalMap: public_ApprovalMap | null;
     company: public_Company;
     histories: public_ApprovalHistory[];
+    returnedTo: public_AppUser | null;
     submittedBy: public_AppUser;
     tasks: public_ApprovalTask[];
-    readonly [RelationKeys]?: 'approvalMap' | 'company' | 'histories' | 'submittedBy' | 'tasks';
+    readonly [RelationKeys]?:
+      'approvalMap' | 'company' | 'histories' | 'returnedTo' | 'submittedBy' | 'tasks';
   };
   export type public_ApprovalDecision = {
     actorUserId: FieldOutputTypes['public']['ApprovalDecision']['actorUserId'];
@@ -1866,6 +1880,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['ApprovalMap']['id'];
     isActive: FieldOutputTypes['public']['ApprovalMap']['isActive'];
     name: FieldOutputTypes['public']['ApprovalMap']['name'];
+    returnTarget: FieldOutputTypes['public']['ApprovalMap']['returnTarget'];
     updatedAt: FieldOutputTypes['public']['ApprovalMap']['updatedAt'];
     version: FieldOutputTypes['public']['ApprovalMap']['version'];
     company: public_Company;
@@ -1897,6 +1912,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['ApprovalMapStep']['id'];
     isActive: FieldOutputTypes['public']['ApprovalMapStep']['isActive'];
     name: FieldOutputTypes['public']['ApprovalMapStep']['name'];
+    skipIfNoMatchingRule: FieldOutputTypes['public']['ApprovalMapStep']['skipIfNoMatchingRule'];
     stepNumber: FieldOutputTypes['public']['ApprovalMapStep']['stepNumber'];
     approvalMap: public_ApprovalMap;
     rules: public_ApprovalMapRule[];
@@ -4696,6 +4712,19 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly returnedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly returnedToUserId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly snapshot: {
                   readonly dataType: 'pg/jsonb';
                   readonly codecId: 'pg/jsonb@1';
@@ -4760,6 +4789,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'ApprovalCycle_returnedToUserId_idx_436d0a88';
+                  readonly prefix: 'ApprovalCycle_returnedToUserId_idx';
+                  readonly columns: readonly ['returnedToUserId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'ApprovalCycle_submittedById_idx_89341c73';
                   readonly prefix: 'ApprovalCycle_submittedById_idx';
                   readonly columns: readonly ['submittedById'];
@@ -4773,6 +4808,11 @@ type ContractBase = Omit<
                 {
                   readonly name: 'approval_cycle_status_date_idx';
                   readonly columns: readonly ['status', 'submittedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'rtoui_status';
+                  readonly columns: readonly ['returnedToUserId', 'status'];
                   readonly unique: false;
                 },
               ];
@@ -4798,6 +4838,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'companies';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApprovalCycle';
+                    readonly columns: readonly ['returnedToUserId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5176,6 +5228,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly returnTarget: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'SUBMITTER'>;
+                  };
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -5396,6 +5458,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly skipIfNoMatchingRule: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
                   readonly many: false;
                 };
                 readonly stepNumber: {
@@ -16728,6 +16800,10 @@ type ContractBase = Omit<
                 'CANCELLED',
               ];
             };
+            readonly ApprovalReturnTarget: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['SUBMITTER', 'PREVIOUS_STEP_APPROVER'];
+            };
             readonly ApprovalStepMode: {
               readonly kind: 'valueSet';
               readonly values: readonly ['ANY', 'ALL'];
@@ -18158,6 +18234,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly approvalCyclesReturnedTo: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApprovalCycle';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['returnedToUserId'];
+                };
+              };
               readonly approvalCyclesSubmitted: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -18364,6 +18451,18 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly returnedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly returnedToUserId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly snapshot: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
@@ -18429,6 +18528,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['approvalCycleId'];
                 };
               };
+              readonly returnedTo: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['returnedToUserId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly submittedBy: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -18467,6 +18578,8 @@ type ContractBase = Omit<
                 readonly documentType: { readonly column: 'documentType' };
                 readonly id: { readonly column: 'id' };
                 readonly mapVersion: { readonly column: 'mapVersion' };
+                readonly returnedAt: { readonly column: 'returnedAt' };
+                readonly returnedToUserId: { readonly column: 'returnedToUserId' };
                 readonly snapshot: { readonly column: 'snapshot' };
                 readonly status: { readonly column: 'status' };
                 readonly submittedAt: { readonly column: 'submittedAt' };
@@ -18746,6 +18859,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly returnTarget: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -18831,6 +18948,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
                 readonly name: { readonly column: 'name' };
+                readonly returnTarget: { readonly column: 'returnTarget' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly version: { readonly column: 'version' };
               };
@@ -18961,6 +19079,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly skipIfNoMatchingRule: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly stepNumber: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -19001,6 +19123,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
                 readonly name: { readonly column: 'name' };
+                readonly skipIfNoMatchingRule: { readonly column: 'skipIfNoMatchingRule' };
                 readonly stepNumber: { readonly column: 'stepNumber' };
               };
             };
@@ -30444,6 +30567,13 @@ type ContractBase = Omit<
               { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
             ];
           };
+          readonly ApprovalReturnTarget: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'SUBMITTER'; readonly value: 'SUBMITTER' },
+              { readonly name: 'PREVIOUS_STEP_APPROVER'; readonly value: 'PREVIOUS_STEP_APPROVER' },
+            ];
+          };
           readonly ApprovalStepMode: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -30915,6 +31045,10 @@ type ContractBase = Omit<
             { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
             { readonly name: 'RETURNED'; readonly value: 'RETURNED' },
             { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+          ];
+          readonly ApprovalReturnTarget: readonly [
+            { readonly name: 'SUBMITTER'; readonly value: 'SUBMITTER' },
+            { readonly name: 'PREVIOUS_STEP_APPROVER'; readonly value: 'PREVIOUS_STEP_APPROVER' },
           ];
           readonly ApprovalStepMode: readonly [
             { readonly name: 'ANY'; readonly value: 'ANY' },

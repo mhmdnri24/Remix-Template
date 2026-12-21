@@ -805,6 +805,19 @@
               }
             ]
           },
+          "ApprovalReturnTarget": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "SUBMITTER",
+                "value": "SUBMITTER"
+              },
+              {
+                "name": "PREVIOUS_STEP_APPROVER",
+                "value": "PREVIOUS_STEP_APPROVER"
+              }
+            ]
+          },
           "ApprovalStepMode": {
             "codecId": "pg/text@1",
             "members": [
@@ -2919,6 +2932,21 @@
               }
             },
             "relations": {
+              "approvalCyclesReturnedTo": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "returnedToUserId"
+                  ]
+                },
+                "to": {
+                  "model": "ApprovalCycle",
+                  "namespace": "public"
+                }
+              },
               "approvalCyclesSubmitted": {
                 "cardinality": "1:N",
                 "on": {
@@ -3239,6 +3267,23 @@
                   "kind": "scalar"
                 }
               },
+              "returnedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "returnedToUserId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "snapshot": {
                 "nullable": false,
                 "type": {
@@ -3335,6 +3380,22 @@
                   "namespace": "public"
                 }
               },
+              "returnedTo": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "returnedToUserId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "AppUser",
+                  "namespace": "public"
+                }
+              },
               "submittedBy": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -3398,6 +3459,12 @@
                 },
                 "mapVersion": {
                   "column": "mapVersion"
+                },
+                "returnedAt": {
+                  "column": "returnedAt"
+                },
+                "returnedToUserId": {
+                  "column": "returnedToUserId"
                 },
                 "snapshot": {
                   "column": "snapshot"
@@ -3865,6 +3932,19 @@
                   "kind": "scalar"
                 }
               },
+              "returnTarget": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApprovalReturnTarget",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -3990,6 +4070,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "returnTarget": {
+                  "column": "returnTarget"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -4212,6 +4295,13 @@
                   "kind": "scalar"
                 }
               },
+              "skipIfNoMatchingRule": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "stepNumber": {
                 "nullable": false,
                 "type": {
@@ -4272,6 +4362,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "skipIfNoMatchingRule": {
+                  "column": "skipIfNoMatchingRule"
                 },
                 "stepNumber": {
                   "column": "stepNumber"
@@ -22572,6 +22665,19 @@
                   "dataType": "pg/int4",
                   "nullable": true
                 },
+                "returnedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "returnedToUserId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "snapshot": {
                   "codecId": "pg/jsonb@1",
                   "dataType": "pg/jsonb",
@@ -22659,6 +22765,25 @@
                 },
                 {
                   "index": {
+                    "name": "ApprovalCycle_returnedToUserId_idx_436d0a88"
+                  },
+                  "source": {
+                    "columns": [
+                      "returnedToUserId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApprovalCycle"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "app_users"
+                  }
+                },
+                {
+                  "index": {
                     "name": "ApprovalCycle_submittedById_idx_89341c73"
                   },
                   "source": {
@@ -22696,6 +22821,14 @@
                 },
                 {
                   "columns": [
+                    "returnedToUserId"
+                  ],
+                  "name": "ApprovalCycle_returnedToUserId_idx_436d0a88",
+                  "prefix": "ApprovalCycle_returnedToUserId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "submittedById"
                   ],
                   "name": "ApprovalCycle_submittedById_idx_89341c73",
@@ -22718,6 +22851,14 @@
                     "submittedAt"
                   ],
                   "name": "approval_cycle_status_date_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "returnedToUserId",
+                    "status"
+                  ],
+                  "name": "rtoui_status",
                   "unique": false
                 }
               ],
@@ -23163,6 +23304,11 @@
                   "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT')",
                   "name": "ApprovalMap_documentType_check_10ef2372",
                   "prefix": "ApprovalMap_documentType_check"
+                },
+                {
+                  "expression": "\"returnTarget\" IN ('SUBMITTER', 'PREVIOUS_STEP_APPROVER')",
+                  "name": "ApprovalMap_returnTarget_check_89976960",
+                  "prefix": "ApprovalMap_returnTarget_check"
                 }
               ],
               "columns": {
@@ -23227,6 +23373,21 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "returnTarget": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "SUBMITTER"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApprovalReturnTarget",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -23521,6 +23682,15 @@
                 "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "skipIfNoMatchingRule": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
                   "nullable": false
                 },
                 "stepNumber": {
@@ -38092,6 +38262,13 @@
                 "CANCELLED"
               ]
             },
+            "ApprovalReturnTarget": {
+              "kind": "valueSet",
+              "values": [
+                "SUBMITTER",
+                "PREVIOUS_STEP_APPROVER"
+              ]
+            },
             "ApprovalStepMode": {
               "kind": "valueSet",
               "values": [
@@ -38451,7 +38628,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d61152b31af48e5d48a32782532361a9e746dbedd66f49174338afacd7bed924"
+    "storageHash": "0f95ab21d0a5dd6c3e900368924719b8812d2e9ad16ce1744544e7351ac1ee9b"
   },
   "execution": {
     "executionHash": "c12edf20ac8c7842faa4eb2cb95fd68b40de8b718a4b99a39c484b62cd79403d",

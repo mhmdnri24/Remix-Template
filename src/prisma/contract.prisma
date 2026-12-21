@@ -414,6 +414,11 @@ enum ApprovalHistoryAction {
   CANCELLED
 }
 
+enum ApprovalReturnTarget {
+  SUBMITTER
+  PREVIOUS_STEP_APPROVER
+}
+
 // ============================================================
 // COMPANY & ORGANIZATION
 // ============================================================
@@ -1227,6 +1232,7 @@ approvalTasksAssigned      ApprovalTask[] @relation("ApprovalTaskAssignedUser")
 
 approvalDecisions          ApprovalDecision[] @relation("ApprovalDecisionActor")
 approvalHistories           ApprovalHistory[] @relation("ApprovalHistoryActor")
+approvalCyclesReturnedTo ApprovalCycle[] @relation("ApprovalCycleReturnedTo")
   @@map("app_users")
 }
 
@@ -2904,6 +2910,7 @@ model ApprovalMap {
 
   version      Int @default(1)
   isActive     Boolean @default(true)
+  returnTarget ApprovalReturnTarget @default(SUBMITTER)
 
   createdById  Uuid?
   createdAt    DateTime @default(now())
@@ -2928,6 +2935,7 @@ model ApprovalMapStep {
   stepNumber     Int
   name           String
   description    String?
+  skipIfNoMatchingRule Boolean @default(false)
 
   // ANY = salah satu approver cukup
   // ALL = seluruh target approver harus menyetujui
@@ -3069,7 +3077,19 @@ model ApprovalCycle {
   tasks          ApprovalTask[]
   histories      ApprovalHistory[]
 
+  returnedToUserId Uuid?
+returnedAt       DateTime?
+
+returnedTo AppUser? @relation(
+  "ApprovalCycleReturnedTo",
+  fields: [returnedToUserId],
+  references: [id]
+)
+
+
+
  @@unique([companyId, documentType, documentId, cycleNumber], map: "approval_cycle_doc_uq")
+ @@index([returnedToUserId, status], map: 'rtoui_status')
 @@index([companyId, documentType, documentId, status], map: "approval_cycle_doc_status_idx")
 @@index([status, submittedAt], map: "approval_cycle_status_date_idx")
 }
