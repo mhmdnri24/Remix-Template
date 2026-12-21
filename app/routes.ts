@@ -44,9 +44,26 @@ export default [
       "routes/master-data/warehouses/edit/$id.tsx",
     ),
 
-    route("master-data/item-classes", "routes/master-data/item-classes/index.tsx"),
-route("master-data/item-classes/new", "routes/master-data/item-classes/new/index.tsx"),
-route("master-data/item-classes/:id", "routes/master-data/item-classes/edit/$id.tsx"),
+    route(
+      "master-data/item-classes",
+      "routes/master-data/item-classes/index.tsx",
+    ),
+    route(
+      "master-data/item-classes/new",
+      "routes/master-data/item-classes/new/index.tsx",
+    ),
+    route(
+      "master-data/item-classes/:id",
+      "routes/master-data/item-classes/edit/$id.tsx",
+    ),
+
+    route("master-data/items", "routes/master-data/items/index.tsx"),
+    route("master-data/items/new", "routes/master-data/items/new/index.tsx"),
+    route("master-data/items/:id", "routes/master-data/items/edit/$id.tsx"),
+
+    route("master-data/vendors", "routes/master-data/vendors/index.tsx"),
+route("master-data/vendors/new", "routes/master-data/vendors/new/index.tsx"),
+route("master-data/vendors/:id", "routes/master-data/vendors/edit/$id.tsx"),
 
     route("ui-kit", "routes/ui-kit.tsx"),
     // route("finance", "routes/finance.tsx"),
