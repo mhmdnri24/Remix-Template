@@ -45,7 +45,9 @@ function ChildMenus({
           return (
             <div key={menu.id} className="fiori-tab-dropdown-group">
               <div className={`fiori-tab-dropdown-heading${active ? " is-active" : ""}`}>
-                {menu.menuName}
+                <span className="text-[#0065d9]">
+                  {menu.menuName}
+                </span>
               </div>
 
               <ChildMenus
