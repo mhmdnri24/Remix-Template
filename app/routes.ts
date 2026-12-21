@@ -113,6 +113,20 @@ export default [
       "routes/accounting/fiscal-years/edit/$id.tsx",
     ),
 
+
+    route(
+      "system/workgroups",
+      "routes/system/workgroups/index.tsx",
+    ),
+    route(
+      "system/workgroups/new",
+      "routes/system/workgroups/new/index.tsx",
+    ),
+    route(
+      "system/workgroups/:id",
+      "routes/system/workgroups/edit/$id.tsx",
+    ),
+
     route("ui-kit", "routes/ui-kit.tsx"),
     // route("finance", "routes/finance.tsx"),
     // route("procurement", "routes/procurement.tsx"),
