@@ -108,7 +108,8 @@ function MenuChildren({
                 }`}
                 onClick={onNavigate}
               >
-                {menu.menuName}
+                <span>{menu.menuName}</span>
+                <span className="fiori-nav-ext-badge">EXT</span>
               </a>
             </li>
           );

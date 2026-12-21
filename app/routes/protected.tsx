@@ -4,6 +4,7 @@ import { requireUser } from "~/.server/session";
 import { getAccessibleMenus } from "~/.server/menu";
 import { ShellBar } from "~/components/shell/ShellBar";
 import { TabBar } from "~/components/shell/TabBar";
+import { Footer } from "~/components/shell/Footer";
 import type { MenuNode } from "~/components/shell/menu.types";
 
 export async function loader({ request }: { request: Request }) {
@@ -26,7 +27,7 @@ export default function ProtectedLayout({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <>
+    <div className="fiori-shell-layout">
       <ShellBar
         user={{
           name: user.fullName,
@@ -51,9 +52,13 @@ export default function ProtectedLayout({
         }}
       />
 
-      <main className="fiori-content">
-        <Outlet />
+      <main className="fiori-content fiori-content--with-bg">
+        <div className="fiori-content-inner">
+          <Outlet />
+        </div>
       </main>
-    </>
+
+      <Footer />
+    </div>
   );
 }

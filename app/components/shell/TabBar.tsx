@@ -1,4 +1,11 @@
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router";
@@ -9,15 +16,23 @@ type Props = {
   menus: MenuNode[];
   selectedMenuId: string | null;
   onMenuSelect: (menu: MenuNode) => void;
+  onMenuClose?: () => void;
 };
+
+function normalizePath(path: string) {
+  return path.length > 1 && path.endsWith("/")
+    ? path.slice(0, -1)
+    : path;
+}
 
 function isPathActive(pathname: string, routePath: string | null) {
   if (!routePath) return false;
 
-  return (
-    pathname === routePath ||
-    pathname.startsWith(`${routePath}/`)
-  );
+  const current = normalizePath(pathname);
+  const route = normalizePath(routePath);
+
+  if (route === "/") return current === "/";
+  return current === route || current.startsWith(`${route}/`);
 }
 
 function hasActiveChild(menu: MenuNode, pathname: string): boolean {
@@ -44,10 +59,10 @@ function ChildMenus({
         if (menu.menuType === "GROUP") {
           return (
             <div key={menu.id} className="fiori-tab-dropdown-group">
-              <div className={`fiori-tab-dropdown-heading${active ? " is-active" : ""}`}>
-                <span className="text-[#0065d9]">
-                  {menu.menuName}
-                </span>
+              <div
+                className={`fiori-tab-dropdown-heading${active ? " is-active" : ""}`}
+              >
+                <span>{menu.menuName}</span>
               </div>
 
               <ChildMenus
@@ -66,21 +81,29 @@ function ChildMenus({
 
         if (!to) return null;
 
-        return menu.menuType === "EXTERNAL" ? (
-          <a
-            key={menu.id}
-            href={to}
-            target={menu.openInNewTab ? "_blank" : undefined}
-            rel={menu.openInNewTab ? "noreferrer" : undefined}
-            className={`fiori-tab-dropdown-item${active ? " is-active" : ""}`}
-            onClick={onNavigate}
-          >
-            {menu.menuName}
-          </a>
-        ) : (
+        if (menu.menuType === "EXTERNAL") {
+          return (
+            <a
+              key={menu.id}
+              href={to}
+              role="menuitem"
+              target={menu.openInNewTab ? "_blank" : undefined}
+              rel={menu.openInNewTab ? "noreferrer" : undefined}
+              className={`fiori-tab-dropdown-item${active ? " is-active" : ""}`}
+              onClick={onNavigate}
+            >
+              <span>{menu.menuName}</span>
+              <span className="fiori-nav-ext-badge">EXT</span>
+            </a>
+          );
+        }
+
+        return (
           <Link
             key={menu.id}
             to={to}
+            role="menuitem"
+            aria-current={active ? "page" : undefined}
             className={`fiori-tab-dropdown-item${active ? " is-active" : ""}`}
             onClick={onNavigate}
           >
@@ -96,26 +119,67 @@ export function TabBar({
   menus,
   selectedMenuId,
   onMenuSelect,
+  onMenuClose,
 }: Props) {
   const { pathname } = useLocation();
 
-  const parentMenus = [...menus].sort(
-    (a, b) => a.sortOrder - b.sortOrder,
+  const parentMenus = useMemo(
+    () => [...menus].sort((a, b) => a.sortOrder - b.sortOrder),
+    [menus],
   );
 
-  // The currently open parent menu (only GROUP/child menus can open a dropdown).
   const openMenu = parentMenus.find(
     (menu) => menu.id === selectedMenuId && menu.children.length > 0,
   );
 
-  const triggerRefs = useRef<Map<string, HTMLElement | null>>(
-    new Map(),
-  );
+  const triggerRefs = useRef(new Map());
+
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
   const [dropdownPos, setDropdownPos] = useState<{
     top: number;
     left: number;
     width: number;
   } | null>(null);
+
+  const closeMenu = () => {
+    if (onMenuClose) onMenuClose();
+    else if (openMenu) onMenuSelect(openMenu);
+  };
+
+  // Tutup dropdown saat klik di luar atau tekan Escape.
+  useEffect(() => {
+    if (!openMenu) return;
+
+    const onMouseDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      const triggerEl = triggerRefs.current.get(openMenu.id);
+
+      if (
+        dropdownRef.current?.contains(target) ||
+        triggerEl?.contains(target)
+      ) {
+        return;
+      }
+
+      closeMenu();
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        closeMenu();
+        triggerRefs.current.get(openMenu.id)?.focus();
+      }
+    };
+
+    document.addEventListener("mousedown", onMouseDown);
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openMenu?.id]);
 
   // Position the open dropdown fixed to its trigger so it is never
   // clipped by the horizontally scrollable tab strip.
@@ -131,11 +195,11 @@ export function TabBar({
         setDropdownPos(null);
         return;
       }
+
       const rect = el.getBoundingClientRect();
       const isNarrow = window.innerWidth <= 640;
 
       if (isNarrow) {
-        // Full-width sheet anchored under the trigger.
         setDropdownPos({
           top: rect.bottom + 2,
           left: 8,
@@ -145,9 +209,9 @@ export function TabBar({
       }
 
       const width = Math.max(rect.width, 240);
-      // Keep the dropdown inside the viewport horizontally.
-      const maxLeft = window.innerWidth - width - 8;
+      const maxLeft = Math.max(8, window.innerWidth - width - 8);
       const left = Math.min(Math.max(rect.left, 8), maxLeft);
+
       setDropdownPos({ top: rect.bottom + 2, left, width });
     };
 
@@ -160,10 +224,6 @@ export function TabBar({
       window.removeEventListener("resize", update);
     };
   }, [openMenu?.id]);
-
-  const closeAndNavigate = (menu: MenuNode) => {
-    onMenuSelect(menu);
-  };
 
   return (
     <>
@@ -186,25 +246,32 @@ export function TabBar({
                       type="button"
                       className={`fiori-tab${active ? " is-active" : ""}${selected ? " is-open" : ""}`}
                       onClick={() => onMenuSelect(menu)}
+                      aria-haspopup="menu"
                       aria-expanded={selected}
                     >
-                      <div className="flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1">
                         {menu.menuName}
                         <ChevronDown
                           size={16}
                           className={`fiori-tab-chevron${selected ? " rotate-180" : ""}`}
                         />
-                      </div>
+                      </span>
                     </button>
+                  ) : menu.menuType === "EXTERNAL" && menu.externalUrl ? (
+                    <a
+                      href={menu.externalUrl}
+                      target={menu.openInNewTab ? "_blank" : undefined}
+                      rel={menu.openInNewTab ? "noreferrer" : undefined}
+                      className={`fiori-tab${active ? " is-active" : ""}`}
+                    >
+                      {menu.menuName}
+                    </a>
                   ) : menu.routePath ? (
                     <Link
-                      ref={(el) => {
-                        if (el) triggerRefs.current.set(menu.id, el);
-                        else triggerRefs.current.delete(menu.id);
-                      }}
                       to={menu.routePath}
+                      aria-current={active ? "page" : undefined}
                       className={`fiori-tab${active ? " is-active" : ""}`}
-                      onClick={() => closeAndNavigate(menu)}
+                      onClick={() => onMenuSelect(menu)}
                     >
                       {menu.menuName}
                     </Link>
@@ -220,9 +287,11 @@ export function TabBar({
         </div>
       </nav>
 
-      {openMenu && dropdownPos &&
+      {openMenu &&
+        dropdownPos &&
         createPortal(
           <div
+            ref={dropdownRef}
             className="fiori-tab-dropdown fiori-tab-dropdown--fixed"
             role="menu"
             style={
@@ -236,7 +305,7 @@ export function TabBar({
             <ChildMenus
               menus={openMenu.children}
               pathname={pathname}
-              onNavigate={() => onMenuSelect(openMenu)}
+              onNavigate={closeMenu}
             />
           </div>,
           document.body,

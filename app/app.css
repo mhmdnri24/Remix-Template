@@ -13,6 +13,19 @@
   --fiori-line: #d9d9d9;
   --fiori-field: #556b82;
   --fiori-hover: #eaecee;
+
+
+  --sap-brand: #0070f2;
+  --sap-brand-hover: #0057d2;
+  --sap-selected-bg: #ebf5ff;
+  --sap-selected-border: #0070f2;
+  --sap-hover-bg: #f3f6f9;
+  --sap-shell-bg: #ffffff;
+  --sap-text: #1d2d3e;
+  --sap-text-muted: #556b82;
+  --sap-border: #d9e0e6;
+  --sap-accent-teal: #0f766e;
+  --sap-focus-ring: rgba(0, 112, 242, 0.24);
 }
 
 html,
@@ -360,6 +373,9 @@ body {
   align-items: center;
 }
 
+/* 
+.fiori-nav
+*/
 .fiori-nav-popover {
   position: absolute;
   top: calc(100% + 10px);
@@ -520,6 +536,281 @@ body {
 .fiori-nav-chevron.is-open {
   transform: rotate(180deg);
 }
+
+
+/* new fiori */
+/* Garis aksen tipis khas Shell Bar Fiori di bagian bawah header */
+.fiori-shell {
+  position: relative;
+  background: var(--sap-shell-bg);
+  border-bottom: 1px solid var(--sap-border);
+}
+
+.fiori-shell::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--sap-brand) 0%,
+    #2b8cff 45%,
+    transparent 100%
+  );
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+/* Tombol shell & avatar dengan aksen Horizon */
+.fiori-sbtn:hover,
+.fiori-home-title:hover {
+  background: var(--sap-selected-bg);
+  color: var(--sap-brand-hover);
+}
+
+.fiori-sbtn:focus-visible,
+.fiori-nav-home:focus-visible,
+.fiori-nav-group-btn:focus-visible,
+.fiori-nav-item:focus-visible,
+.fiori-nav-footer-item:focus-visible,
+.fiori-avatar:focus-visible {
+  outline: 2px solid var(--sap-brand);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--sap-focus-ring);
+}
+
+.fiori-avatar {
+  background: linear-gradient(135deg, #0070f2 0%, #004c9e 100%);
+  color: #ffffff;
+  border: 1px solid rgba(0, 87, 210, 0.25);
+}
+
+/* Search bar Fiori */
+.fiori-search:focus-within {
+  border-color: var(--sap-brand);
+  box-shadow: 0 0 0 3px var(--sap-focus-ring);
+}
+
+.fiori-search-go {
+  color: var(--sap-brand);
+}
+
+/* Navigation Popover */
+.fiori-nav-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: -6px;
+  width: 344px;
+  max-height: min(76vh, 620px);
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid var(--sap-border);
+  /* border-top: 3px solid var(--sap-brand); */
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(29, 45, 62, 0.16);
+  padding: 12px;
+  z-index: 1000;
+  color: var(--sap-text);
+}
+
+.fiori-nav-popover::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 18px;
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border-left: 1px solid var(--sap-border);
+  border-top: 1px solid var(--sap-border);
+  transform: rotate(45deg);
+}
+
+.fiori-nav-home {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--sap-text);
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.fiori-nav-home:hover {
+  background: var(--sap-hover-bg);
+}
+
+.fiori-nav-home.is-active {
+  border-color: var(--sap-brand);
+  background: var(--sap-selected-bg);
+  color: var(--sap-brand-hover);
+}
+
+.fiori-nav-home.is-active svg {
+  color: var(--sap-brand);
+}
+
+.fiori-nav-scroll {
+  overflow-y: auto;
+  margin-top: 8px;
+  padding-right: 2px;
+}
+
+.fiori-nav-group {
+  margin-top: 6px;
+}
+
+.fiori-nav-group-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sap-text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.fiori-nav-group-btn:hover {
+  background: var(--sap-hover-bg);
+  color: var(--sap-text);
+}
+
+.fiori-nav-group-btn.is-active {
+  color: var(--sap-brand-hover);
+  background: rgba(0, 112, 242, 0.06);
+}
+
+.fiori-nav-list {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+.fiori-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px 9px 38px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--sap-text);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.fiori-nav-item:hover {
+  background: var(--sap-hover-bg);
+}
+
+.fiori-nav-item.is-active {
+  background: var(--sap-selected-bg);
+  color: var(--sap-brand-hover);
+  font-weight: 600;
+}
+
+.fiori-nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 4px;
+  border-radius: 999px;
+  background: var(--sap-selected-border);
+}
+
+/* Indikator kecil untuk link eksternal (aksen teal khas SAP link) */
+.fiori-nav-ext-badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--sap-accent-teal);
+  background: rgba(15, 118, 110, 0.1);
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+.fiori-nav-footer {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sap-border);
+}
+
+.fiori-nav-footer-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sap-text);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.fiori-nav-footer-item:hover {
+  background: var(--sap-selected-bg);
+  color: var(--sap-brand-hover);
+}
+
+.fiori-nav-footer-item.is-active {
+  background: var(--sap-selected-bg);
+  color: var(--sap-brand-hover);
+}
+
+.fiori-nav-nested > .fiori-nav-list {
+  padding-left: 12px;
+  border-left: 1px solid #e6ecf2;
+  margin-left: 18px;
+}
+
+.fiori-nav-parent {
+  cursor: default;
+  padding-left: 12px;
+  font-weight: 600;
+  color: var(--sap-text-muted);
+}
+
+.fiori-nav-chevron {
+  display: inline-flex;
+  color: var(--sap-text-muted);
+  transition: transform 0.2s ease, color 0.15s ease;
+}
+
+.fiori-nav-chevron.is-open {
+  transform: rotate(180deg);
+  color: var(--sap-brand);
+}
+
+/* Profile popover accent */
+.fiori-popover-head {
+  border-bottom: 1px solid var(--sap-border);
+}
+
+.fiori-popover-item:hover {
+  background: #fff5f5;
+  color: #b91c1c;
+}
+
+/* end .fiori */
 
 
 .fiori-tab-wrapper {
@@ -889,4 +1180,132 @@ body {
 
 .ag-theme-quartz .ag-header-cell-text {
   color: #f5f8fc !important;
+}
+
+/* image bg */
+.fiori-shell-layout {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.fiori-content--with-bg {
+  position: relative;
+  flex: 1;
+  overflow-x: clip;
+  background-color: #f0f4f8;
+}
+
+
+/* Background foto perkantoran: diredam agar nyaman untuk kerja ERP */
+.fiori-content--with-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("https://ik.imagekit.io/vo4goz9hu/erp/bg.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(1px) saturate(0.55) contrast(0.92) brightness(1.04);
+  transform: scale(1.06); 
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Frost overlay bernuansa Fiori Horizon */
+.fiori-content--with-bg::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(244, 247, 250, 0.84) 0%,
+    rgba(238, 243, 249, 0.89) 30%,
+    rgba(230, 238, 246, 0.93) 70%
+  );
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Container Konten Utama */
+.fiori-content-inner {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+}
+
+/* TIPS ERP: Pastikan panel konten (card/grid/form) tetap terbaca dengan baik di atas background foto */
+.fiori-card, 
+.fiori-page-header, 
+.fiori-content-inner .ag-root-wrapper,
+form.space-y-6,
+.rounded-xl.border.bg-white {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: rgba(226, 232, 240, 0.85) !important;
+  box-shadow: 
+    0 4px 6px -1px rgba(15, 23, 42, 0.08), 
+    0 10px 15px -3px rgba(15, 23, 42, 0.05),
+    0 0 0 1px rgba(255, 255, 255, 0.5) inset !important;
+}
+
+/* Section Header di halaman ERP agar kontras dengan pemandangan */
+.fiori-page-title-section {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+/* footer */
+
+.fiori-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 44px; /* Sesuaikan tinggi jika perlu */
+  background-color: #ffffff;
+  border-top: 1px solid #d9d9d9;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+}
+
+.fiori-footer-inner {
+  width: 100%;
+  padding: 0 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: #6a6d70;
+}
+
+.fiori-footer-links {
+  display: flex;
+  gap: 1rem;
+}
+
+/* Penting: beri ruang di bawah konten agar tidak tertutup footer */
+.fiori-content {
+  padding-bottom: 60px; /* tinggi footer (44px) + sedikit jarak */
+}
+
+.fiori-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.fiori-footer-clock {
+  font-variant-numeric: tabular-nums;
+  padding-right: 1rem;
+  border-right: 1px solid #d9d9d9;
 }
