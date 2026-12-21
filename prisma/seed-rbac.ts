@@ -192,6 +192,36 @@ const moduleDefinitions = [
     name: "System Settings",
     actions: ["view", "update"],
   },
+  {
+  code: "accounting.fiscal_years",
+  name: "Fiscal Years",
+  actions: ["view", "create", "update", "close"],
+},
+{
+  code: "accounting.periods",
+  name: "Accounting Periods",
+  actions: ["view", "create", "update", "close"],
+},
+{
+  code: "accounting.account_determination",
+  name: "Account Determination",
+  actions: ["view", "create", "update", "delete"],
+},
+{
+  code: "accounting.journals",
+  name: "Journal Entries",
+  actions: ["view", "create", "update", "delete", "post", "reverse", "export"],
+},
+{
+  code: "accounting.reports",
+  name: "Financial Reports",
+  actions: ["view", "export"],
+},
+{
+  code: "accounting.gl",
+  name: "General Ledger",
+  actions: ["view", "export"],
+},
 ] as const;
 
 const actionNames: Record<string, string> = {
@@ -249,17 +279,20 @@ const roles: RoleDefinition[] = [
     description: "Finance, accounting, accounts payable and receivable.",
     allowedModules: [
       "dashboard",
-      "master.company",
-      "master.accounts",
-      "master.vendors",
-      "master.customers",
-      "accounting.journals",
-      "accounting.periods",
-      "accounting.reports",
-      "ap.bills",
-      "ap.payments",
-      "ar.invoices",
-      "ar.receipts",
+  "master.company",
+  "master.accounts",
+  "master.vendors",
+  "master.customers",
+  "accounting.fiscal_years",
+  "accounting.periods",
+  "accounting.account_determination",
+  "accounting.journals",
+  "accounting.reports",
+  "accounting.gl",
+  "ap.bills",
+  "ap.payments",
+  "ar.invoices",
+  "ar.receipts",
     ],
   },
   {

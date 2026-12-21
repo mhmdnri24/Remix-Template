@@ -1,0 +1,276 @@
+import { useMemo, useRef, useState } from "react";
+import {
+  type ColDef,
+  type GridApi,
+  type ICellRendererParams,
+} from "ag-grid-community";
+import { AgGridReact } from "ag-grid-react";
+import {
+  ChevronDown,
+  Plus,
+  Pencil,
+  Trash2,
+  RefreshCw,
+  Menu,
+  Settings,
+  Copy,
+  MoreHorizontal,
+} from "lucide-react";
+
+import "~/lib/ag-grid";
+import "~/styles/fiori-grid.css";
+
+import {
+  WAREHOUSE_TYPE_LABELS,
+  type WarehouseRow,
+} from "../types/warehouse.types";
+import { fioriTheme } from "~/themes/ag-grid";
+
+type Props = {
+  rows: WarehouseRow[];
+  totalCount?: number;
+  onCreate?: () => void;
+  onEdit?: (row: WarehouseRow) => void;
+  onDelete?: (rows: WarehouseRow[]) => void;
+  onRefresh?: () => void;
+};
+
+export function WarehouseGrid({
+  rows,
+  totalCount,
+  onCreate,
+  onEdit,
+  onDelete,
+  onRefresh,
+}: Props) {
+  const gridApiRef = useRef<GridApi<WarehouseRow> | null>(null);
+
+  const [selectedRows, setSelectedRows] = useState<WarehouseRow[]>([]);
+
+  const displayCount = totalCount ?? rows.length;
+  const hasSelection = selectedRows.length > 0;
+
+  const colDefs = useMemo<ColDef<WarehouseRow>[]>(
+    () => [
+      {
+        field: "warehouseCode",
+        headerName: "Warehouse Code",
+        width: 180,
+        pinned: "left",
+        cellRenderer: (p: ICellRendererParams<WarehouseRow>) =>
+          p.data ? (
+            <button
+              type="button"
+              className="fiori-link font-semibold"
+              onClick={() => onEdit?.(p.data!)}
+            >
+              {p.data.warehouseCode}
+            </button>
+          ) : null,
+      },
+      {
+        field: "warehouseName",
+        headerName: "Warehouse Name",
+        flex: 1.3,
+        minWidth: 220,
+      },
+      {
+        field: "branchName",
+        headerName: "Branch",
+        flex: 1.1,
+        minWidth: 200,
+      },
+      {
+        field: "warehouseType",
+        headerName: "Type",
+        width: 160,
+        valueFormatter: (p) =>
+          p.value
+            ? (WAREHOUSE_TYPE_LABELS[
+                p.value as keyof typeof WAREHOUSE_TYPE_LABELS
+              ] ?? p.value)
+            : "-",
+      },
+      {
+        field: "description",
+        headerName: "Description",
+        flex: 1.5,
+        minWidth: 220,
+        valueFormatter: (p) => p.value || "-",
+      },
+      {
+        field: "isActive",
+        headerName: "Status",
+        width: 115,
+        cellRenderer: (p: ICellRendererParams<WarehouseRow>) =>
+          p.data ? (
+            <span
+              className={
+                p.data.isActive
+                  ? "inline-flex rounded-full bg-[#e5f5e8] px-2.5 py-1 text-xs font-semibold text-[#256f3a]"
+                  : "inline-flex rounded-full bg-[#f2f4f7] px-2.5 py-1 text-xs font-semibold text-[#667085]"
+              }
+            >
+              {p.data.isActive ? "Active" : "Inactive"}
+            </span>
+          ) : null,
+      },
+      {
+        colId: "actions",
+        headerName: "",
+        width: 80,
+        sortable: false,
+        filter: false,
+        resizable: false,
+        pinned: "right",
+        cellRenderer: (p: ICellRendererParams<WarehouseRow>) =>
+          p.data ? (
+            <div className="flex h-full items-center justify-end gap-1">
+              <button
+                type="button"
+                className="fiori-grid-icon-btn"
+                aria-label="Delete warehouse"
+                title="Delete"
+                onClick={() => onDelete?.([p.data!])}
+              >
+                <Trash2 size={15} className="text-[#aa0808]" />
+              </button>
+
+              <button
+                type="button"
+                className="fiori-row-chevron"
+                aria-label="Edit warehouse"
+                onClick={() => onEdit?.(p.data!)}
+              >
+                ›
+              </button>
+            </div>
+          ) : null,
+      },
+    ],
+    [onEdit, onDelete],
+  );
+
+  return (
+    <div className="fiori-grid-shell">
+      <div className="fiori-grid-toolbar">
+        <div className="fiori-grid-title-wrap">
+          <h2 className="fiori-grid-title">Warehouses ({displayCount})</h2>
+
+          <button type="button" className="fiori-grid-variant-btn">
+            <span>Standard</span>
+            <ChevronDown size={14} />
+          </button>
+        </div>
+
+        <div className="fiori-grid-actions">
+          <button
+            type="button"
+            className="fiori-grid-action-btn font-semibold"
+            onClick={onCreate}
+          >
+            <Plus size={15} className="mr-1 inline" />
+            Create
+          </button>
+
+          <button
+            type="button"
+            className="fiori-grid-action-btn"
+            disabled={selectedRows.length !== 1}
+            onClick={() => onEdit?.(selectedRows[0])}
+          >
+            <Pencil size={14} className="mr-1 inline" />
+            Edit
+          </button>
+
+          <button
+            type="button"
+            className="fiori-grid-action-btn text-[#aa0808]"
+            disabled={!hasSelection}
+            onClick={() => onDelete?.(selectedRows)}
+          >
+            <Trash2 size={14} className="mr-1 inline" />
+            Delete{selectedRows.length > 1 ? ` (${selectedRows.length})` : ""}
+          </button>
+
+          <button
+            type="button"
+            className="fiori-grid-action-btn"
+            onClick={onRefresh}
+          >
+            <RefreshCw size={14} className="mr-1 inline" />
+            Refresh
+          </button>
+
+          <span className="fiori-grid-sep" />
+
+          <button
+            type="button"
+            className="fiori-grid-icon-btn"
+            title="Columns"
+            onClick={() => gridApiRef.current?.openToolPanel("columns")}
+          >
+            <Menu size={15} />
+          </button>
+
+          <button
+            type="button"
+            className="fiori-grid-icon-btn"
+            title="Filters"
+            onClick={() => gridApiRef.current?.openToolPanel("filters")}
+          >
+            <Settings size={15} />
+          </button>
+
+          <button
+            type="button"
+            className="fiori-grid-icon-btn"
+            title="Export Excel"
+            onClick={() => gridApiRef.current?.exportDataAsExcel()}
+          >
+            <Copy size={15} />
+          </button>
+
+          <button
+            type="button"
+            className="fiori-grid-icon-btn"
+            title="Fit Columns"
+            onClick={() => gridApiRef.current?.sizeColumnsToFit()}
+          >
+            <MoreHorizontal size={15} />
+          </button>
+        </div>
+      </div>
+
+      <div className="fiori-grid-body min-h-0 w-full flex-1">
+        <AgGridReact<WarehouseRow>
+          theme={fioriTheme}
+          rowData={rows}
+          getRowId={(params) => params.data.id}
+          columnDefs={colDefs}
+          defaultColDef={{
+            sortable: true,
+            filter: true,
+            resizable: true,
+            suppressMovable: false,
+          }}
+          rowSelection={{
+            mode: "multiRow",
+            checkboxes: true,
+            headerCheckbox: true,
+          }}
+          onGridReady={(e) => {
+            gridApiRef.current = e.api;
+          }}
+          onSelectionChanged={(e) => {
+            setSelectedRows(e.api.getSelectedRows());
+          }}
+          sideBar={{
+            toolPanels: ["columns", "filters"],
+            hiddenByDefault: true,
+          }}
+        />
+      </div>
+    </div>
+  );
+}

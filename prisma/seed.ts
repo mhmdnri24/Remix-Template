@@ -238,13 +238,42 @@ async function seed() {
     { code: "1112", name: "Bank", type: "ASSET", balance: "DEBIT", header: false, posting: true, parent: "1110" },
     { code: "1200", name: "Accounts Receivable", type: "ASSET", balance: "DEBIT", header: false, posting: true, parent: "1100" },
     { code: "1300", name: "Inventory", type: "ASSET", balance: "DEBIT", header: false, posting: true, parent: "1100" },
+    {
+  code: "1310",
+  name: "Work in Process",
+  type: "ASSET",
+  balance: "DEBIT",
+  header: false,
+  posting: true,
+  parent: "1100",
+},
+{
+  code: "1320",
+  name: "Finished Goods",
+  type: "ASSET",
+  balance: "DEBIT",
+  header: false,
+  posting: true,
+  parent: "1100",
+},
+
     { code: "1400", name: "Input Tax", type: "ASSET", balance: "DEBIT", header: false, posting: true, parent: "1100" },
+    
 
     { code: "2000", name: "LIABILITIES", type: "LIABILITY", balance: "CREDIT", header: true, posting: false },
     { code: "2100", name: "Current Liabilities", type: "LIABILITY", balance: "CREDIT", header: true, posting: false, parent: "2000" },
     { code: "2101", name: "Accounts Payable", type: "LIABILITY", balance: "CREDIT", header: false, posting: true, parent: "2100" },
     { code: "2102", name: "Accrued Receipt", type: "LIABILITY", balance: "CREDIT", header: false, posting: true, parent: "2100" },
     { code: "2103", name: "Output Tax", type: "LIABILITY", balance: "CREDIT", header: false, posting: true, parent: "2100" },
+    {
+  code: "2104",
+  name: "Inventory Clearing",
+  type: "LIABILITY",
+  balance: "CREDIT",
+  header: false,
+  posting: true,
+  parent: "2100",
+},
 
     { code: "3000", name: "EQUITY", type: "EQUITY", balance: "CREDIT", header: true, posting: false },
     { code: "3100", name: "Owner Capital", type: "EQUITY", balance: "CREDIT", header: false, posting: true, parent: "3000" },
@@ -261,6 +290,16 @@ async function seed() {
     { code: "5400", name: "Purchase Price Variance", type: "EXPENSE", balance: "DEBIT", header: false, posting: true, parent: "5000" },
     { code: "5500", name: "Freight Expense", type: "EXPENSE", balance: "DEBIT", header: false, posting: true, parent: "5000" },
     { code: "5600", name: "Operating Expense", type: "EXPENSE", balance: "DEBIT", header: false, posting: true, parent: "5000" },
+    {
+  code: "5800",
+  name: "Exchange Gain/Loss",
+  type: "EXPENSE",
+  balance: "DEBIT",
+  header: false,
+  posting: true,
+  parent: "5000",
+},
+    
   ];
 
   const accountMap = new Map<string, string>();
@@ -303,6 +342,257 @@ async function seed() {
 
     accountMap.set(account.code, result.id);
   }
+
+
+  // ==========================================================
+  // 8. FISCAL YEAR & ACCOUNTING PERIODS
+  // ==========================================================
+
+  console.log("Seeding fiscal year and accounting periods...");
+
+  const fiscalYearValue = new Date(CONFIG.effectiveDate).getUTCFullYear();
+  const fiscalYearCode = String(fiscalYearValue);
+
+  const fiscalYearStart = new Date(
+    Date.UTC(fiscalYearValue, 0, 1),
+  ).toISOString();
+
+  const fiscalYearEnd = new Date(
+    Date.UTC(fiscalYearValue, 11, 31),
+  ).toISOString();
+
+  const fiscalYear = await p.FiscalYear.upsert({
+    create: {
+      companyId,
+      yearCode: fiscalYearCode,
+      yearName: `Fiscal Year ${fiscalYearValue}`,
+      startDate: fiscalYearStart,
+      endDate: fiscalYearEnd,
+      status: "OPEN",
+      isActive: true,
+    },
+    update: {
+      yearName: `Fiscal Year ${fiscalYearValue}`,
+      startDate: fiscalYearStart,
+      endDate: fiscalYearEnd,
+      isActive: true,
+      // Status tidak diubah agar status tahun yang sudah
+      // ditutup tidak terbuka kembali saat seeder dijalankan.
+    },
+    conflictOn: {
+      companyId,
+      yearCode: fiscalYearCode,
+    },
+  });
+
+  const periodNames = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+
+  for (let month = 1; month <= 12; month++) {
+    const monthCode = String(month).padStart(2, "0");
+
+    const startDate = new Date(
+      Date.UTC(fiscalYearValue, month - 1, 1),
+    ).toISOString();
+
+    const endDate = new Date(
+      Date.UTC(fiscalYearValue, month, 0),
+    ).toISOString();
+
+    await p.AccountingPeriod.upsert({
+      create: {
+        fiscalYearId: fiscalYear.id,
+        periodNumber: month,
+        periodCode: `${fiscalYearCode}-${monthCode}`,
+        periodName: periodNames[month - 1],
+        startDate,
+        endDate,
+        status: month === 1 ? "OPEN" : "FUTURE",
+      },
+      update: {
+        periodName: periodNames[month - 1],
+        startDate,
+        endDate,
+        // Jangan mengubah status periode yang sudah ada.
+      },
+      conflictOn: {
+        fiscalYearId: fiscalYear.id,
+        periodNumber: month,
+      },
+    });
+  }
+
+  console.log("Fiscal year:", fiscalYearCode);
+
+
+  // ==========================================================
+  // ACCOUNT DETERMINATION
+  // ==========================================================
+
+  console.log("Seeding account determination rules...");
+
+  const accountDeterminationSeeds = [
+    {
+      event: "GOODS_RECEIPT" as const,
+      description: "Goods receipt from purchase order",
+      roles: [
+        ["INVENTORY_ASSET", "1300"],
+        ["ACCRUED_RECEIPT", "2102"],
+      ] as const,
+    },
+    {
+      event: "AP_INVOICE" as const,
+      description: "Accounts payable invoice",
+      roles: [
+        ["ACCRUED_RECEIPT", "2102"],
+        ["INPUT_TAX", "1400"],
+        ["AP_CONTROL", "2101"],
+      ] as const,
+    },
+    {
+      event: "INVENTORY_ISSUE" as const,
+      description: "Inventory issue to expense",
+      roles: [
+        ["INVENTORY_ASSET", "1300"],
+        ["PURCHASE_EXPENSE", "5100"],
+      ] as const,
+    },
+    {
+      event: "INVENTORY_RECEIPT" as const,
+      description: "Inventory receipt from adjustment or other source",
+      roles: [
+        ["INVENTORY_ASSET", "1300"],
+        ["INVENTORY_CLEARING", "2104"],
+      ] as const,
+    },
+    {
+      event: "INVENTORY_ADJUSTMENT" as const,
+      description: "Inventory quantity and value adjustment",
+      roles: [
+        ["INVENTORY_ASSET", "1300"],
+        ["INVENTORY_ADJUSTMENT", "5300"],
+      ] as const,
+    },
+    {
+      event: "PRODUCTION_ISSUE" as const,
+      description: "Raw material issue to production",
+      roles: [
+        ["INVENTORY_ASSET", "1300"],
+        ["WIP", "1310"],
+      ] as const,
+    },
+    {
+      event: "PRODUCTION_COMPLETION" as const,
+      description: "Production completion to finished goods",
+      roles: [
+        ["WIP", "1310"],
+        ["FINISHED_GOODS", "1320"],
+      ] as const,
+    },
+    {
+      event: "SALES_INVOICE" as const,
+      description: "Sales invoice posting",
+      roles: [
+        ["AR_CONTROL", "1200"],
+        ["SALES_REVENUE", "4100"],
+        ["OUTPUT_TAX", "2103"],
+      ] as const,
+    },
+    {
+      event: "SALES_SHIPMENT" as const,
+      description: "Inventory shipment and cost of goods sold",
+      roles: [
+        ["INVENTORY_ASSET", "1300"],
+        ["COGS", "5200"],
+      ] as const,
+    },
+    {
+      event: "VENDOR_PAYMENT" as const,
+      description: "Vendor payment through bank",
+      roles: [
+        ["AP_CONTROL", "2101"],
+        ["BANK", "1112"],
+      ] as const,
+    },
+    {
+      event: "CUSTOMER_RECEIPT" as const,
+      description: "Customer receipt through bank",
+      roles: [
+        ["AR_CONTROL", "1200"],
+        ["BANK", "1112"],
+      ] as const,
+    },
+    {
+      event: "EXCHANGE_DIFFERENCE" as const,
+      description: "Foreign currency exchange difference",
+      roles: [
+        ["EXCHANGE_GAIN_LOSS", "5800"],
+      ] as const,
+    },
+  ];
+
+  for (const item of accountDeterminationSeeds) {
+    // Rule ini berlaku untuk seluruh company.
+    // Tidak dibatasi branch, warehouse, item class, atau item.
+   const existingRule = await p.AccountDeterminationRule.where({
+  companyId,
+  event: item.event,
+  branchId: null,
+  warehouseId: null,
+  itemClassId: null,
+  inventoryItemId: null,
+}).first();
+
+const rule = existingRule ?? await p.AccountDeterminationRule.create({
+  companyId,
+  event: item.event,
+  priority: 100,
+  description: item.description,
+  isActive: true,
+});
+
+    for (const [accountRole, accountCode] of item.roles) {
+      const accountId = accountMap.get(accountCode);
+
+      if (!accountId) {
+        throw new Error(
+          `Account ${accountCode} not found for ${item.event}`,
+        );
+      }
+
+      await p.AccountDeterminationLine.upsert({
+        create: {
+          ruleId: rule.id,
+          accountRole,
+          accountId,
+          description: `${accountRole} - ${accountCode}`,
+        },
+        update: {
+          accountId,
+          description: `${accountRole} - ${accountCode}`,
+        },
+        conflictOn: {
+          ruleId: rule.id,
+          accountRole,
+        },
+      });
+    }
+  }
+
+  console.log("Account determination completed.");
+
 
   // ==========================================================
   // 8. WAREHOUSE & LOCATIONS
@@ -525,42 +815,51 @@ async function seed() {
   }
 
   // ==========================================================
-  // 12. ITEM CLASS ACCOUNT MAPPING
-  // ==========================================================
+// 12. ITEM CLASS ACCOUNT MAPPING
+// ==========================================================
 
-  console.log("Seeding item class account mappings...");
+console.log("Seeding item class account mappings...");
 
-  const accountRoles = [
-    ["INVENTORY_ASSET", "1300"],
-    ["PURCHASE_EXPENSE", "5100"],
-    ["COGS", "5200"],
-    ["INVENTORY_ADJUSTMENT", "5300"],
-    ["PURCHASE_PRICE_VARIANCE", "5400"],
-    ["ACCRUED_RECEIPT", "2102"],
-    ["SALES_REVENUE", "4100"],
-    ["FREIGHT_EXPENSE", "5500"],
-  ] as const;
+const accountRoles = [
+  ["INVENTORY_ASSET", "1300"],
+  ["PURCHASE_EXPENSE", "5100"],
+  ["COGS", "5200"],
+  ["INVENTORY_ADJUSTMENT", "5300"],
+  ["PURCHASE_PRICE_VARIANCE", "5400"],
+  ["ACCRUED_RECEIPT", "2102"],
+  ["SALES_REVENUE", "4100"],
+  ["FREIGHT_EXPENSE", "5500"],
+] as const;
 
-  for (const [classCode, classId] of itemClassMap) {
-    for (const [accountRole, accountCode] of accountRoles) {
-      const accountId = accountMap.get(accountCode)!;
+for (const [, classId] of itemClassMap) {
+  for (const [accountRole, accountCode] of accountRoles) {
+    const accountId = accountMap.get(accountCode);
 
-      await p.ItemClassAccountMapping.upsert({
-        create: {
-          itemClassId: classId,
-          accountRole,
-          accountId,
-        },
-        update: {
-          accountId,
-        },
-        conflictOn: {
-          itemClassId: classId,
-          accountRole,
-        },
-      });
+    if (!accountId) {
+      throw new Error(`Account ${accountCode} not found.`);
     }
+
+    await p.ItemClassAccountMapping.upsert({
+      create: {
+        companyId,
+        itemClassId: classId,
+        accountRole,
+        accountId,
+      },
+      update: {
+        accountId,
+      },
+      conflictOn: {
+        companyId,
+        itemClassId: classId,
+        accountRole,
+      },
+    });
   }
+}
+
+
+  
 
   // ==========================================================
   // 13. INVENTORY ITEMS
@@ -1147,6 +1446,7 @@ async function seed() {
     ["TR", "Inventory Transfer", "TR-"],
     ["ADJ", "Inventory Adjustment", "ADJ-"],
     ["MO", "Manufacturing Order", "MO-"],
+    ["GL", "General Ledger Journal", "GL-"],
   ];
 
   for (const [sequenceCode, sequenceName, prefix] of numberingSeeds) {

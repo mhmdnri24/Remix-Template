@@ -613,7 +613,9 @@ body {
   padding: 9px 16px;
   color: #32363a;
   font-size: 13px;
+  font-weight: bold;
   text-decoration: none;
+  width: 100%;
 }
 
 .fiori-tab-dropdown-item:hover {
@@ -639,3 +641,242 @@ body {
   background: #edf5ff;
 }
 
+/* ===== Responsive layout ===== */
+
+@media (max-width: 1024px) {
+  .fiori-shell {
+    padding: 0 24px;
+  }
+
+  .fiori-logo {
+    width: 70px;
+    height: 30px;
+    margin-left: 6px;
+  }
+
+  .fiori-search {
+    width: 260px;
+  }
+
+  .fiori-search-scope {
+    width: 100px;
+    padding: 0 8px 0 12px;
+  }
+
+  .fiori-content {
+    padding: 16px 24px 32px;
+  }
+
+  .fiori-tabbar {
+    padding-left: 20px;
+  }
+
+  .fiori-tab {
+    padding: 0 12px;
+    font-size: 15px;
+  }
+
+  .fiori-nav-popover {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    max-height: min(85vh, 700px);
+  }
+
+  .fiori-nav-popover::before {
+    left: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .fiori-shell {
+    padding: 0 12px;
+    height: 48px;
+  }
+
+  .fiori-logo {
+    width: 52px;
+    height: 24px;
+    margin-left: 4px;
+  }
+
+  .fiori-vsep {
+    height: 24px;
+    margin: 0 12px 0 6px;
+  }
+
+  .fiori-home-title {
+    font-size: 16px;
+  }
+
+  .fiori-search,
+  .fiori-right .fiori-sbtn:nth-child(1) {
+    display: none;
+  }
+
+  .fiori-right {
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .fiori-profile {
+    margin-left: 2px;
+  }
+
+  .fiori-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+
+  .fiori-content {
+    min-height: calc(100vh - 92px);
+    padding: 12px 12px 24px;
+  }
+
+  .fiori-tabbar {
+    height: 40px;
+    padding-left: 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .fiori-tabbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fiori-tab-wrapper {
+    flex-shrink: 0;
+  }
+
+  .fiori-tab {
+    padding: 0 10px;
+    font-size: 14px;
+    height: 40px;
+  }
+
+  .fiori-tab-sep {
+    height: 24px;
+    margin: 0 3px;
+  }
+
+  .fiori-tab-dropdown {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100vw;
+    max-height: 80vh;
+    padding: 12px;
+    border-radius: 0;
+    border: 0;
+    border-bottom: 1px solid #d9dfe5;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 300;
+  }
+
+  .fiori-tab-dropdown-list {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .fiori-tab-dropdown-group {
+    min-width: auto;
+    max-width: none;
+    width: 100%;
+    padding: 0;
+  }
+
+  .fiori-tab-dropdown-item {
+    padding: 10px 16px;
+    font-size: 14px;
+    border-radius: 6px;
+  }
+
+  .fiori-tab-dropdown-heading {
+    padding: 10px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid #edf0f2;
+  }
+
+  .fiori-nav-popover {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    border: 0;
+    padding: 12px;
+    box-shadow: none;
+    overflow-y: auto;
+  }
+
+  .fiori-nav-popover::before {
+    display: none;
+  }
+
+  .fiori-nav-scroll {
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .fiori-nav-home {
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+
+  .fiori-nav-group-btn {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .fiori-nav-item {
+    padding: 10px 14px 10px 42px;
+    font-size: 14px;
+  }
+
+  .fiori-nav-footer {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .fiori-nav-footer-item {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .fiori-popover {
+    top: calc(100% + 6px);
+    right: 4px;
+    left: 4px;
+    min-width: auto;
+    width: calc(100vw - 32px);
+    border-radius: 12px;
+  }
+
+  .fiori-popover-head {
+    padding: 10px 14px 12px;
+  }
+
+  .fiori-popover-head b {
+    font-size: 16px;
+  }
+
+  .fiori-popover-item {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 15px;
+  }
+}
+
+
+
+.ag-theme-quartz .ag-header-cell-text {
+  color: #f5f8fc !important;
+}
