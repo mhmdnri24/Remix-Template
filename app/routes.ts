@@ -114,6 +114,11 @@ export default [
     ),
 
 
+    route("system/approval-workflows", "routes/system/approval-workflows/index.tsx"),
+    route("system/approval-workflows/new", "routes/system/approval-workflows/new/index.tsx"),
+    route("system/approval-workflows/edit/:id", "routes/system/approval-workflows/edit/$id.tsx"),
+    route("system/approval-workflows/:id", "routes/system/approval-workflows/detail/$id.tsx"),
+
     route(
       "system/workgroups",
       "routes/system/workgroups/index.tsx",

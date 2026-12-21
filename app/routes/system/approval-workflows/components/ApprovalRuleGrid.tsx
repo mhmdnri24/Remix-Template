@@ -1,0 +1,1 @@
+export function ApprovalRuleGrid({rules}:{rules:any[]}){return <div className="space-y-2">{rules.map(r=><div key={r.id} className="rounded border p-3"><b>{r.priority}. {r.name}</b><span className="ml-2 text-xs text-slate-500">{r.conditionLogic}</span><p className="text-xs text-slate-600">{r.conditions.length} conditions · {r.approvers.length} approvers</p></div>)}</div>}

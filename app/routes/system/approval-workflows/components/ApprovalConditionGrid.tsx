@@ -1,0 +1,1 @@
+export function ApprovalConditionGrid({conditions}:{conditions:any[]}){return <ul className="space-y-1 text-xs">{conditions.map(c=><li key={c.id}>{c.fieldCode} {c.operator} {JSON.stringify(c.value)}{c.valueTo!==null?` .. ${JSON.stringify(c.valueTo)}`:''}</li>)}</ul>}
