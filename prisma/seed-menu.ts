@@ -808,6 +808,38 @@ const menus: MenuDefinition[] = [
   },
 
   // ============================================================
+// MY WORK
+// ============================================================
+{
+  menuCode: "my-work",
+  menuName: "My Work",
+  menuType: "GROUP",
+  parentCode: null,
+  icon: "briefcase-business",
+  sortOrder: 11,
+},
+{
+  menuCode: "my-approvals",
+  menuName: "My Approvals",
+  menuType: "PAGE",
+  parentCode: "my-work",
+  routePath: "/my-work/approvals",
+  icon: "inbox",
+  sortOrder: 1,
+  permissionCodes: ["workflow.my_approvals:view"],
+},
+{
+  menuCode: "approval-history",
+  menuName: "Approval History",
+  menuType: "PAGE",
+  parentCode: "my-work",
+  routePath: "/my-work/approval-history",
+  icon: "history",
+  sortOrder: 2,
+  permissionCodes: ["workflow.approval_history:view"],
+},
+
+  // ============================================================
   // SYSTEM
   // ============================================================
   {
@@ -859,6 +891,16 @@ const menus: MenuDefinition[] = [
     permissionCodes: ["system.user_roles:view"],
   },
   {
+  menuCode: "system-workgroups",
+  menuName: "Workgroups",
+  menuType: "PAGE",
+  parentCode: "system",
+  routePath: "/system/workgroups",
+  icon: "users-round",
+  sortOrder: 5,
+  permissionCodes: ["system.workgroups:view"],
+},
+  {
     menuCode: "system-numbering",
     menuName: "Document Numbering",
     menuType: "PAGE",
@@ -878,6 +920,17 @@ const menus: MenuDefinition[] = [
     sortOrder: 6,
     permissionCodes: ["system.approval_workflows:view"],
   },
+  
+  {
+  menuCode: "system-approval-settings",
+  menuName: "Approval Settings",
+  menuType: "PAGE",
+  parentCode: "system",
+  routePath: "/system/approval-settings",
+  icon: "settings-2",
+  sortOrder: 7,
+  permissionCodes: ["system.approval_settings:view"],
+},
   {
     menuCode: "system-preferences",
     menuName: "ERP Preferences",
@@ -885,9 +938,10 @@ const menus: MenuDefinition[] = [
     parentCode: "system",
     routePath: "/system/preferences",
     icon: "settings-2",
-    sortOrder: 7,
+    sortOrder: 8,
     permissionCodes: ["system.preferences:view"],
   },
+  
 ];
 
 

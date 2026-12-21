@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 import crypto from "node:crypto";
 import { db } from "../src/prisma/db.js";
@@ -7,16 +6,15 @@ import { db } from "../src/prisma/db.js";
 // CONFIGURATION
 // ============================================================
 
-const ADMIN_EMAIL = (
-  process.env.SEED_ADMIN_EMAIL ?? "admin@erp.local"
-).trim().toLowerCase();
+const ADMIN_EMAIL = (process.env.SEED_ADMIN_EMAIL ?? "admin@erp.local")
+  .trim()
+  .toLowerCase();
 
-const ADMIN_USERNAME = (
-  process.env.SEED_ADMIN_USERNAME ?? "admin"
-).trim().toLowerCase();
+const ADMIN_USERNAME = (process.env.SEED_ADMIN_USERNAME ?? "admin")
+  .trim()
+  .toLowerCase();
 
-const ADMIN_PASSWORD =
-  process.env.SEED_ADMIN_PASSWORD ?? "password123";
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "password123";
 
 const ADMIN_FULL_NAME =
   process.env.SEED_ADMIN_NAME ?? "ERP System Administrator";
@@ -135,12 +133,28 @@ const moduleDefinitions = [
   {
     code: "ap.bills",
     name: "Accounts Payable Bills",
-    actions: ["view", "create", "update", "delete", "approve", "post", "export"],
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "approve",
+      "post",
+      "export",
+    ],
   },
   {
     code: "ap.payments",
     name: "Accounts Payable Payments",
-    actions: ["view", "create", "update", "delete", "approve", "post", "export"],
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "approve",
+      "post",
+      "export",
+    ],
   },
   {
     code: "sales.orders",
@@ -155,17 +169,41 @@ const moduleDefinitions = [
   {
     code: "ar.invoices",
     name: "Accounts Receivable Invoices",
-    actions: ["view", "create", "update", "delete", "approve", "post", "export"],
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "approve",
+      "post",
+      "export",
+    ],
   },
   {
     code: "ar.receipts",
     name: "Accounts Receivable Receipts",
-    actions: ["view", "create", "update", "delete", "approve", "post", "export"],
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "approve",
+      "post",
+      "export",
+    ],
   },
   {
     code: "accounting.journals",
     name: "Journal Entries",
-    actions: ["view", "create", "update", "delete", "approve", "post", "export"],
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "approve",
+      "post",
+      "export",
+    ],
   },
   {
     code: "accounting.periods",
@@ -185,7 +223,15 @@ const moduleDefinitions = [
   {
     code: "manufacturing.production",
     name: "Production Orders",
-    actions: ["view", "create", "update", "delete", "approve", "post", "export"],
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "approve",
+      "post",
+      "export",
+    ],
   },
   {
     code: "settings",
@@ -193,35 +239,43 @@ const moduleDefinitions = [
     actions: ["view", "update"],
   },
   {
-  code: "accounting.fiscal_years",
-  name: "Fiscal Years",
-  actions: ["view", "create", "update", "close"],
-},
-{
-  code: "accounting.periods",
-  name: "Accounting Periods",
-  actions: ["view", "create", "update", "close"],
-},
-{
-  code: "accounting.account_determination",
-  name: "Account Determination",
-  actions: ["view", "create", "update", "delete"],
-},
-{
-  code: "accounting.journals",
-  name: "Journal Entries",
-  actions: ["view", "create", "update", "delete", "post", "reverse", "export"],
-},
-{
-  code: "accounting.reports",
-  name: "Financial Reports",
-  actions: ["view", "export"],
-},
-{
-  code: "accounting.gl",
-  name: "General Ledger",
-  actions: ["view", "export"],
-},
+    code: "accounting.fiscal_years",
+    name: "Fiscal Years",
+    actions: ["view", "create", "update", "close"],
+  },
+  {
+    code: "accounting.periods",
+    name: "Accounting Periods",
+    actions: ["view", "create", "update", "close"],
+  },
+  {
+    code: "accounting.account_determination",
+    name: "Account Determination",
+    actions: ["view", "create", "update", "delete"],
+  },
+  {
+    code: "accounting.journals",
+    name: "Journal Entries",
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "post",
+      "reverse",
+      "export",
+    ],
+  },
+  {
+    code: "accounting.reports",
+    name: "Financial Reports",
+    actions: ["view", "export"],
+  },
+  {
+    code: "accounting.gl",
+    name: "General Ledger",
+    actions: ["view", "export"],
+  },
 
   {
     code: "master.cost_centers",
@@ -296,7 +350,15 @@ const moduleDefinitions = [
   {
     code: "sales.invoices",
     name: "Sales Invoices",
-    actions: ["view", "create", "update", "delete", "approve", "post", "export"],
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "approve",
+      "post",
+      "export",
+    ],
   },
   {
     code: "sales.inquiries",
@@ -306,7 +368,15 @@ const moduleDefinitions = [
   {
     code: "cash.transactions",
     name: "Cash Transactions",
-    actions: ["view", "create", "update", "delete", "approve", "post", "export"],
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "approve",
+      "post",
+      "export",
+    ],
   },
   {
     code: "cash.bank_statements",
@@ -368,121 +438,166 @@ const moduleDefinitions = [
     name: "Document Numbering",
     actions: ["view", "create", "update"],
   },
+
   {
-    code: "system.approvals",
+    code: "inventory.overview",
+    name: "Inventory Overview",
+    actions: ["view"],
+  },
+  {
+    code: "inventory.receipts",
+    name: "Inventory Receipts",
+    actions: ["view", "create", "update", "delete", "post", "export"],
+  },
+  {
+    code: "inventory.issues",
+    name: "Inventory Issues",
+    actions: ["view", "create", "update", "delete", "post", "export"],
+  },
+  {
+    code: "inventory.transfers",
+    name: "Inventory Transfers",
+    actions: ["view", "create", "update", "delete", "post", "export"],
+  },
+  {
+    code: "inventory.adjustments",
+    name: "Inventory Adjustments",
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "post",
+      "approve",
+      "export",
+    ],
+  },
+  {
+    code: "inventory.physical_inventory",
+    name: "Physical Inventory",
+    actions: ["view", "create", "update", "approve", "post", "export"],
+  },
+  {
+    code: "inventory.inquiries",
+    name: "Inventory Inquiries",
+    actions: ["view", "export"],
+  },
+  {
+    code: "inventory.on_hand",
+    name: "Inventory On Hand",
+    actions: ["view", "export"],
+  },
+  {
+    code: "inventory.transaction_history",
+    name: "Inventory Transaction History",
+    actions: ["view", "export"],
+  },
+  {
+    code: "inventory.stock_card",
+    name: "Stock Card",
+    actions: ["view", "export"],
+  },
+  {
+    code: "inventory.stock_count",
+    name: "Stock Count",
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "approve",
+      "post",
+      "export",
+    ],
+  },
+  {
+    code: "inventory.transactions",
+    name: "Inventory Transactions",
+    actions: ["view", "export"],
+  },
+  {
+    code: "procurement.order_inquiry",
+    name: "Purchase Order Inquiry",
+    actions: ["view", "export"],
+  },
+  {
+    code: "procurement.receipt_inquiry",
+    name: "Purchase Receipt Inquiry",
+    actions: ["view", "export"],
+  },
+  {
+    code: "sales.order_inquiry",
+    name: "Sales Order Inquiry",
+    actions: ["view", "export"],
+  },
+  {
+    code: "sales.shipment_inquiry",
+    name: "Sales Shipment Inquiry",
+    actions: ["view", "export"],
+  },
+  {
+    code: "accounting.account_inquiry",
+    name: "Account Inquiry",
+    actions: ["view", "export"],
+  },
+  {
+    code: "accounting.trial_balance",
+    name: "Trial Balance",
+    actions: ["view", "export"],
+  },
+  {
+    code: "accounting.period_closing",
+    name: "Period Closing",
+    actions: ["view", "close"],
+  },
+  {
+    code: "accounting.currency_revaluation",
+    name: "Currency Revaluation",
+    actions: [
+      "view",
+      "create",
+      "update",
+      "approve",
+      "post",
+      "reverse",
+      "export",
+    ],
+  },
+  {
+    code: "system.approval_workflows",
     name: "Approval Workflows",
     actions: ["view", "create", "update", "delete"],
   },
-{
-  code: "inventory.overview",
-  name: "Inventory Overview",
-  actions: ["view"],
-},
-{
-  code: "inventory.receipts",
-  name: "Inventory Receipts",
-  actions: ["view", "create", "update", "delete", "post", "export"],
-},
-{
-  code: "inventory.issues",
-  name: "Inventory Issues",
-  actions: ["view", "create", "update", "delete", "post", "export"],
-},
-{
-  code: "inventory.transfers",
-  name: "Inventory Transfers",
-  actions: ["view", "create", "update", "delete", "post", "export"],
-},
-{
-  code: "inventory.adjustments",
-  name: "Inventory Adjustments",
-  actions: ["view", "create", "update", "delete", "post", "approve", "export"],
-},
-{
-  code: "inventory.physical_inventory",
-  name: "Physical Inventory",
-  actions: ["view", "create", "update", "approve", "post", "export"],
-},
-{
-  code: "inventory.inquiries",
-  name: "Inventory Inquiries",
-  actions: ["view", "export"],
-},
-{
-  code: "inventory.on_hand",
-  name: "Inventory On Hand",
-  actions: ["view", "export"],
-},
-{
-  code: "inventory.transaction_history",
-  name: "Inventory Transaction History",
-  actions: ["view", "export"],
-},
-{
-  code: "inventory.stock_card",
-  name: "Stock Card",
-  actions: ["view", "export"],
-},
-{
-  code: "inventory.stock_count",
-  name: "Stock Count",
-  actions: ["view", "create", "update", "delete", "approve", "post", "export"],
-},
-{
-  code: "inventory.transactions",
-  name: "Inventory Transactions",
-  actions: ["view", "export"],
-},
-{
-  code: "procurement.order_inquiry",
-  name: "Purchase Order Inquiry",
-  actions: ["view", "export"],
-},
-{
-  code: "procurement.receipt_inquiry",
-  name: "Purchase Receipt Inquiry",
-  actions: ["view", "export"],
-},
-{
-  code: "sales.order_inquiry",
-  name: "Sales Order Inquiry",
-  actions: ["view", "export"],
-},
-{
-  code: "sales.shipment_inquiry",
-  name: "Sales Shipment Inquiry",
-  actions: ["view", "export"],
-},
-{
-  code: "accounting.account_inquiry",
-  name: "Account Inquiry",
-  actions: ["view", "export"],
-},
-{
-  code: "accounting.trial_balance",
-  name: "Trial Balance",
-  actions: ["view", "export"],
-},
-{
-  code: "accounting.period_closing",
-  name: "Period Closing",
-  actions: ["view", "close"],
-},
-{
-  code: "accounting.currency_revaluation",
-  name: "Currency Revaluation",
-  actions: ["view", "create", "update", "approve", "post", "reverse", "export"],
-},
-{
-  code: "system.approval_workflows",
-  name: "Approval Workflows",
-  actions: ["view", "create", "update", "delete"],
-},
-{
-  code: "system.preferences",
-  name: "ERP Preferences",
-  actions: ["view", "update"],
-},
+  {
+    code: "system.preferences",
+    name: "ERP Preferences",
+    actions: ["view", "update"],
+  },
+  {
+    code: "system.workgroups",
+    name: "Workgroups",
+    actions: ["view", "create", "update", "delete"],
+  },
+  {
+    code: "system.approval_workflows",
+    name: "Approval Workflows",
+    actions: ["view", "create", "update", "delete"],
+  },
+  {
+    code: "system.approval_settings",
+    name: "Approval Settings",
+    actions: ["view", "update"],
+  },
+  {
+    code: "workflow.my_approvals",
+    name: "My Approvals",
+    actions: ["view", "approve", "reject", "return"],
+  },
+  {
+    code: "workflow.approval_history",
+    name: "Approval History",
+    actions: ["view", "export"],
+  },
 ] as const;
 
 const actionNames: Record<string, string> = {
@@ -492,21 +607,23 @@ const actionNames: Record<string, string> = {
   delete: "Delete",
   export: "Export",
   approve: "Approve",
+  reject: "Reject",
+  return: "Return",
   post: "Post",
   close: "Close",
   reverse: "Reverse",
   import: "Import",
 };
 
-const permissions: PermissionDefinition[] =
-  moduleDefinitions.flatMap((module) =>
+const permissions: PermissionDefinition[] = moduleDefinitions.flatMap(
+  (module) =>
     module.actions.map((action) => ({
       code: `${module.code}:${action}`,
       name: `${module.name} - ${actionNames[action]}`,
       module: module.code,
       description: `${actionNames[action]} access for ${module.name}`,
     })),
-  );
+);
 
 // ============================================================
 // ROLE DEFINITIONS
@@ -532,9 +649,7 @@ const roles: RoleDefinition[] = [
     name: "Administrator",
     description: "ERP administration and operational management.",
     allowedModules: ["*"],
-    excludedPermissions: [
-      "system.permissions:delete",
-    ],
+    excludedPermissions: ["system.permissions:delete"],
   },
   {
     code: "FINANCE",
@@ -544,92 +659,104 @@ const roles: RoleDefinition[] = [
       "system.preferences",
       "system.approval_workflows",
       "dashboard",
-  "master.company",
-  "master.accounts",
-  "master.vendors",
-  "master.customers",
-  "accounting.fiscal_years",
-  "accounting.periods",
-  "accounting.account_determination",
-  "accounting.journals",
-  "accounting.reports",
-  "accounting.gl",
-  "ap.bills",
-  "ap.payments",
-  "ar.invoices",
-  "ar.receipts", 
-"accounting.account_inquiry",
-"accounting.trial_balance",
-"accounting.period_closing",
-"accounting.currency_revaluation",
+      "master.company",
+      "master.accounts",
+      "master.vendors",
+      "master.customers",
+      "accounting.fiscal_years",
+      "accounting.periods",
+      "accounting.account_determination",
+      "accounting.journals",
+      "accounting.reports",
+      "accounting.gl",
+      "ap.bills",
+      "ap.payments",
+      "ar.invoices",
+      "ar.receipts",
+      "accounting.account_inquiry",
+      "accounting.trial_balance",
+      "accounting.period_closing",
+      "accounting.currency_revaluation",
+      "system.workgroups",
+"system.approval_settings",
+"workflow.my_approvals",
+"workflow.approval_history",
     ],
   },
   {
     code: "PURCHASING",
     name: "Purchasing",
     description: "Purchase requests, purchase orders and vendor management.",
-  allowedModules: [
-    "system.preferences",
-    "system.approval_workflows",
-  "dashboard",
-  "master.vendors",
-  "master.items",
-  "procurement.purchase_requests",
-  "procurement.purchase_orders",
-  "procurement.receipts",
-  "procurement.quotations",
-  "procurement.inquiries",
-  "procurement.order_inquiry",
-  "procurement.receipt_inquiry",
-],
+    allowedModules: [
+      "system.preferences",
+      "system.approval_workflows",
+      "dashboard",
+      "master.vendors",
+      "master.items",
+      "procurement.purchase_requests",
+      "procurement.purchase_orders",
+      "procurement.receipts",
+      "procurement.quotations",
+      "procurement.inquiries",
+      "procurement.order_inquiry",
+      "procurement.receipt_inquiry",
+      "system.workgroups",
+"system.approval_settings",
+"workflow.my_approvals",
+"workflow.approval_history",
+    ],
   },
   {
-  code: "WAREHOUSE",
-  name: "Warehouse",
-  description: "Inventory and warehouse operations.",
-  allowedModules: [
-    "system.preferences",
-    "system.approval_workflows",
-    "dashboard",
-    "master.warehouses",
-    "master.items",
+    code: "WAREHOUSE",
+    name: "Warehouse",
+    description: "Inventory and warehouse operations.",
+    allowedModules: [
+      "system.preferences",
+      "system.approval_workflows",
+      "dashboard",
+      "master.warehouses",
+      "master.items",
 
-    "inventory",
-    "inventory.overview",
-    "inventory.receipts",
-    "inventory.issues",
-    "inventory.transfers",
-    "inventory.adjustments",
-    "inventory.stock_count",
-    "inventory.on_hand",
-    "inventory.transactions",
-    "inventory.stock_card",
+      "inventory",
+      "inventory.overview",
+      "inventory.receipts",
+      "inventory.issues",
+      "inventory.transfers",
+      "inventory.adjustments",
+      "inventory.stock_count",
+      "inventory.on_hand",
+      "inventory.transactions",
+      "inventory.stock_card",
 
-    "procurement.receipts",
-    "sales.shipments",
-  ],
-},
-{
-  code: "SALES",
-  name: "Sales",
-  description: "Customer and sales order management.",
-  allowedModules: [
-    "system.preferences",
-    "system.approval_workflows",
-    "dashboard",
-    "master.customers",
-    "master.items",
-    "master.payment_terms",
-    "sales.orders",
-    "sales.shipments",
-    "sales.invoices",
-    "sales.inquiries",
-    "sales.order_inquiry",
-    "sales.shipment_inquiry",
-    "ar.invoices",
-    "ar.receipts",
-  ],
-},
+      "procurement.receipts",
+      "sales.shipments",
+      "workflow.my_approvals",
+"workflow.approval_history",
+    ],
+  },
+  {
+    code: "SALES",
+    name: "Sales",
+    description: "Customer and sales order management.",
+    allowedModules: [
+      "system.preferences",
+      "system.approval_workflows",
+      "dashboard",
+      "master.customers",
+      "master.items",
+      "master.payment_terms",
+      "sales.orders",
+      "sales.shipments",
+      "sales.invoices",
+      "sales.inquiries",
+      "sales.order_inquiry",
+      "sales.shipment_inquiry",
+      "ar.invoices",
+      "ar.receipts",
+      "workflow.my_approvals",
+"workflow.approval_history",
+    ],
+  },
 ];
 
 // ============================================================
@@ -653,9 +780,7 @@ async function main() {
     const companies = await tx.orm.public.Company.all();
 
     if (companies.length === 0) {
-      throw new Error(
-        "Company not found. Run the master data seeder first.",
-      );
+      throw new Error("Company not found. Run the master data seeder first.");
     }
 
     if (companies.length > 1) {
@@ -681,9 +806,9 @@ async function main() {
     const permissionRecords = new Map<string, { id: string }>();
 
     for (const definition of permissions) {
-      let permission = await tx.orm.public.Permission
-        .where({ permissionCode: definition.code })
-        .first();
+      let permission = await tx.orm.public.Permission.where({
+        permissionCode: definition.code,
+      }).first();
 
       if (!permission) {
         permission = await tx.orm.public.Permission.create({
@@ -693,13 +818,13 @@ async function main() {
           description: definition.description,
         });
       } else {
-        await tx.orm.public.Permission
-          .where({ id: permission.id })
-          .updateFirst({
+        await tx.orm.public.Permission.where({ id: permission.id }).updateFirst(
+          {
             permissionName: definition.name,
             moduleCode: definition.module,
             description: definition.description,
-          });
+          },
+        );
       }
 
       permissionRecords.set(definition.code, permission);
@@ -714,12 +839,10 @@ async function main() {
     const roleRecords = new Map<string, { id: string }>();
 
     for (const definition of roles) {
-      let role = await tx.orm.public.Role
-        .where({
-          companyId: company.id,
-          roleCode: definition.code,
-        })
-        .first();
+      let role = await tx.orm.public.Role.where({
+        companyId: company.id,
+        roleCode: definition.code,
+      }).first();
 
       if (!role) {
         role = await tx.orm.public.Role.create({
@@ -731,14 +854,12 @@ async function main() {
           isActive: true,
         });
       } else {
-        await tx.orm.public.Role
-          .where({ id: role.id })
-          .updateFirst({
-            roleName: definition.name,
-            description: definition.description,
-            isSystem: true,
-            isActive: true,
-          });
+        await tx.orm.public.Role.where({ id: role.id }).updateFirst({
+          roleName: definition.name,
+          description: definition.description,
+          isSystem: true,
+          isActive: true,
+        });
       }
 
       roleRecords.set(definition.code, role);
@@ -759,31 +880,23 @@ async function main() {
 
       const allowedPermissions = permissions.filter((permission) => {
         if (definition.allowedModules.includes("*")) {
-          return !definition.excludedPermissions?.includes(
-            permission.code,
-          );
+          return !definition.excludedPermissions?.includes(permission.code);
         }
 
         return definition.allowedModules.includes(permission.module);
       });
 
       for (const permissionDefinition of allowedPermissions) {
-        const permission = permissionRecords.get(
-          permissionDefinition.code,
-        );
+        const permission = permissionRecords.get(permissionDefinition.code);
 
         if (!permission) {
-          throw new Error(
-            `Permission ${permissionDefinition.code} not found.`,
-          );
+          throw new Error(`Permission ${permissionDefinition.code} not found.`);
         }
 
-        const existing = await tx.orm.public.RolePermission
-          .where({
-            roleId: role.id,
-            permissionId: permission.id,
-          })
-          .first();
+        const existing = await tx.orm.public.RolePermission.where({
+          roleId: role.id,
+          permissionId: permission.id,
+        }).first();
 
         if (!existing) {
           await tx.orm.public.RolePermission.create({
@@ -800,9 +913,9 @@ async function main() {
 
     console.log("Seeding administrator...");
 
-    let admin = await tx.orm.public.AppUser
-      .where({ email: ADMIN_EMAIL })
-      .first();
+    let admin = await tx.orm.public.AppUser.where({
+      email: ADMIN_EMAIL,
+    }).first();
 
     if (!admin) {
       admin = await tx.orm.public.AppUser.create({
@@ -817,15 +930,13 @@ async function main() {
         passwordChangedAt: null,
       });
     } else {
-      await tx.orm.public.AppUser
-        .where({ id: admin.id })
-        .updateFirst({
-          username: ADMIN_USERNAME,
-          fullName: ADMIN_FULL_NAME,
-          status: "ACTIVE",
-          failedLoginCount: 0,
-          lockedUntil: null,
-        });
+      await tx.orm.public.AppUser.where({ id: admin.id }).updateFirst({
+        username: ADMIN_USERNAME,
+        fullName: ADMIN_FULL_NAME,
+        status: "ACTIVE",
+        failedLoginCount: 0,
+        lockedUntil: null,
+      });
     }
 
     // --------------------------------------------------------
@@ -834,12 +945,10 @@ async function main() {
 
     console.log("Assigning administrator to company...");
 
-    let userCompany = await tx.orm.public.UserCompany
-      .where({
-        userId: admin.id,
-        companyId: company.id,
-      })
-      .first();
+    let userCompany = await tx.orm.public.UserCompany.where({
+      userId: admin.id,
+      companyId: company.id,
+    }).first();
 
     if (!userCompany) {
       userCompany = await tx.orm.public.UserCompany.create({
@@ -849,12 +958,12 @@ async function main() {
         isActive: true,
       });
     } else {
-      await tx.orm.public.UserCompany
-        .where({ id: userCompany.id })
-        .updateFirst({
+      await tx.orm.public.UserCompany.where({ id: userCompany.id }).updateFirst(
+        {
           isDefault: true,
           isActive: true,
-        });
+        },
+      );
     }
 
     // --------------------------------------------------------
@@ -869,13 +978,11 @@ async function main() {
       throw new Error("SUPER_ADMIN role not found.");
     }
 
-    const existingUserRole = await tx.orm.public.UserRole
-      .where({
-        userCompanyId: userCompany.id,
-        roleId: superAdminRole.id,
-        scope: "COMPANY",
-      })
-      .first();
+    const existingUserRole = await tx.orm.public.UserRole.where({
+      userCompanyId: userCompany.id,
+      roleId: superAdminRole.id,
+      scope: "COMPANY",
+    }).first();
 
     if (!existingUserRole) {
       await tx.orm.public.UserRole.create({
@@ -887,12 +994,12 @@ async function main() {
         isActive: true,
       });
     } else {
-      await tx.orm.public.UserRole
-        .where({ id: existingUserRole.id })
-        .updateFirst({
-          isActive: true,
-          expiresAt: null,
-        });
+      await tx.orm.public.UserRole.where({
+        id: existingUserRole.id,
+      }).updateFirst({
+        isActive: true,
+        expiresAt: null,
+      });
     }
 
     console.log("User & RBAC seed completed.");
