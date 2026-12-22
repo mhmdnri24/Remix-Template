@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BigNumber } from "bignumber.js";
 import { useFetcher, useNavigate } from "react-router";
 import type { ColDef } from "ag-grid-community";
 import { Button, Select } from "~/components/horizon-ui-kit";
@@ -11,9 +12,9 @@ type Line = PurchaseRequestLineForm & { _key: string };
 type Props = {
   options: PurchaseRequestOptions;
   initial?: {
-    requestNumber?: string; status?: string;
+    requestNumber?: string; status?: string; estimatedTotalCost?: string;
     requestDate: string | null; requiredDate: string | null; branchId: string | null;
-    costCenterId: string | null; description: string;
+    costCenterId: string | null; departmentId: string | null; requestClassId: string | null; currencyId: string | null; description: string;
     lines: Array<{ id: string; branchId: string | null; warehouseId: string | null; inventoryItemId: string | null; description: string; quantity: string; uomId: string; requiredDate: string | null; estimatedUnitCost: string }>;
   };
   submitLabel: string;
@@ -22,7 +23,7 @@ type Props = {
 const blank = (key: string): Line => ({
   _key: key, id: "", branchId: "", warehouseId: "", inventoryItemId: "", description: "", quantity: "1", uomId: "", requiredDate: "", estimatedUnitCost: "0",
 });
-const amount = (l: Line) => (Number(l.quantity) || 0) * (Number(l.estimatedUnitCost) || 0);
+const amount = (l: Line) => new BigNumber(l.quantity || "0").multipliedBy(l.estimatedUnitCost || "0");
 const select = (list: PurchaseRequestOption[], empty: string): ColDef<Line> => ({
   cellEditor: "agSelectCellEditor",
   cellEditorParams: { values: ["", ...list.map((x) => x.id)], valueListGap: 0 },
@@ -38,6 +39,9 @@ export function PurchaseRequestForm({ options, initial, submitLabel }: Props) {
     requiredDate: initial?.requiredDate ?? "",
     branchId: initial?.branchId ?? "",
     costCenterId: initial?.costCenterId ?? "",
+    departmentId: initial?.departmentId ?? "",
+    requestClassId: initial?.requestClassId ?? "",
+    currencyId: initial?.currencyId ?? "",
     description: initial?.description ?? "",
   });
   const [lines, setLines] = useState<Line[]>(() =>
@@ -47,6 +51,9 @@ export function PurchaseRequestForm({ options, initial, submitLabel }: Props) {
     name, value: head[name],
     onChange: (e: { target: { value: string } }) => setHead((h) => ({ ...h, [name]: e.target.value })),
   });
+  const selectedCurrency = options.currencies.find((x) => x.id === head.currencyId);
+  const total = lines.reduce((sum, line) => sum.plus(amount(line)), new BigNumber(0));
+  const formattedTotal = new Intl.NumberFormat("id-ID", { style: selectedCurrency ? "currency" : "decimal", currency: selectedCurrency?.code ?? "IDR", minimumFractionDigits: selectedCurrency?.decimalPlaces ?? 2, maximumFractionDigits: selectedCurrency?.decimalPlaces ?? 2 }).format(total.toNumber());
   const save = () => fetcher.submit({ ...head, lines: JSON.stringify(lines) }, { method: "post" });
 
   const edit = (key: string, field: string, raw: unknown) =>
@@ -109,16 +116,23 @@ export function PurchaseRequestForm({ options, initial, submitLabel }: Props) {
                 {options.branches.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
               </Select>
             </Field>
+            <Field label="Department">
+              <Select className={compact} {...bind("departmentId")}><option value="">Select department</option>{options.departments.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</Select>
+            </Field>
             <Field label="Cost Center">
               <Select className={compact} {...bind("costCenterId")}>
                 <option value="">Select cost center</option>
                 {options.costCenters.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
               </Select>
             </Field>
+            <Field label="Currency">
+              <Select className={compact} {...bind("currencyId")}><option value="">Select currency</option>{options.currencies.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</Select>
+            </Field>
+            <Field label="Request Class ID"><Input className={compact} {...bind("requestClassId")} placeholder="UUID (master not present in contract)" /></Field>
             <Field label="Description"><Input className={compact} {...bind("description")} /></Field>
           </>,
           <>
-            <Field label="Est. Ext. Cost"><Input className={`${compact} text-right font-bold`} readOnly value={money(lines.reduce((s, l) => s + amount(l), 0))} /></Field>
+            <Field label="Est. Ext. Cost"><Input className={`${compact} text-right font-bold`} readOnly value={formattedTotal} /></Field>
             <Field label="Total Qty."><Input className={`${compact} text-right`} readOnly value={lines.reduce((s, l) => s + (Number(l.quantity) || 0), 0)} /></Field>
           </>,
         ]}

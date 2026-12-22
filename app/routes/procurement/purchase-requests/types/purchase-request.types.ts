@@ -1,7 +1,10 @@
 export type PurchaseRequestOption = { id: string; label: string };
+export type PurchaseRequestCurrencyOption = PurchaseRequestOption & { code: string; symbol: string; decimalPlaces: number };
 export type PurchaseRequestOptions = {
   branches: PurchaseRequestOption[];
   costCenters: PurchaseRequestOption[];
+  departments: PurchaseRequestOption[];
+  currencies: PurchaseRequestCurrencyOption[];
   items: (PurchaseRequestOption & { description: string; uomId: string })[];
   uoms: PurchaseRequestOption[];
   warehouses: (PurchaseRequestOption & { branchId: string })[];
@@ -22,6 +25,9 @@ export type PurchaseRequestFormValues = {
   requiredDate: string;
   branchId: string;
   costCenterId: string;
+  departmentId: string;
+  requestClassId: string;
+  currencyId: string;
   description: string;
   lines: PurchaseRequestLineForm[];
 };

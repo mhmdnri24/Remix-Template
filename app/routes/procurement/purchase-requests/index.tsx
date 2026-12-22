@@ -100,12 +100,19 @@ export default function PurchaseRequestListRoute() {
       { field: "requester", headerName: "Requester", flex: 1, minWidth: 180 },
       { field: "branch", headerName: "Branch", width: 160 },
       { field: "costCenter", headerName: "Cost Center", width: 160 },
+      { field: "department", headerName: "Department", width: 170 },
+      { field: "currencyCode", headerName: "Currency", width: 110 },
       { field: "totalItems", headerName: "Items", width: 100, type: "rightAligned", filter: "agNumberColumnFilter" },
       {
-        headerName: "Estimated Amount", colId: "estimatedAmount", width: 190, type: "rightAligned",
+        headerName: "Estimated Total Cost", colId: "estimatedAmount", width: 210, type: "rightAligned",
         filter: "agNumberColumnFilter",
         valueGetter: (p) => Number(p.data?.estimatedAmount ?? 0),
-        valueFormatter: (p) => money(p.value),
+        valueFormatter: (p) => new Intl.NumberFormat("id-ID", {
+          style: p.data?.currencyCode ? "currency" : "decimal",
+          currency: p.data?.currencyCode ?? "IDR",
+          minimumFractionDigits: p.data?.currencyDecimalPlaces ?? 2,
+          maximumFractionDigits: p.data?.currencyDecimalPlaces ?? 2,
+        }).format(Number(p.value) || 0),
       },
       {
         field: "status", headerName: "Approval", width: 140,
@@ -166,8 +173,7 @@ export default function PurchaseRequestListRoute() {
           <Input className={`${compact} !w-56`} placeholder="Search..." aria-label="Search"
             value={search} onChange={(e: { target: { value: string } }) => setSearch(e.target.value)} />
           {permissions.includes(`${base}:create`) && (
-            // <Button small variant="emph" onClick={() => navigate("/procurement/purchase-requests/new")}>+ Create</Button>
-             <button type="button" className="fiori-grid-action-btn font-semibold" onClick={() => navigate("/procurement/purchase-requests/new")}>+ Create</button>
+            <Button small variant="emph" onClick={() => navigate("/procurement/purchase-requests/new")}>+ Create</Button>
           )}
           <button type="button" className="fiori-grid-action-btn" onClick={() => navigate(".", { replace: true })}>Refresh</button>
           <button type="button" className="fiori-grid-action-btn" onClick={() => gridRef.current?.api.setFilterModel(null)}>Clear Filters</button>

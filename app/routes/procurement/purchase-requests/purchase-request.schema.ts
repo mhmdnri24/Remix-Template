@@ -25,6 +25,9 @@ export function parsePurchaseRequestForm(formData: FormData):
     requiredDate: z.string().min(1, "Required Date wajib diisi."),
     branchId: z.string().optional().default(""),
     costCenterId: z.string().optional().default(""),
+    departmentId: z.string().optional().default(""),
+    requestClassId: z.string().optional().default("").refine((value) => value === "" || /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value), "Request Class ID harus berupa UUID."),
+    currencyId: z.string().optional().default(""),
     description: z.string().optional().default(""),
     lines: z.array(lineSchema).min(1, "Minimal satu item harus ditambahkan."),
   }).safeParse({
@@ -32,6 +35,9 @@ export function parsePurchaseRequestForm(formData: FormData):
     requiredDate: formData.get("requiredDate"),
     branchId: formData.get("branchId") ?? "",
     costCenterId: formData.get("costCenterId") ?? "",
+    departmentId: formData.get("departmentId") ?? "",
+    requestClassId: formData.get("requestClassId") ?? "",
+    currencyId: formData.get("currencyId") ?? "",
     description: formData.get("description") ?? "",
     lines,
   });
@@ -42,6 +48,9 @@ export function parsePurchaseRequestForm(formData: FormData):
       ...parsed.data,
       branchId: parsed.data.branchId || null,
       costCenterId: parsed.data.costCenterId || null,
+      departmentId: parsed.data.departmentId || null,
+      requestClassId: parsed.data.requestClassId || null,
+      currencyId: parsed.data.currencyId || null,
       lines: parsed.data.lines.map((line) => ({
         id: line.id || null,
         branchId: line.branchId || null,

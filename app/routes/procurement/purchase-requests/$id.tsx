@@ -87,11 +87,12 @@ export async function action({ request, params }: { request: Request; params: { 
   }
 }
 
-const money = (value: string) =>
+const money = (value: string, currencyCode?: string, decimalPlaces = 2) =>
   new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 2,
+    style: currencyCode ? "currency" : "decimal",
+    currency: currencyCode ?? "IDR",
+    minimumFractionDigits: decimalPlaces,
+    maximumFractionDigits: decimalPlaces,
   }).format(Number(value) || 0);
 
 export default function PurchaseRequestDetailRoute() {
@@ -101,7 +102,6 @@ export default function PurchaseRequestDetailRoute() {
   const [intent, setIntent] = useState<string | null>(null);
   const can = (a: string) => permissions.includes(`${base}:${a}`);
   const open = ["DRAFT", "REJECTED"].includes(record.status);
-  const total = record.lines.reduce((s, l) => s + Number(l.estimatedAmount), 0);
   const ro = (label: string, value: string | null) => (
     <Field label={label}>
       <Input className={compact} readOnly value={value || "—"} />
@@ -177,10 +177,13 @@ export default function PurchaseRequestDetailRoute() {
           <>
             {ro("Branch", record.branch)}
             {ro("Cost Center", record.costCenter)}
+            {ro("Department", record.department)}
+            {ro("Request Class ID", record.requestClassId)}
+            {ro("Currency", record.currency ? `${record.currency.currencyCode} - ${record.currency.currencyName}` : "—")}
             {ro("Description", record.description)}
           </>,
           <>
-            {ro("Est. Ext. Cost", money(String(total)))}
+            {ro("Est. Ext. Cost", money(record.estimatedTotalCost, record.currency?.currencyCode, record.currency?.decimalPlaces ?? 2))}
             {ro("Total Items", String(record.lines.length))}
             <Field label="Fulfillment">
               <span><StatusBadge status={record.fulfillment} /></span>

@@ -39,6 +39,9 @@ export type PurchaseRequestInput = {
   requiredDate: string;
   branchId: string | null;
   costCenterId: string | null;
+  departmentId: string | null;
+  requestClassId: string | null;
+  currencyId: string | null;
   description: string;
   lines: PurchaseRequestLineInput[];
 };
@@ -143,7 +146,8 @@ function validateInput(input: PurchaseRequestInput) {
       estimatedAmount: multiplyDecimal(quantity, estimatedUnitCost),
     };
   });
-  return { requestDate, requiredDate, lines };
+  const estimatedTotalCost = addDecimals(lines.map((line) => line.estimatedAmount));
+  return { requestDate, requiredDate, lines, estimatedTotalCost };
 }
 
 async function validateRelations(
@@ -161,6 +165,16 @@ async function validateRelations(
         "Branch tidak ditemukan atau bukan milik company aktif.",
       );
   }
+  if (input.departmentId) {
+    const department = await p.Department.where({ id: input.departmentId, companyId, isActive: true }).first();
+    if (!department) throw new PurchaseRequestError("Department tidak ditemukan, tidak aktif, atau bukan milik company aktif.");
+  }
+  if (input.currencyId) {
+    const currency = await p.Currency.where({ id: input.currencyId, isActive: true }).first();
+    if (!currency) throw new PurchaseRequestError("Currency tidak ditemukan atau tidak aktif.");
+  }
+  // requestClassId is retained as a nullable contract scalar. This project snapshot
+  // does not contain a PurchaseRequestClass model/master to validate against.
   if (input.costCenterId) {
     const center = await p.CostCenter.where({
       id: input.costCenterId,
@@ -199,9 +213,11 @@ async function validateRelations(
 }
 
 export async function loadPurchaseRequestOptions(companyId: string) {
-  const [branches, costCenters, items, uoms, allWarehouses] = await Promise.all([
+  const [branches, costCenters, departments, currencies, items, uoms, allWarehouses] = await Promise.all([
     p.Branch.where({ companyId, isActive: true }).all(),
     p.CostCenter.where({ companyId, isActive: true }).all(),
+    p.Department.where({ companyId, isActive: true }).all(),
+    p.Currency.where({ isActive: true }).all(),
     p.InventoryItem.where({ isActive: true }).all(),
     p.UnitOfMeasure.where({ isActive: true }).all(),
     p.Warehouse.where({ isActive: true }).all(),
@@ -215,10 +231,9 @@ export async function loadPurchaseRequestOptions(companyId: string) {
       id: x.id,
       label: `${x.branchCode} - ${x.branchName}`,
     })),
-    costCenters: costCenters.map((x) => ({
-      id: x.id,
-      label: `${x.costCenterCode} - ${x.costCenterName}`,
-    })),
+    costCenters: costCenters.map((x) => ({ id: x.id, label: `${x.costCenterCode} - ${x.costCenterName}` })),
+    departments: departments.map((x) => ({ id: x.id, label: `${x.departmentCode} - ${x.departmentName}` })),
+    currencies: currencies.map((x) => ({ id: x.id, label: `${x.currencyCode} - ${x.currencyName}`, code: x.currencyCode, symbol: x.symbol ?? x.currencyCode, decimalPlaces: x.decimalPlaces })),
     items: items.map((x) => ({
       id: x.id,
       label: `${x.itemCode} - ${x.itemName}`,
@@ -230,10 +245,12 @@ export async function loadPurchaseRequestOptions(companyId: string) {
 }
 
 export async function listPurchaseRequests(companyId: string) {
-  const [requests, branches, centers, users] = await Promise.all([
+  const [requests, branches, centers, departments, currencies, users] = await Promise.all([
     p.PurchaseRequest.where({ companyId }).all(),
     p.Branch.where({ companyId }).all(),
     p.CostCenter.where({ companyId }).all(),
+    p.Department.where({ companyId }).all(),
+    p.Currency.where({}).all(),
     p.AppUser.where({}).all(),
   ]);
   const [lines, cycles] = await Promise.all([
@@ -242,15 +259,15 @@ export async function listPurchaseRequests(companyId: string) {
   ]);
   const branchMap = new Map(branches.map((x) => [x.id, x]));
   const centerMap = new Map(centers.map((x) => [x.id, x]));
+  const departmentMap = new Map(departments.map((x) => [x.id, x]));
+  const currencyMap = new Map(currencies.map((x) => [x.id, x]));
   const userMap = new Map(users.map((x) => [x.id, x]));
   return requests
     .map((row) => {
       const requestLines = lines.filter(
         (line) => line.purchaseRequestId === row.id,
       );
-      const total = addDecimals(
-        requestLines.map((line) => String(line.estimatedAmount)),
-      );
+      const total = String(row.estimatedTotalCost);
       const latestCycle = cycles
         .filter((cycle) => cycle.documentId === row.id)
         .sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
@@ -265,10 +282,15 @@ export async function listPurchaseRequests(companyId: string) {
         branch: row.branchId
           ? (branchMap.get(row.branchId)?.branchName ?? "—")
           : "—",
-        costCenter: row.costCenterId
-          ? (centerMap.get(row.costCenterId)?.costCenterName ?? "—")
-          : "—",
+        costCenter: row.costCenterId ? (centerMap.get(row.costCenterId)?.costCenterName ?? "—") : "—",
+        departmentId: row.departmentId ?? null,
+        department: row.departmentId ? (departmentMap.get(row.departmentId)?.departmentName ?? "—") : "—",
+        requestClassId: row.requestClassId ?? null,
+        currencyId: row.currencyId ?? null,
+        currencyCode: row.currencyId ? (currencyMap.get(row.currencyId)?.currencyCode ?? "—") : null,
+        currencyDecimalPlaces: row.currencyId ? (currencyMap.get(row.currencyId)?.decimalPlaces ?? 2) : 2,
         description: row.description ?? "",
+        estimatedTotalCost: String(row.estimatedTotalCost),
         totalItems: requestLines.length,
         estimatedAmount: total,
         status: row.status,
@@ -283,11 +305,13 @@ export async function listPurchaseRequests(companyId: string) {
 export async function getPurchaseRequest(companyId: string, id: string) {
   const row = await p.PurchaseRequest.where({ id, companyId }).first();
   if (!row) return null;
-  const [lines, branches, centers, users, cycles] = await Promise.all(
+  const [lines, branches, centers, departments, currencies, users, cycles] = await Promise.all(
     [
       p.PurchaseRequestLine.where({ purchaseRequestId: id }).all(),
       p.Branch.where({ companyId }).all(),
       p.CostCenter.where({ companyId }).all(),
+      p.Department.where({ companyId }).all(),
+      p.Currency.where({}).all(),
       p.AppUser.where({}).all(),
       p.ApprovalCycle.where({
         companyId,
@@ -330,9 +354,20 @@ export async function getPurchaseRequest(companyId: string, id: string) {
     branchId: row.branchId,
     branch: branches.find((x) => x.id === row.branchId)?.branchName ?? "—",
     costCenterId: row.costCenterId,
-    costCenter:
-      centers.find((x) => x.id === row.costCenterId)?.costCenterName ?? "—",
+    costCenter: centers.find((x) => x.id === row.costCenterId)?.costCenterName ?? "—",
+    departmentId: row.departmentId ?? null,
+    department: departments.find((x) => x.id === row.departmentId)?.departmentName ?? "—",
+    requestClassId: row.requestClassId ?? null,
+    currencyId: row.currencyId ?? null,
+    currency: currencies.find((x) => x.id === row.currencyId) ? {
+      id: row.currencyId,
+      currencyCode: currencies.find((x) => x.id === row.currencyId)!.currencyCode,
+      currencyName: currencies.find((x) => x.id === row.currencyId)!.currencyName,
+      symbol: currencies.find((x) => x.id === row.currencyId)!.symbol,
+      decimalPlaces: currencies.find((x) => x.id === row.currencyId)!.decimalPlaces,
+    } : null,
     description: row.description ?? "",
+    estimatedTotalCost: String(row.estimatedTotalCost),
     status: row.status,
     submittedAt: row.submittedAt?.toISOString() ?? null,
     approvedAt: row.approvedAt?.toISOString() ?? null,
@@ -413,7 +448,11 @@ export async function createPurchaseRequest(
       requestedById: userId,
       branchId: input.branchId,
       costCenterId: input.costCenterId,
+      departmentId: input.departmentId,
+      requestClassId: input.requestClassId,
+      currencyId: input.currencyId,
       description: input.description.trim() || null,
+      estimatedTotalCost: new BigNumber(normalized.estimatedTotalCost),
       status: "DRAFT",
     });
 
@@ -466,7 +505,11 @@ export async function updatePurchaseRequest(
       requiredDate: normalized.requiredDate,
       branchId: input.branchId,
       costCenterId: input.costCenterId,
+      departmentId: input.departmentId,
+      requestClassId: input.requestClassId,
+      currencyId: input.currencyId,
       description: input.description.trim() || null,
+      estimatedTotalCost: new BigNumber(normalized.estimatedTotalCost),
     });
 
     await assertNoPendingCycle(tx.orm as unknown as typeof db.orm, companyId, id);
@@ -582,10 +625,11 @@ const approvalAdapter: ApprovalDocumentAdapter = {
         requestDate: row.requestDate,
         requiredDate: row.requiredDate,
         description: row.description,
-        estimatedAmount: lines.reduce(
-          (sum, line) => sum + Number(line.estimatedAmount),
-          0,
-        ),
+        departmentId: row.departmentId ?? null,
+        requestClassId: row.requestClassId ?? null,
+        currencyId: row.currencyId ?? null,
+        estimatedAmount: String(row.estimatedTotalCost),
+        estimatedTotalCost: String(row.estimatedTotalCost),
         lineCount: lines.length,
       },
     };

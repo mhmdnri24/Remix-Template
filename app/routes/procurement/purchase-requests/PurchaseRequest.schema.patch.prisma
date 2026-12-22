@@ -1,0 +1,7 @@
+// Tambahkan field berikut pada model PurchaseRequest yang sudah ada.
+// Relasi Department, PurchaseRequestClass, dan Currency perlu disesuaikan
+// dengan nama model/relation yang benar di contract project.
+departmentId       Uuid?
+requestClassId     Uuid?
+currencyId         Uuid?
+estimatedTotalCost Decimal(as: bigNumber) @default(0)

@@ -32,3 +32,10 @@ Service modul tersebut nantinya wajib memakai `app/.server/procurement/downstrea
 
 ## Test
 `npm test`; test database memakai `TEST_DATABASE=1` pada database khusus test.
+
+
+## Estimated Extended Cost (Approval)
+- `PurchaseRequest.estimatedTotalCost` menyimpan snapshot total estimasi seluruh line.
+- Backend menghitung ulang dengan decimal fixed-point dari `quantity × estimatedUnitCost` pada create/update; nilai dari browser tidak dipercaya.
+- Approval adapter mengekspos `estimatedTotalCost` (dan alias kompatibilitas `estimatedAmount`) sebagai field dokumen untuk condition mapping. Gunakan field `estimatedTotalCost` pada Approval Rule.
+- Pastikan field `estimatedTotalCost Decimal(as: bigNumber) @default(0)` sudah ditambahkan ke contract/schema dan database sudah dimigrasikan sebelum deploy kode ini.
