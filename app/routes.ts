@@ -17,6 +17,11 @@ export default [
     route("dashboard", "routes/dashboard.tsx"),
     route("my-work/approvals", "routes/my-work/approvals/index.tsx"),
     route("my-work/approval-history", "routes/my-work/approval-history/index.tsx"),
+    route("procurement/purchase-requests", "routes/procurement/purchase-requests/index.tsx"),
+    route("procurement/purchase-requests/new", "routes/procurement/purchase-requests/new/index.tsx"),
+    route("procurement/purchase-requests/:id/edit", "routes/procurement/purchase-requests/edit/$id.tsx"),
+    route("procurement/purchase-requests/:id", "routes/procurement/purchase-requests/$id.tsx"),
+
     route("master-data/company", "routes/master-data/company/index.tsx"),
     route("master-data/branches", "routes/master-data/branch/index.tsx"),
 
