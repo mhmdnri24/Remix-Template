@@ -247,40 +247,86 @@ export function PurchaseRequisitionForm({ options, initial, submitLabel }: { opt
             Tidak ada Purchase Request Approved dengan quantity yang masih dapat direquisition.
           </div>
         ) : (
-          <div className="max-h-[58vh] overflow-auto rounded-lg border border-[#d9e1e8]">
-            <table className="w-full min-w-[1050px] border-collapse text-left text-xs">
-              <thead className="sticky top-0 z-10 bg-[#f3f6f8] text-[#344054]">
-                <tr>
-                  <th className="w-10 border-b px-3 py-2"><span className="sr-only">Select</span></th>
-                  <th className="border-b px-3 py-2">Purchase Request</th>
-                  <th className="border-b px-3 py-2">Request Date</th>
-                  <th className="border-b px-3 py-2">Requested By</th>
-                  <th className="border-b px-3 py-2">Item / Description</th>
-                  <th className="border-b px-3 py-2 text-right">Requested</th>
-                  <th className="border-b px-3 py-2 text-right">Remaining</th>
-                  <th className="border-b px-3 py-2">Branch</th>
-                  <th className="border-b px-3 py-2">Warehouse</th>
-                  <th className="border-b px-3 py-2">Required Date</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredSourceLines.map((source) => {
-                  const checked = selectedSourceIds.includes(source.id);
-                  return <tr key={source.id} className={checked ? "bg-[#eaf4ff]" : "hover:bg-[#f8fafc]"}>
-                    <td className="border-b px-3 py-2"><input type="checkbox" checked={checked} onChange={(e) => setSelectedSourceIds((prev) => e.target.checked ? [...prev, source.id] : prev.filter((id) => id !== source.id))} aria-label={`Select ${source.requestNumber} line ${source.lineNumber}`} /></td>
-                    <td className="border-b px-3 py-2"><div className="font-semibold text-[#1d2d3e]">{source.requestNumber}</div><div className="text-[11px] text-[#667085]">Line {source.lineNumber} · {source.costCenterLabel}{source.requestDescription ? ` · ${source.requestDescription}` : ""}</div></td>
-                    <td className="border-b px-3 py-2">{source.requestDate ?? "—"}</td>
-                    <td className="border-b px-3 py-2">{source.requestedBy}</td>
-                    <td className="border-b px-3 py-2"><div className="font-medium">{source.itemLabel}</div><div className="text-[11px] text-[#667085]">{source.description}</div></td>
-                    <td className="border-b px-3 py-2 text-right tabular-nums">{source.requestedQuantity}</td>
-                    <td className="border-b px-3 py-2 text-right font-semibold tabular-nums">{source.remaining}</td>
-                    <td className="border-b px-3 py-2">{source.branchLabel}</td>
-                    <td className="border-b px-3 py-2">{source.warehouseLabel}</td>
-                    <td className="border-b px-3 py-2">{source.requiredDate ?? source.requestRequiredDate ?? "—"}</td>
-                  </tr>;
-                })}
-              </tbody>
-            </table>
+          <div className="max-h-[58vh] overflow-auto">
+            <PrGrid<SourceLine>
+              title={`Available Purchase Request Lines (${filteredSourceLines.length})`}
+              rowData={filteredSourceLines}
+              getRowId={(params) => params.data.id}
+              columnDefs={[
+                {
+                  headerName: "Select",
+                  width: 76,
+                  minWidth: 76,
+                  maxWidth: 76,
+                  pinned: "left",
+                  sortable: false,
+                  resizable: false,
+                  editable: false,
+                  cellClass: "flex items-center justify-center",
+                  cellRenderer: (params: { data?: SourceLine }) => {
+                    if (!params.data) return null;
+                    const source = params.data;
+                    const checked = selectedSourceIds.includes(source.id);
+                    return (
+                      <input
+                        type="checkbox"
+                        className="h-4 w-4 cursor-pointer accent-[#0a6ed1]"
+                        checked={checked}
+                        onChange={(event) =>
+                          setSelectedSourceIds((prev) =>
+                            event.target.checked
+                              ? prev.includes(source.id) ? prev : [...prev, source.id]
+                              : prev.filter((id) => id !== source.id),
+                          )
+                        }
+                        aria-label={`Select ${source.requestNumber} line ${source.lineNumber}`}
+                      />
+                    );
+                  },
+                },
+                {
+                  headerName: "Purchase Request",
+                  field: "requestNumber",
+                  minWidth: 190,
+                  flex: 1,
+                  cellRenderer: (params: { data?: SourceLine; value?: string }) => params.data ? (
+                    <div className="py-1 leading-5">
+                      <div className="font-semibold text-[#1d2d3e]">{params.value}</div>
+                      <div className="text-[11px] text-[#667085]">
+                        Line {params.data.lineNumber} · {params.data.costCenterLabel}
+                        {params.data.requestDescription ? ` · ${params.data.requestDescription}` : ""}
+                      </div>
+                    </div>
+                  ) : null,
+                },
+                { headerName: "Request Date", field: "requestDate", width: 125, valueFormatter: (params) => params.value ?? "—" },
+                { headerName: "Requested By", field: "requestedBy", minWidth: 150, flex: 1 },
+                {
+                  headerName: "Item / Description",
+                  field: "itemLabel",
+                  minWidth: 220,
+                  flex: 1.4,
+                  cellRenderer: (params: { data?: SourceLine; value?: string }) => params.data ? (
+                    <div className="py-1 leading-5">
+                      <div className="font-medium">{params.value || "—"}</div>
+                      <div className="text-[11px] text-[#667085]">{params.data.description}</div>
+                    </div>
+                  ) : null,
+                },
+                { headerName: "Requested", field: "requestedQuantity", width: 115, type: "rightAligned", cellClass: "tabular-nums" },
+                { headerName: "Remaining", field: "remaining", width: 115, type: "rightAligned", cellClass: "font-semibold tabular-nums" },
+                { headerName: "Branch", field: "branchLabel", minWidth: 140 },
+                { headerName: "Warehouse", field: "warehouseLabel", minWidth: 145 },
+                {
+                  headerName: "Required Date",
+                  width: 135,
+                  valueGetter: (params) => params.data?.requiredDate ?? params.data?.requestRequiredDate ?? "—",
+                },
+              ] as ColDef<SourceLine>[]}
+              defaultColDef={{ sortable: true, resizable: true, editable: false }}
+              suppressCellFocus
+              animateRows
+            />
           </div>
         )}
         <p className="text-[11px] text-[#667085]">Hanya Purchase Request berstatus Approved yang ditampilkan. Branch dan Warehouse pada requisition line akan mengikuti sumber PR dan tidak dapat diedit.</p>
