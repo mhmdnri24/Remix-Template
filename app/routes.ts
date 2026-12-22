@@ -16,11 +16,26 @@ export default [
 
     route("dashboard", "routes/dashboard.tsx"),
     route("my-work/approvals", "routes/my-work/approvals/index.tsx"),
-    route("my-work/approval-history", "routes/my-work/approval-history/index.tsx"),
-    route("procurement/purchase-requests", "routes/procurement/purchase-requests/index.tsx"),
-    route("procurement/purchase-requests/new", "routes/procurement/purchase-requests/new/index.tsx"),
-    route("procurement/purchase-requests/:id/edit", "routes/procurement/purchase-requests/edit/$id.tsx"),
-    route("procurement/purchase-requests/:id", "routes/procurement/purchase-requests/$id.tsx"),
+    route(
+      "my-work/approval-history",
+      "routes/my-work/approval-history/index.tsx",
+    ),
+    route(
+      "procurement/purchase-requests",
+      "routes/procurement/purchase-requests/index.tsx",
+    ),
+    route(
+      "procurement/purchase-requests/new",
+      "routes/procurement/purchase-requests/new/index.tsx",
+    ),
+    route(
+      "procurement/purchase-requests/:id/edit",
+      "routes/procurement/purchase-requests/edit/$id.tsx",
+    ),
+    route(
+      "procurement/purchase-requests/:id",
+      "routes/procurement/purchase-requests/$id.tsx",
+    ),
 
     route("master-data/company", "routes/master-data/company/index.tsx"),
     route("master-data/branches", "routes/master-data/branch/index.tsx"),
@@ -120,40 +135,40 @@ export default [
       "routes/accounting/fiscal-years/edit/$id.tsx",
     ),
 
-
-    route("system/approval-workflows", "routes/system/approval-workflows/index.tsx"),
-    route("system/approval-workflows/new", "routes/system/approval-workflows/new/index.tsx"),
-    route("system/approval-workflows/edit/:id", "routes/system/approval-workflows/edit/$id.tsx"),
-    route("system/approval-workflows/:id", "routes/system/approval-workflows/detail/$id.tsx"),
-
     route(
-      "system/workgroups",
-      "routes/system/workgroups/index.tsx",
+      "system/approval-workflows",
+      "routes/system/approval-workflows/index.tsx",
     ),
     route(
-      "system/workgroups/new",
-      "routes/system/workgroups/new/index.tsx",
+      "system/approval-workflows/new",
+      "routes/system/approval-workflows/new/index.tsx",
     ),
     route(
-      "system/workgroups/:id",
-      "routes/system/workgroups/edit/$id.tsx",
+      "system/approval-workflows/edit/:id",
+      "routes/system/approval-workflows/edit/$id.tsx",
+    ),
+    route(
+      "system/approval-workflows/:id",
+      "routes/system/approval-workflows/detail/$id.tsx",
     ),
 
+    route("system/workgroups", "routes/system/workgroups/index.tsx"),
+    route("system/workgroups/new", "routes/system/workgroups/new/index.tsx"),
+    route("system/workgroups/:id", "routes/system/workgroups/edit/$id.tsx"),
 
     route(
-  "system/approval-settings",
-  "routes/system/approval-settings/index.tsx",
-),
+      "system/approval-settings",
+      "routes/system/approval-settings/index.tsx",
+    ),
 
-route(
-  "system/approval-settings/edit/:id",
-  "routes/system/approval-settings/edit/$id.tsx",
-),
+    route(
+      "system/approval-settings/edit/:id",
+      "routes/system/approval-settings/edit/$id.tsx",
+    ),
 
-route("system/user-rbac", "routes/system/user-rbac/index.tsx"),
+    route("system/user-rbac", "routes/system/user-rbac/index.tsx"),
 
     route("ui-kit", "routes/ui-kit.tsx"),
-    // route("finance", "routes/finance.tsx"),
-    // route("procurement", "routes/procurement.tsx"),
+     
   ]),
 ] satisfies RouteConfig;
