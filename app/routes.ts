@@ -150,6 +150,8 @@ route(
   "routes/system/approval-settings/edit/$id.tsx",
 ),
 
+route("system/user-rbac", "routes/system/user-rbac/index.tsx"),
+
     route("ui-kit", "routes/ui-kit.tsx"),
     // route("finance", "routes/finance.tsx"),
     // route("procurement", "routes/procurement.tsx"),

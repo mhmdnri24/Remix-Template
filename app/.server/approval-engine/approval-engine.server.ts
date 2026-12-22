@@ -90,6 +90,16 @@ function evaluateCondition(
 ): boolean {
   const actual = getPath(fields, condition.fieldCode);
   const expected = condition.value;
+
+  console.log("[APPROVAL CONDITION DEBUG]", {
+    fieldCode: condition.fieldCode,
+    actual,
+    expected,
+    operator: condition.operator,
+    actualType: typeof actual,
+    expectedType: typeof expected,
+  });
+
   switch (condition.operator) {
     case "IS_EMPTY":
       return (
@@ -248,7 +258,42 @@ async function loadMapSnapshot(
       });
     }
 
+    console.dir(
+  rules.map((rule) => ({
+    name: rule.name,
+    isActive: rule.isActive,
+    conditionLogic: rule.conditionLogic,
+    isDefault: rule.isDefault,
+    conditions: rule.conditions.map((condition: any) => ({
+      fieldCode: condition.fieldCode,
+      operator: condition.operator,
+      value: condition.value,
+      valueTo: condition.valueTo,
+      actual: getPath(fields, condition.fieldCode),
+      result: evaluateCondition(condition, fields),
+    })),
+    ruleResult: evaluateRule(rule, fields),
+  })),
+  { depth: null },
+);
+
     const selected = rules.find((rule) => evaluateRule(rule, fields));
+
+    console.log("[APPROVAL RULE DEBUG]", {
+  step: step.name,
+  rules: rules.map((rule) => ({
+    name: rule.name,
+    conditionLogic: rule.conditionLogic,
+    isDefault: rule.isDefault,
+    conditions: rule.conditions.map((condition: JsonRecord) => ({
+      fieldCode: condition.fieldCode,
+      operator: condition.operator,
+      value: condition.value,
+      actualValue: getPath(fields, condition.fieldCode),
+      matched: evaluateCondition(condition, fields),
+    })),
+  })),
+});
     if (!selected) {
       if (step.skipIfNoMatchingRule) {
         steps.push({
@@ -527,6 +572,11 @@ export async function submitForApproval(input: {
         documentId: input.documentId,
         companyId: input.companyId,
       });
+      console.log("[APPROVAL DOCUMENT FIELDS]", {
+  documentType: input.documentType,
+  documentId: input.documentId,
+  fields: document?.fields,
+});
       if (!document)
         fail("NOT_FOUND", "Dokumen tidak ditemukan pada company ini.");
       if (document.companyId !== input.companyId)
