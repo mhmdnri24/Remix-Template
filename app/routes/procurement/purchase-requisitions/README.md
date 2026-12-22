@@ -12,7 +12,7 @@
 - Source PR lines are selected through an Add from Purchase Request modal. The modal shows request number/date, requester, cost center, item, requested quantity, remaining quantity, Branch and Warehouse.
 - When a source PR line is selected, item, UOM, Branch and Warehouse are inherited from the source line. Branch and Warehouse are read-only on source-linked lines; allocation quantity is validated against remaining quantity.
 - Manual lines do not create `PurchaseRequisitionRequestLine` records.
-- Branch and Warehouse are line-level and are validated against the active company. Header Branch/Cost Center are optional summary fields.
+- Branch and Warehouse are line-level and are validated against the active company. Cost Center is an optional header field. Currency is taken from the Company's active base currency; Sourcing Method follows the contract enum and defaults to BIDDING.
 - Draft/Rejected documents can be edited. Editing is blocked after any line has been referenced by an RFQ or PO.
 - Removed source-linked lines are retained as cancelled lines and source links are soft-cancelled to preserve traceability.
 - Submit uses the existing Approval Engine with document type `PURCHASE_REQUISITION`.

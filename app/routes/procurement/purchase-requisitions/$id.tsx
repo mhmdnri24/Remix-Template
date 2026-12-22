@@ -69,7 +69,7 @@ export default function PurchaseRequisitionDetailRoute() {
   );
   const lineCols: ColDef<Line>[] = [
     { field: "lineNumber", headerName: "#", width: 60, minWidth: 60 },
-    { field: "inventoryItem", headerName: "Inventory ID", width: 180 },
+    { field: "inventoryItem", headerName: "Inventory Item", width: 200 },
     { field: "description", headerName: "Description", flex: 1, minWidth: 220 },
     { field: "branch", headerName: "Branch", width: 150 },
     { field: "warehouse", headerName: "Warehouse", width: 160 },
@@ -125,13 +125,14 @@ export default function PurchaseRequisitionDetailRoute() {
             {ro("Submitted At", record.submittedAt ? new Date(record.submittedAt).toLocaleString("id-ID") : null)}
           </>,
           <>
-            {ro("Branch", record.branch)}
+            {ro("Currency", record.currencyCode)}
+            {ro("Sourcing Method", record.sourcingMethod)}
             {ro("Cost Center", record.costCenter)}
             {ro("Description", record.description)}
             {ro("Approved By", record.approvedBy)}
           </>,
           <>
-            {ro("Est. Ext. Cost", money(record.estimatedAmount))}
+            {ro("Estimated Total Cost", `${record.currencyCode} ${money(record.estimatedTotalCost)}`)}
             {ro("Total Lines", String(record.lines.length))}
             <Field label="Status"><span><StatusBadge status={record.status} /></span></Field>
             {ro("Approved At", record.approvedAt ? new Date(record.approvedAt).toLocaleDateString("id-ID") : null)}

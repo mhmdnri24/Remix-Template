@@ -30,26 +30,26 @@ function sum(values: unknown[]) {
 }
 
 export async function listPurchaseRequisitions(companyId: string) {
-  const [documents, branches, centers, users, cycles] = await Promise.all([
+  const [documents, centers, users, cycles, currencies] = await Promise.all([
     p.PurchaseRequisition.where({ companyId }).all(),
-    p.Branch.where({ companyId }).all(),
     p.CostCenter.where({ companyId }).all(),
     p.AppUser.where({}).all(),
     p.ApprovalCycle.where({ companyId, documentType: DOCUMENT_TYPE }).all(),
+    p.Currency.where({}).all(),
   ]);
   const ids = documents.map((x) => x.id);
   const lines = ids.length
     ? await p.PurchaseRequisitionLine.where((line) =>
-        line.purchaseRequisitionId.in(ids),
+        line.requisitionId.in(ids),
       ).all()
     : [];
-  const branchMap = new Map(branches.map((x) => [x.id, x]));
   const centerMap = new Map(centers.map((x) => [x.id, x]));
+  const currencyMap = new Map(currencies.map((x) => [x.id, x]));
   const userMap = new Map(users.map((x) => [x.id, x]));
   return documents
     .map((row) => {
       const ownLines = lines.filter(
-        (line) => line.purchaseRequisitionId === row.id,
+        (line) => line.requisitionId === row.id,
       );
       const latest = cycles
         .filter((cycle) => cycle.documentId === row.id)
@@ -59,15 +59,15 @@ export async function listPurchaseRequisitions(companyId: string) {
         requisitionNumber: row.requisitionNumber,
         requisitionDate: dateText(row.requisitionDate),
         requiredDate: dateText(row.requiredDate),
-        branch: row.branchId
-          ? (branchMap.get(row.branchId)?.branchName ?? "—")
-          : "Multiple / —",
         costCenter: row.costCenterId
           ? (centerMap.get(row.costCenterId)?.costCenterName ?? "—")
           : "Multiple / —",
         description: row.description ?? "",
         totalLines: ownLines.length,
-        estimatedAmount: sum(ownLines.map((line) => line.estimatedAmount)),
+        estimatedTotalCost: String(row.estimatedTotalCost),
+        currencyId: row.currencyId,
+        currencyCode: currencyMap.get(row.currencyId)?.currencyCode ?? "—",
+        sourcingMethod: row.sourcingMethod,
         status: row.status,
         createdAt: row.createdAt.toISOString().slice(0, 10),
         approvalStatus: latest?.status ?? null,
@@ -85,7 +85,7 @@ export async function getPurchaseRequisition(companyId: string, id: string) {
   const row = await p.PurchaseRequisition.where({ id, companyId }).first();
   if (!row) return null;
   const [lines, branches, centers, users, cycles] = await Promise.all([
-    p.PurchaseRequisitionLine.where({ purchaseRequisitionId: id }).all(),
+    p.PurchaseRequisitionLine.where({ requisitionId: id }).all(),
     p.Branch.where({ companyId }).all(),
     p.CostCenter.where({ companyId }).all(),
     p.AppUser.where({}).all(),
@@ -95,10 +95,11 @@ export async function getPurchaseRequisition(companyId: string, id: string) {
       documentId: id,
     }).all(),
   ]);
-  const [items, uoms, warehouses] = await Promise.all([
+  const [items, uoms, warehouses, currencies] = await Promise.all([
     p.InventoryItem.where({}).all(),
     p.UnitOfMeasure.where({}).all(),
     p.Warehouse.where({}).all(),
+    p.Currency.where({}).all(),
   ]);
   const links = lines.length
     ? await p.PurchaseRequisitionRequestLine.where((link) =>
@@ -140,10 +141,9 @@ export async function getPurchaseRequisition(companyId: string, id: string) {
     requisitionNumber: row.requisitionNumber,
     requisitionDate: dateText(row.requisitionDate),
     requiredDate: dateText(row.requiredDate),
-    branchId: row.branchId,
-    branch: row.branchId
-      ? (branches.find((x) => x.id === row.branchId)?.branchName ?? "—")
-      : "Multiple / —",
+    currencyId: row.currencyId,
+    currencyCode: currencies.find((x) => x.id === row.currencyId)?.currencyCode ?? "—",
+    sourcingMethod: row.sourcingMethod,
     costCenterId: row.costCenterId,
     costCenter: row.costCenterId
       ? (centers.find((x) => x.id === row.costCenterId)?.costCenterName ?? "—")
@@ -156,7 +156,7 @@ export async function getPurchaseRequisition(companyId: string, id: string) {
       ? (users.find((x) => x.id === row.approvedById)?.fullName ?? "—")
       : null,
     createdAt: row.createdAt.toISOString(),
-    estimatedAmount: sum(lines.map((line) => line.estimatedAmount)),
+    estimatedTotalCost: String(row.estimatedTotalCost),
     lines: lines
       .sort((a, b) => a.lineNumber - b.lineNumber)
       .map((line) => {
@@ -181,7 +181,7 @@ export async function getPurchaseRequisition(companyId: string, id: string) {
         });
         const item = items.find((x) => x.id === line.inventoryItemId);
         const branch = branches.find((x) => x.id === line.branchId);
-        const warehouse = warehouses.find((x) => x.id === line.warehouseId);
+        const warehouse = warehouses.find((x) => x.id === line.warehouseId && x.branchId === line.branchId);
         const lineRfq = rfqLines.filter(
           (x) =>
             x.requisitionLineId === line.id &&
@@ -242,7 +242,7 @@ const approvalAdapter: ApprovalDocumentAdapter = {
     }).first();
     if (!document) return null;
     const lines = await client.orm.public.PurchaseRequisitionLine.where({
-      purchaseRequisitionId: document.id,
+      requisitionId: document.id,
     }).all();
     return {
       companyId: document.companyId,
@@ -251,9 +251,10 @@ const approvalAdapter: ApprovalDocumentAdapter = {
         requisitionNumber: document.requisitionNumber,
         requisitionDate: document.requisitionDate,
         requiredDate: document.requiredDate,
-        estimatedAmount: Number(sum(lines.map((line) => line.estimatedAmount))),
+        estimatedTotalCost: Number(document.estimatedTotalCost),
         lineCount: lines.length,
-        branchId: document.branchId,
+        currencyId: document.currencyId,
+        sourcingMethod: document.sourcingMethod,
         costCenterId: document.costCenterId,
       },
     };
@@ -290,7 +291,7 @@ export async function submitPurchaseRequisition(
       "Status Purchase Requisition tidak dapat disubmit.",
     );
   const lines = await p.PurchaseRequisitionLine.where({
-    purchaseRequisitionId: id,
+    requisitionId: id,
   }).all();
   if (!lines.length)
     throw new PurchaseRequestError("Purchase Requisition harus memiliki item.");
@@ -451,8 +452,8 @@ export async function cancelPurchaseRequisition(
 export type PurchaseRequisitionLineInput = {
   id?: string | null;
   sourceRequestLineId?: string | null;
-  branchId: string | null;
-  warehouseId: string | null;
+  branchId: string;
+  warehouseId: string;
   inventoryItemId: string | null;
   description: string;
   quantity: string;
@@ -463,8 +464,8 @@ export type PurchaseRequisitionLineInput = {
 export type PurchaseRequisitionInput = {
   requisitionDate: string;
   requiredDate: string;
-  branchId: string | null;
   costCenterId: string | null;
+  sourcingMethod: "BIDDING" | "DIRECT_PURCHASE";
   description: string;
   lines: PurchaseRequisitionLineInput[];
 };
@@ -552,7 +553,9 @@ function validateRequisitionInput(input: PurchaseRequisitionInput) {
       requiredDate: required,
     };
   });
-  return { requisitionDate, requiredDate, lines };
+  if (input.sourcingMethod !== "BIDDING" && input.sourcingMethod !== "DIRECT_PURCHASE")
+    throw new PurchaseRequestError("Sourcing Method tidak valid.");
+  return { requisitionDate, requiredDate, sourcingMethod: input.sourcingMethod, lines };
 }
 
 export async function loadPurchaseRequisitionOptions(companyId: string) {
@@ -566,6 +569,7 @@ export async function loadPurchaseRequisitionOptions(companyId: string) {
     requestLines,
     links,
     users,
+    company,
   ] = await Promise.all([
     p.Branch.where({ companyId, isActive: true }).all(),
     p.CostCenter.where({ companyId, isActive: true }).all(),
@@ -576,7 +580,11 @@ export async function loadPurchaseRequisitionOptions(companyId: string) {
     p.PurchaseRequestLine.where({}).all(),
     p.PurchaseRequisitionRequestLine.where({}).all(),
     p.AppUser.where({}).all(),
+    p.Company.where({ id: companyId }).first(),
   ]);
+  const baseCurrency = company?.baseCurrencyId
+    ? await p.Currency.where({ id: company.baseCurrencyId, isActive: true }).first()
+    : null;
   const approvedIds = new Set(requests.map((r) => r.id));
   const requestMap = new Map(requests.map((r) => [r.id, r]));
   const branchMap = new Map(branches.map((x) => [x.id, x]));
@@ -584,6 +592,7 @@ export async function loadPurchaseRequisitionOptions(companyId: string) {
   const centerMap = new Map(costCenters.map((x) => [x.id, x]));
   const userMap = new Map(users.map((x) => [x.id, x]));
   return {
+    currencyCode: baseCurrency?.currencyCode ?? "—",
     branches: branches.map((x) => ({
       id: x.id,
       label: `${x.branchCode} - ${x.branchName}`,
@@ -682,15 +691,6 @@ export async function createPurchaseRequisition(
     if (!company)
       throw new PurchaseRequestError("Company tidak ditemukan.", "NOT_FOUND");
     if (
-      input.branchId &&
-      !(await q.Branch.where({
-        id: input.branchId,
-        companyId,
-        isActive: true,
-      }).first())
-    )
-      throw new PurchaseRequestError("Branch header tidak valid.");
-    if (
       input.costCenterId &&
       !(await q.CostCenter.where({
         id: input.costCenterId,
@@ -707,13 +707,17 @@ export async function createPurchaseRequisition(
         : 0;
       return Number.isSafeInteger(value) ? Math.max(n, value) : n;
     }, 0);
+    if (!company.baseCurrencyId || !(await q.Currency.where({ id: company.baseCurrencyId, isActive: true }).first()))
+      throw new PurchaseRequestError("Base Currency aktif wajib dikonfigurasi pada Company.");
     const header = await q.PurchaseRequisition.create({
       companyId,
+      currencyId: company.baseCurrencyId,
+      sourcingMethod: normalized.sourcingMethod,
       requisitionNumber: `${prefix}${String(max + 1).padStart(5, "0")}`,
       requisitionDate: normalized.requisitionDate as never,
       requiredDate: normalized.requiredDate as never,
-      branchId: input.branchId,
       costCenterId: input.costCenterId,
+      estimatedTotalCost: new BigNumber(sum(normalized.lines.map((line) => line.estimatedAmount))),
       description: input.description.trim() || null,
       status: "DRAFT",
     });
@@ -753,7 +757,7 @@ export async function createPurchaseRequisition(
           );
       }
       const created = await q.PurchaseRequisitionLine.create({
-        purchaseRequisitionId: header.id,
+        requisitionId: header.id,
         lineNumber: index + 1,
         inventoryItemId: line.inventoryItemId,
         description: line.description,
@@ -841,7 +845,7 @@ export async function updatePurchaseRequisition(
         "Hanya Draft atau Rejected yang dapat diedit.",
       );
     const oldLines = await q.PurchaseRequisitionLine.where({
-      purchaseRequisitionId: id,
+      requisitionId: id,
     }).all();
     const oldIds = new Set(oldLines.map((line) => line.id));
     const submittedIds = normalized.lines.flatMap((line) =>
@@ -869,15 +873,6 @@ export async function updatePurchaseRequisition(
         );
     }
     if (
-      input.branchId &&
-      !(await q.Branch.where({
-        id: input.branchId,
-        companyId,
-        isActive: true,
-      }).first())
-    )
-      throw new PurchaseRequestError("Branch header tidak valid.");
-    if (
       input.costCenterId &&
       !(await q.CostCenter.where({
         id: input.costCenterId,
@@ -889,8 +884,9 @@ export async function updatePurchaseRequisition(
     await q.PurchaseRequisition.where({ id, companyId }).updateFirst({
       requisitionDate: normalized.requisitionDate as never,
       requiredDate: normalized.requiredDate as never,
-      branchId: input.branchId,
       costCenterId: input.costCenterId,
+      sourcingMethod: normalized.sourcingMethod,
+      estimatedTotalCost: new BigNumber(sum(normalized.lines.map((line) => line.estimatedAmount))),
       description: input.description.trim() || null,
     });
     const retained = new Set(submittedIds);
@@ -971,7 +967,7 @@ export async function updatePurchaseRequisition(
         );
       } else {
         target = await q.PurchaseRequisitionLine.create({
-          purchaseRequisitionId: id,
+          requisitionId: id,
           lineNumber: ++nextLine,
           ...data,
         });

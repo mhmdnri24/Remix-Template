@@ -18,7 +18,7 @@ export async function action({ request, params }: { request: Request; params: { 
   const user = await requirePermission(request, `${permission}:update`);
   if (!user.companyId || !params.id) throw new Response("Invalid request.", { status: 400 });
   const parsed = parsePurchaseRequisitionForm(await request.formData());
-  if (!parsed.success) return { success: false, message: parsed.message };
+  if ("message" in parsed) return { success: false, message: parsed.message };
   try {
     await updatePurchaseRequisition(user.companyId, params.id, parsed.data);
     return redirect(`/procurement/purchase-requisitions/${params.id}`);

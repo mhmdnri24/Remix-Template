@@ -15,7 +15,7 @@ export async function action({ request }: { request: Request }) {
   const user = await requirePermission(request, `${permission}:create`);
   if (!user.companyId) throw new Response("Company aktif tidak ditemukan.", { status: 403 });
   const parsed = parsePurchaseRequisitionForm(await request.formData());
-  if (!parsed.success) return { success: false, message: parsed.message };
+  if ("message" in parsed) return { success: false, message: parsed.message };
   try {
     const id = await createPurchaseRequisition(user.companyId, parsed.data);
     return redirect(`/procurement/purchase-requisitions/${id}`);

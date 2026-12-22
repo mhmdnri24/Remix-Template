@@ -60,14 +60,15 @@ export default function PurchaseRequisitionListRoute() {
     },
     { field: "requisitionDate", headerName: "Requisition Date", width: 155, ...dateFilter },
     { field: "requiredDate", headerName: "Required Date", width: 145, ...dateFilter },
-    { field: "branch", headerName: "Branch", width: 160 },
+    { field: "sourcingMethod", headerName: "Sourcing Method", width: 155 },
+    { field: "currencyCode", headerName: "Currency", width: 100 },
     { field: "costCenter", headerName: "Cost Center", width: 160 },
     { field: "totalLines", headerName: "Lines", width: 90, type: "rightAligned", filter: "agNumberColumnFilter" },
     {
-      field: "estimatedAmount", headerName: "Estimated Amount", width: 190, type: "rightAligned",
+      field: "estimatedTotalCost", headerName: "Estimated Total Cost", width: 190, type: "rightAligned",
       valueFormatter: (p) => money(p.value),
       filter: "agNumberColumnFilter",
-      valueGetter: (p) => Number(p.data?.estimatedAmount ?? 0),
+      valueGetter: (p) => Number(p.data?.estimatedTotalCost ?? 0),
     },
     {
       field: "status", headerName: "Status", width: 155,

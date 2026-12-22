@@ -38,6 +38,7 @@ type Options = {
   items: (Option & { description: string; uomId: string })[];
   uoms: Option[];
   warehouses: (Option & { branchId: string })[];
+  currencyCode: string;
   sourceLines: SourceLine[];
 };
 type Line = {
@@ -56,9 +57,11 @@ type Line = {
 type Initial = {
   requisitionNumber?: string;
   status?: string;
+  currencyCode?: string;
   requisitionDate: string | null;
   requiredDate: string | null;
-  branchId: string | null;
+  currencyId: string;
+  sourcingMethod: "BIDDING" | "DIRECT_PURCHASE";
   costCenterId: string | null;
   description: string;
   lines: Array<Omit<Line, "_key">>;
@@ -91,8 +94,8 @@ export function PurchaseRequisitionForm({ options, initial, submitLabel }: { opt
   const [head, setHead] = useState({
     requisitionDate: initial?.requisitionDate ?? new Date().toISOString().slice(0, 10),
     requiredDate: initial?.requiredDate ?? "",
-    branchId: initial?.branchId ?? "",
     costCenterId: initial?.costCenterId ?? "",
+    sourcingMethod: initial?.sourcingMethod ?? "BIDDING",
     description: initial?.description ?? "",
   });
   const [lines, setLines] = useState<Line[]>(() => initial?.lines.map((line, i) => ({
@@ -206,7 +209,7 @@ export function PurchaseRequisitionForm({ options, initial, submitLabel }: { opt
       pinned: "right",
       editable: false,
       sortable: false,
-      cellRenderer: (p: { data?: Line }) => <button type="button" className="fiori-grid-icon-btn text-[#aa0808]" aria-label="Remove line" onClick={() => setLines((prev) => prev.length > 1 ? prev.filter((x) => x._key !== p.data?._key) : [blank(`new-${Date.now()}`, head.branchId)])}>✕</button>,
+      cellRenderer: (p: { data?: Line }) => <button type="button" className="fiori-grid-icon-btn text-[#aa0808]" aria-label="Remove line" onClick={() => setLines((prev) => prev.length > 1 ? prev.filter((x) => x._key !== p.data?._key) : [blank(`new-${Date.now()}`)])}>✕</button>,
     },
   ];
 
@@ -216,12 +219,12 @@ export function PurchaseRequisitionForm({ options, initial, submitLabel }: { opt
       toolbar={<><Button small onClick={() => navigate("/procurement/purchase-requisitions")}>Back</Button><Button small variant="emph" disabled={busy} onClick={save}>{busy ? "Saving..." : submitLabel}</Button><Button small onClick={() => navigate(-1)}>Cancel</Button></>}
       columns={[
         <><Field label="Ref. Nbr."><Input className={compact} readOnly value={initial?.requisitionNumber ?? "<NEW>"} /></Field><Field label="Requisition Date *"><Input className={compact} type="date" {...bind("requisitionDate")} /></Field><Field label="Required Date *"><Input className={compact} type="date" min={head.requisitionDate} {...bind("requiredDate")} /></Field></>,
-        <><Field label="Branch"><Select className={compact} {...bind("branchId")}><option value="">Select branch (optional)</option>{options.branches.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</Select></Field><Field label="Cost Center"><Select className={compact} {...bind("costCenterId")}><option value="">Select cost center</option>{options.costCenters.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</Select></Field><Field label="Description"><Input className={compact} {...bind("description")} /></Field></>,
+        <><Field label="Currency"><Input className={compact} readOnly value={initial?.currencyCode ?? options.currencyCode} /></Field><Field label="Sourcing Method"><Input className={compact} readOnly value={head.sourcingMethod === "DIRECT_PURCHASE" ? "Direct Purchase" : "Bidding"} /></Field><Field label="Cost Center"><Select className={compact} {...bind("costCenterId")}><option value="">Select cost center</option>{options.costCenters.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</Select></Field><Field label="Description"><Input className={compact} {...bind("description")} /></Field></>,
         <><Field label="Est. Total"><Input className={`${compact} text-right font-bold`} readOnly value={money(lines.reduce((sum, line) => sum + amount(line), 0))} /></Field><Field label="Total Qty"><Input className={`${compact} text-right`} readOnly value={lines.reduce((sum, line) => sum + (Number(line.quantity) || 0), 0)} /></Field></>,
       ]}
       panels={{ details: <PrGrid<Line>
         title={`Requisition Lines (${lines.length})`}
-        actions={<><button type="button" className="fiori-grid-action-btn font-semibold" onClick={() => { setSelectedSourceIds([]); setSourceModalOpen(true); }}>+ Add from Purchase Request</button><button type="button" className="fiori-grid-action-btn" onClick={() => setLines((prev) => [...prev, blank(`manual-${Date.now()}`, head.branchId)])}>+ Add Manual Row</button></>}
+        actions={<><button type="button" className="fiori-grid-action-btn font-semibold" onClick={() => { setSelectedSourceIds([]); setSourceModalOpen(true); }}>+ Add from Purchase Request</button><button type="button" className="fiori-grid-action-btn" onClick={() => setLines((prev) => [...prev, blank(`manual-${Date.now()}`)])}>+ Add Manual Row</button></>}
         rowData={lines}
         columnDefs={columns}
         getRowId={(p) => p.data._key}
