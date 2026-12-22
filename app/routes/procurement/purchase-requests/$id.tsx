@@ -1,4 +1,6 @@
 import { useLoaderData, useNavigate, useFetcher } from "react-router";
+import { cancelRemaining, cancelRequisition, createRequisitionFromRequestLines } from "../../../.server/procurement/allocation.server";
+import { AllocationActions } from "./components/AllocationActions";
 import { useState } from "react";
 import {
   Badge,
@@ -11,6 +13,7 @@ import { Dialog } from "~/components/horizon-ui-kit/components/Overlay";
 import { requirePermission } from "~/.server/session";
 import {
   getPurchaseRequest,
+  PurchaseRequestError,
   syncPurchaseRequestApprovalOutcome,
 } from "./purchase-request.server";
 
@@ -40,6 +43,50 @@ export async function loader({
     throw new Response("Purchase Request tidak ditemukan.", { status: 404 });
   return { record, permissions: user.permissions };
 }
+const ACTION_PERMISSION: Record<string, string> = {
+  allocate: "procurement.purchase_requisitions:create",
+  cancelRequisition: "procurement.purchase_requisitions:cancel",
+  cancelRemaining: `${base}:cancel`,
+};
+
+export async function action({ request, params }: { request: Request; params: { id?: string } }) {
+  const form = await request.formData();
+  const intent = String(form.get("intent") ?? "");
+  if (!Object.hasOwn(ACTION_PERMISSION, intent) || !params.id)
+    throw new Response("Invalid request.", { status: 400 });
+  const user = await requirePermission(request, [`${base}:view`, ACTION_PERMISSION[intent]!]);
+  if (!user.companyId) throw new Response("Company aktif tidak ditemukan.", { status: 403 });
+  try {
+    const record = await getPurchaseRequest(user.companyId, params.id);
+    if (!record) throw new Response("Purchase Request tidak ditemukan.", { status: 404 });
+    // Line dan requisition harus milik PR pada URL ini.
+    const ownLine = (id: string) => record.lines.some((l) => l.id === id);
+    const reason = String(form.get("reason") ?? "");
+    if (intent === "allocate") {
+      const input = JSON.parse(String(form.get("allocations") ?? "[]")) as { requestLineId: string; quantity: string }[];
+      if (!Array.isArray(input) || !input.every((a) => ownLine(a.requestLineId) && typeof a.quantity === "string"))
+        return { success: false, message: "Data alokasi tidak valid." };
+      const created = await createRequisitionFromRequestLines(user.companyId, input);
+      return { success: true, message: `Draft ${created.requisitionNumber} dibuat.` };
+    }
+    if (intent === "cancelRequisition") {
+      const id = String(form.get("requisitionId"));
+      if (!record.allocations.some((a) => a.requisitionId === id))
+        return { success: false, message: "Requisition tidak terkait dengan PR ini." };
+      await cancelRequisition(user.companyId, user.id, id, reason);
+      return { success: true, message: "Requisition dibatalkan dan alokasi dikembalikan." };
+    }
+    const lineId = String(form.get("requestLineId"));
+    if (!ownLine(lineId)) return { success: false, message: "Line tidak valid." };
+    await cancelRemaining(user.companyId, user.id, lineId, reason);
+    return { success: true, message: "Sisa kebutuhan line dibatalkan." };
+  } catch (error) {
+    if (error instanceof Response) throw error;
+    if (!(error instanceof PurchaseRequestError)) console.error(error);
+    return { success: false, message: error instanceof PurchaseRequestError ? error.message : "Operasi gagal." };
+  }
+}
+
 const money = (value: string) =>
   new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -107,7 +154,9 @@ export default function PurchaseRequestDetailRoute() {
                 Submit for Approval
               </Button>
             )}
-            {can("cancel") && record.status === "DRAFT" && (
+            {can("cancel") &&
+              (record.status === "DRAFT" ||
+                (record.status === "APPROVED" && !record.allocations.some((a) => a.active))) && (
               <Button
                 small
                 variant="reject"
@@ -133,6 +182,11 @@ export default function PurchaseRequestDetailRoute() {
           <>
             {ro("Est. Ext. Cost", money(String(total)))}
             {ro("Total Items", String(record.lines.length))}
+            <Field label="Fulfillment">
+              <span><StatusBadge status={record.fulfillment} /></span>
+            </Field>
+            {ro("Approved By", record.approvedBy)}
+            {ro("Approved At", record.approvedAt?.slice(0, 10) ?? null)}
           </>,
         ]}
         panels={{
@@ -153,10 +207,20 @@ export default function PurchaseRequestDetailRoute() {
                   width: 180,
                 },
                 { field: "description", flex: 1, minWidth: 220 },
+                { field: "branch", headerName: "Branch", width: 150 },
+                { field: "warehouse", headerName: "Warehouse", width: 160 },
                 { field: "uom", headerName: "UOM" },
                 { field: "quantity", headerName: "Requested Qty." },
                 { field: "allocatedQuantity", headerName: "Allocated" },
+                { field: "cancelledQuantity", headerName: "Cancelled" },
                 { field: "remainingQuantity", headerName: "Remaining" },
+                {
+                  field: "fulfillment",
+                  headerName: "Fulfillment",
+                  width: 190,
+                  cellRenderer: (p: { value: string }) => <StatusBadge status={p.value} />,
+                },
+                { field: "requisitions", headerName: "Requisition", width: 180 },
                 {
                   field: "estimatedUnitCost",
                   headerName: "Est. Unit Cost",
@@ -169,6 +233,17 @@ export default function PurchaseRequestDetailRoute() {
                 },
                 { field: "requiredDate", headerName: "Required Date" },
               ]}
+            />
+          ),
+          allocations: (
+            <AllocationActions
+              lines={record.lines}
+              allocations={record.allocations}
+              busy={fetcher.state !== "idle"}
+              canAllocate={record.status === "APPROVED" && permissions.includes(ACTION_PERMISSION.allocate!)}
+              canCancelRequisition={permissions.includes(ACTION_PERMISSION.cancelRequisition!)}
+              canCancelLine={record.status === "APPROVED" && can("cancel")}
+              submit={(data) => fetcher.submit(data, { method: "post" })}
             />
           ),
           ...(record.approvalCycles.length && {

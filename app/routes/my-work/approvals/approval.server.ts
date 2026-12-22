@@ -1,6 +1,7 @@
 import { db } from "../../../../src/prisma/db";
 import { decideApprovalTask } from "../../../.server/approval-engine/approval-engine.server";
 import type { ApprovalDecision } from "./types/approval.types";
+import { syncPurchaseRequestApprovalOutcome } from "../../procurement/purchase-requests/purchase-request.server";
 
 const p = db.orm.public;
 type AnyRow = Record<string, any>;
@@ -114,5 +115,12 @@ export async function processMyApproval(input: { companyId: string; userId: stri
     const group = await p.Workgroup.where({ id: task.assignedWorkgroupId, companyId: input.companyId, isActive: true }).first();
     if (!member || !group) return { success: false as const, status: "FORBIDDEN", message: "Your active Workgroup membership is required." };
   }
-  return decideApprovalTask({ companyId: input.companyId, actorUserId: input.userId, taskId: input.taskId, decision: input.decision, comments: input.comments });
+  const result = await decideApprovalTask({ companyId: input.companyId, actorUserId: input.userId, taskId: input.taskId, decision: input.decision, comments: input.comments });
+  if (result.success && result.data) {
+    const cycle = await p.ApprovalCycle.where({ id: result.data.cycleId, companyId: input.companyId }).first();
+    if (cycle?.documentType === "PURCHASE_REQUEST")
+      // Keputusan sudah tersimpan; kegagalan sinkron dipulihkan saat halaman detail PR dibuka.
+      await syncPurchaseRequestApprovalOutcome(input.companyId, cycle.documentId).catch(console.error);
+  }
+  return result;
 }

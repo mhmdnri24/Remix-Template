@@ -11,8 +11,8 @@ export const money = (v: string | number) =>
 export const compact = "!h-[26px] !min-h-0 !py-0 !text-[13px]";
 
 export function StatusBadge({ status }: { status: string }) {
-  const tone = status === "APPROVED" ? "ok" : status === "REJECTED" || status === "CANCELLED" ? "err" : status === "SUBMITTED" ? "warn" : "info";
-  return <Badge tone={tone}>{status}</Badge>;
+  const tone = ["APPROVED", "CLOSED", "COMPLETED"].includes(status) ? "ok" : ["REJECTED", "CANCELLED"].includes(status) ? "err" : ["SUBMITTED", "PARTIALLY_ALLOCATED"].includes(status) ? "warn" : "info";
+  return <Badge tone={tone}>{status.replaceAll("_", " ")}</Badge>;
 }
 
 export function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
@@ -49,13 +49,14 @@ export function PrGrid<T>({ title, actions, gridRef, ...props }: AgGridReactProp
 }
 
 const TABS = [
-  { id: "details", label: "Details" }, { id: "shipping", label: "Shipping" },
+  { id: "details", label: "Details" }, { id: "allocations", label: "Allocations" }, { id: "shipping", label: "Shipping" },
   { id: "vendor", label: "Vendor Info" }, { id: "approvals", label: "Approvals" },
   { id: "budget", label: "Budget" }, { id: "other", label: "Other" },
 ];
 
 const NOTES: Record<string, string> = {
-  shipping: "Tujuan pengiriman ditentukan di tahap Purchase Requisition.",
+  shipping: "Tujuan pengiriman (Branch dan Warehouse) ditentukan per baris pada tab Details.",
+  allocations: "Belum ada alokasi ke Purchase Requisition.",
   vendor: "Vendor belum diperlukan pada Purchase Request.",
   approvals: "Riwayat approval muncul setelah dokumen disubmit.",
   budget: "Data budget belum tersedia untuk Purchase Request.",

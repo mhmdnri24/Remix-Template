@@ -11,7 +11,9 @@
     "contract:emit": "prisma contract emit",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:rbac": "tsx prisma/seed-rbac.ts",
-    "db:seed:menu": "tsx prisma/seed-menu.ts"
+    "db:seed:menu": "tsx prisma/seed-menu.ts",
+    "db:backfill:pr": "tsx prisma/backfill-pr-lines.ts",
+    "test": "tsx --test --test-concurrency=1 tests/*.test.ts"
   },
   "dependencies": {
     "@prisma/orm-family-sql": "^8.0.0-rc.29",
@@ -24,6 +26,7 @@
     "@types/pg": "^8.23.1",
     "ag-grid-enterprise": "^37.0.0",
     "ag-grid-react": "^37.0.0",
+    "bignumber.js": "^11.1.5",
     "dotenv": "^18.0.10",
     "isbot": "^5.1.36",
     "lucide-react": "^1.94.0",

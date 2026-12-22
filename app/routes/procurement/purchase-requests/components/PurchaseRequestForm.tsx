@@ -14,13 +14,13 @@ type Props = {
     requestNumber?: string; status?: string;
     requestDate: string | null; requiredDate: string | null; branchId: string | null;
     costCenterId: string | null; description: string;
-    lines: Array<{ inventoryItemId: string | null; description: string; quantity: string; uomId: string; requiredDate: string | null; estimatedUnitCost: string }>;
+    lines: Array<{ id: string; branchId: string | null; warehouseId: string | null; inventoryItemId: string | null; description: string; quantity: string; uomId: string; requiredDate: string | null; estimatedUnitCost: string }>;
   };
   submitLabel: string;
 };
 
 const blank = (key: string): Line => ({
-  _key: key, inventoryItemId: "", description: "", quantity: "1", uomId: "", requiredDate: "", estimatedUnitCost: "0",
+  _key: key, id: "", branchId: "", warehouseId: "", inventoryItemId: "", description: "", quantity: "1", uomId: "", requiredDate: "", estimatedUnitCost: "0",
 });
 const amount = (l: Line) => (Number(l.quantity) || 0) * (Number(l.estimatedUnitCost) || 0);
 const select = (list: PurchaseRequestOption[], empty: string): ColDef<Line> => ({
@@ -41,7 +41,7 @@ export function PurchaseRequestForm({ options, initial, submitLabel }: Props) {
     description: initial?.description ?? "",
   });
   const [lines, setLines] = useState<Line[]>(() =>
-    initial?.lines.map((l, i) => ({ ...l, _key: `old-${i}`, inventoryItemId: l.inventoryItemId ?? "", requiredDate: l.requiredDate ?? "" })) ?? [blank("new-0")],
+    initial?.lines.map((l, i) => ({ ...l, _key: `old-${i}`, branchId: l.branchId ?? "", warehouseId: l.warehouseId ?? "", inventoryItemId: l.inventoryItemId ?? "", requiredDate: l.requiredDate ?? "" })) ?? [{ ...blank("new-0"), branchId: initial?.branchId ?? "" }],
   );
   const bind = (name: keyof typeof head) => ({
     name, value: head[name],
@@ -55,13 +55,22 @@ export function PurchaseRequestForm({ options, initial, submitLabel }: Props) {
       let value = String(raw ?? "");
       if (field === "quantity" || field === "estimatedUnitCost") value = value.replace(",", ".") || "0";
       const item = field === "inventoryItemId" ? options.items.find((x) => x.id === value) : undefined;
-      return { ...l, [field]: value, ...(item && { description: item.description, uomId: item.uomId }) };
+      const movedBranch = field === "branchId" && !options.warehouses.some((w) => w.id === l.warehouseId && w.branchId === value);
+      return { ...l, [field]: value, ...(movedBranch && { warehouseId: "" }), ...(item && { description: item.description, uomId: item.uomId }) };
     }));
 
   const cols: ColDef<Line>[] = [
     { headerName: "#", valueGetter: (p) => (p.node?.rowIndex ?? 0) + 1, width: 60, minWidth: 60, editable: false },
     { field: "inventoryItemId", headerName: "Inventory ID", width: 200, ...select(options.items, "Manual") },
     { field: "description", headerName: "Description *", flex: 1, minWidth: 220 },
+    { field: "branchId", headerName: "Branch *", width: 180, ...select(options.branches, "Pilih") },
+    {
+      field: "warehouseId", headerName: "Warehouse *", width: 190, cellEditor: "agSelectCellEditor",
+      cellEditorParams: (p: { data: Line }) => ({
+        values: ["", ...options.warehouses.filter((w) => w.branchId === p.data.branchId).map((w) => w.id)],
+      }),
+      valueFormatter: (p) => options.warehouses.find((w) => w.id === p.value)?.label ?? (p.data?.branchId ? "Pilih" : "Pilih Branch dulu"),
+    },
     { field: "uomId", headerName: "UOM *", width: 110, ...select(options.uoms, "Pilih") },
     { field: "quantity", headerName: "Order Qty. *", type: "rightAligned", width: 120 },
     { field: "estimatedUnitCost", headerName: "Est. Unit Cost", type: "rightAligned", width: 150, valueFormatter: (p) => money(p.value) },
@@ -117,7 +126,7 @@ export function PurchaseRequestForm({ options, initial, submitLabel }: Props) {
           details: (
             <PrGrid<Line>
               title={`Requested Items (${lines.length})`}
-              actions={<button type="button" className="fiori-grid-action-btn font-semibold" onClick={() => setLines((p) => [...p, blank(`new-${Date.now()}`)])}>+ Add Row</button>}
+              actions={<button type="button" className="fiori-grid-action-btn font-semibold" onClick={() => setLines((p) => [...p, { ...blank(`new-${Date.now()}`), branchId: head.branchId }])}>+ Add Row</button>}
               rowData={lines}
               columnDefs={cols}
               getRowId={(p) => p.data._key}

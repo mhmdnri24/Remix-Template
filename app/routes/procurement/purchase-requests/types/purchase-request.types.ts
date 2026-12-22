@@ -4,8 +4,12 @@ export type PurchaseRequestOptions = {
   costCenters: PurchaseRequestOption[];
   items: (PurchaseRequestOption & { description: string; uomId: string })[];
   uoms: PurchaseRequestOption[];
+  warehouses: (PurchaseRequestOption & { branchId: string })[];
 };
 export type PurchaseRequestLineForm = {
+  id: string;
+  branchId: string;
+  warehouseId: string;
   inventoryItemId: string;
   description: string;
   quantity: string;

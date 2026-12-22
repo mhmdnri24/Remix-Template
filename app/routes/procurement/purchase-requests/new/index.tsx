@@ -1,5 +1,4 @@
 import {
-  useNavigation,
   useActionData,
   useLoaderData,
   redirect,
@@ -49,7 +48,6 @@ export async function action({ request }: { request: Request }) {
 }
 export default function NewPurchaseRequestRoute() {
   const { options } = useLoaderData<typeof loader>();
-  const navigation = useNavigation();
   const actionData = useActionData<typeof action>();
   const [messages, setMessages] = useState<{ id: number; text: string }[]>([]);
   useEffect(() => {
@@ -88,7 +86,6 @@ export default function NewPurchaseRequestRoute() {
       )}
       <PurchaseRequestForm
         options={options}
-        submitting={navigation.state === "submitting"}
         submitLabel="Save Draft"
       />
       <ToastContainer messages={messages} />

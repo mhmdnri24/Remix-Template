@@ -118,7 +118,12 @@ const moduleDefinitions = [
   {
     code: "procurement.purchase_requests",
     name: "Purchase Requests",
-    actions: ["view", "create", "update", "delete", "approve", "export", "submit"],
+    actions: ["view", "create", "update", "delete", "approve", "export", "submit", "cancel"],
+  },
+  {
+    code: "procurement.purchase_requisitions",
+    name: "Purchase Requisitions",
+    actions: ["view", "create", "cancel"],
   },
   {
     code: "procurement.purchase_orders",
@@ -694,6 +699,7 @@ const roles: RoleDefinition[] = [
       "master.vendors",
       "master.items",
       "procurement.purchase_requests",
+      "procurement.purchase_requisitions",
       "procurement.purchase_orders",
       "procurement.receipts",
       "procurement.quotations",

@@ -1,0 +1,1515 @@
+[
+  {
+    "id": "column.public.purchase_order_lines.branchId",
+    "label": "Add column \"branchId\" to \"purchase_order_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "branchId",
+        "table": "purchase_order_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"branchId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "branchId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"branchId\" on \"purchase_order_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"branchId\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_order_lines\" ADD COLUMN \"branchId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"branchId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "branchId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"branchId\" on \"purchase_order_lines\""
+        }
+      },
+      {
+        "description": "verify column \"branchId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "branchId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_order_lines.warehouseId",
+    "label": "Add column \"warehouseId\" to \"purchase_order_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "warehouseId",
+        "table": "purchase_order_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"warehouseId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "warehouseId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"warehouseId\" on \"purchase_order_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"warehouseId\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_order_lines\" ADD COLUMN \"warehouseId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"warehouseId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "warehouseId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"warehouseId\" on \"purchase_order_lines\""
+        }
+      },
+      {
+        "description": "verify column \"warehouseId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "warehouseId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_request_lines.branchId",
+    "label": "Add column \"branchId\" to \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "branchId",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"branchId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "branchId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"branchId\" on \"purchase_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"branchId\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_lines\" ADD COLUMN \"branchId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"branchId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "branchId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"branchId\" on \"purchase_request_lines\""
+        }
+      },
+      {
+        "description": "verify column \"branchId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "branchId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_request_lines.cancelReason",
+    "label": "Add column \"cancelReason\" to \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelReason",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelReason\" on \"purchase_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelReason\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_lines\" ADD COLUMN \"cancelReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelReason\" on \"purchase_request_lines\""
+        }
+      },
+      {
+        "description": "verify column \"cancelReason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelReason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_request_lines.cancelledAt",
+    "label": "Add column \"cancelledAt\" to \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelledAt",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelledAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelledAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelledAt\" on \"purchase_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelledAt\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_lines\" ADD COLUMN \"cancelledAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelledAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelledAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelledAt\" on \"purchase_request_lines\""
+        }
+      },
+      {
+        "description": "verify column \"cancelledAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelledAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_request_lines.cancelledById",
+    "label": "Add column \"cancelledById\" to \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelledById",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelledById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelledById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelledById\" on \"purchase_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelledById\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_lines\" ADD COLUMN \"cancelledById\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelledById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelledById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelledById\" on \"purchase_request_lines\""
+        }
+      },
+      {
+        "description": "verify column \"cancelledById\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelledById",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_request_lines.cancelledQuantity",
+    "label": "Add column \"cancelledQuantity\" to \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelledQuantity",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelledQuantity\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelledQuantity"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelledQuantity\" on \"purchase_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelledQuantity\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_lines\" ADD COLUMN \"cancelledQuantity\" numeric DEFAULT '0'::numeric NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelledQuantity\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelledQuantity"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelledQuantity\" on \"purchase_request_lines\""
+        }
+      },
+      {
+        "description": "verify column \"cancelledQuantity\" has type \"numeric\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelledQuantity",
+          "numeric"
+        ]
+      },
+      {
+        "description": "verify column \"cancelledQuantity\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "cancelledQuantity",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_request_lines.fulfillmentStatus",
+    "label": "Add column \"fulfillmentStatus\" to \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "fulfillmentStatus",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"fulfillmentStatus\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "fulfillmentStatus"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"fulfillmentStatus\" on \"purchase_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"fulfillmentStatus\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_lines\" ADD COLUMN \"fulfillmentStatus\" text DEFAULT 'OPEN' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"fulfillmentStatus\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "fulfillmentStatus"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"fulfillmentStatus\" on \"purchase_request_lines\""
+        }
+      },
+      {
+        "description": "verify column \"fulfillmentStatus\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "fulfillmentStatus",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"fulfillmentStatus\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "fulfillmentStatus",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_request_lines.warehouseId",
+    "label": "Add column \"warehouseId\" to \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "warehouseId",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"warehouseId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "warehouseId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"warehouseId\" on \"purchase_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"warehouseId\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_lines\" ADD COLUMN \"warehouseId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"warehouseId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "warehouseId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"warehouseId\" on \"purchase_request_lines\""
+        }
+      },
+      {
+        "description": "verify column \"warehouseId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_request_lines",
+          "warehouseId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_lines.branchId",
+    "label": "Add column \"branchId\" to \"purchase_requisition_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "branchId",
+        "table": "purchase_requisition_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"branchId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_lines",
+          "branchId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"branchId\" on \"purchase_requisition_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"branchId\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_lines\" ADD COLUMN \"branchId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"branchId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_lines",
+          "branchId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"branchId\" on \"purchase_requisition_lines\""
+        }
+      },
+      {
+        "description": "verify column \"branchId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_lines",
+          "branchId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_lines.warehouseId",
+    "label": "Add column \"warehouseId\" to \"purchase_requisition_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "warehouseId",
+        "table": "purchase_requisition_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"warehouseId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_lines",
+          "warehouseId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"warehouseId\" on \"purchase_requisition_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"warehouseId\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_lines\" ADD COLUMN \"warehouseId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"warehouseId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_lines",
+          "warehouseId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"warehouseId\" on \"purchase_requisition_lines\""
+        }
+      },
+      {
+        "description": "verify column \"warehouseId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_lines",
+          "warehouseId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_request_lines.cancelReason",
+    "label": "Add column \"cancelReason\" to \"purchase_requisition_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelReason",
+        "table": "purchase_requisition_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_request_lines",
+          "cancelReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelReason\" on \"purchase_requisition_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelReason\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_request_lines\" ADD COLUMN \"cancelReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_request_lines",
+          "cancelReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelReason\" on \"purchase_requisition_request_lines\""
+        }
+      },
+      {
+        "description": "verify column \"cancelReason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_request_lines",
+          "cancelReason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_request_lines.cancelledAt",
+    "label": "Add column \"cancelledAt\" to \"purchase_requisition_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelledAt",
+        "table": "purchase_requisition_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelledAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_request_lines",
+          "cancelledAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelledAt\" on \"purchase_requisition_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelledAt\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_request_lines\" ADD COLUMN \"cancelledAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelledAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_request_lines",
+          "cancelledAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelledAt\" on \"purchase_requisition_request_lines\""
+        }
+      },
+      {
+        "description": "verify column \"cancelledAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_request_lines",
+          "cancelledAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_request_lines.cancelledById",
+    "label": "Add column \"cancelledById\" to \"purchase_requisition_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelledById",
+        "table": "purchase_requisition_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelledById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_request_lines",
+          "cancelledById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelledById\" on \"purchase_requisition_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelledById\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_request_lines\" ADD COLUMN \"cancelledById\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelledById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_request_lines",
+          "cancelledById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelledById\" on \"purchase_requisition_request_lines\""
+        }
+      },
+      {
+        "description": "verify column \"cancelledById\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_request_lines",
+          "cancelledById",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.purchase_request_lines.purchase_request_lines_fulfillmentStatus_check_ea7a01af",
+    "label": "Add check constraint \"purchase_request_lines_fulfillmentStatus_check_ea7a01af\" on \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "purchase_request_lines_fulfillmentStatus_check_ea7a01af",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_request_lines_fulfillmentStatus_check_ea7a01af\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_request_lines_fulfillmentStatus_check_ea7a01af",
+          "public",
+          "\"public\".\"purchase_request_lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_request_lines_fulfillmentStatus_check_ea7a01af\" on \"purchase_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"purchase_request_lines_fulfillmentStatus_check_ea7a01af\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_lines\" ADD CONSTRAINT \"purchase_request_lines_fulfillmentStatus_check_ea7a01af\" CHECK (\"fulfillmentStatus\" IN ('OPEN', 'PARTIALLY_ALLOCATED', 'CLOSED', 'CANCELLED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"purchase_request_lines_fulfillmentStatus_check_ea7a01af\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "purchase_request_lines_fulfillmentStatus_check_ea7a01af",
+          "public",
+          "\"public\".\"purchase_request_lines\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_order_lines.purchase_order_lines_branchId_idx_d04da5bb",
+    "label": "Create index \"purchase_order_lines_branchId_idx_d04da5bb\" on \"purchase_order_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_order_lines_branchId_idx_d04da5bb",
+        "table": "purchase_order_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_order_lines_branchId_idx_d04da5bb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_order_lines_branchId_idx_d04da5bb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_order_lines_branchId_idx_d04da5bb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_order_lines_branchId_idx_d04da5bb\"",
+        "sql": "CREATE INDEX \"purchase_order_lines_branchId_idx_d04da5bb\" ON \"public\".\"purchase_order_lines\" (\"branchId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_order_lines_branchId_idx_d04da5bb\" exists on \"purchase_order_lines\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_order_lines_branchId_idx_d04da5bb\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_order_lines\"",
+          "btree",
+          "[\"branchId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_order_lines.purchase_order_lines_branchId_warehouseId_idx_8b711d79",
+    "label": "Create index \"purchase_order_lines_branchId_warehouseId_idx_8b711d79\" on \"purchase_order_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_order_lines_branchId_warehouseId_idx_8b711d79",
+        "table": "purchase_order_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_order_lines_branchId_warehouseId_idx_8b711d79\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_order_lines_branchId_warehouseId_idx_8b711d79\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_order_lines_branchId_warehouseId_idx_8b711d79\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_order_lines_branchId_warehouseId_idx_8b711d79\"",
+        "sql": "CREATE INDEX \"purchase_order_lines_branchId_warehouseId_idx_8b711d79\" ON \"public\".\"purchase_order_lines\" (\"branchId\", \"warehouseId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_order_lines_branchId_warehouseId_idx_8b711d79\" exists on \"purchase_order_lines\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_order_lines_branchId_warehouseId_idx_8b711d79\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_order_lines\"",
+          "btree",
+          "[\"branchId\",\"warehouseId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_request_lines.purchase_request_lines_branchId_idx_d04da5bb",
+    "label": "Create index \"purchase_request_lines_branchId_idx_d04da5bb\" on \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_request_lines_branchId_idx_d04da5bb",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_request_lines_branchId_idx_d04da5bb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_request_lines_branchId_idx_d04da5bb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_request_lines_branchId_idx_d04da5bb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_request_lines_branchId_idx_d04da5bb\"",
+        "sql": "CREATE INDEX \"purchase_request_lines_branchId_idx_d04da5bb\" ON \"public\".\"purchase_request_lines\" (\"branchId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_request_lines_branchId_idx_d04da5bb\" exists on \"purchase_request_lines\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_request_lines_branchId_idx_d04da5bb\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_request_lines\"",
+          "btree",
+          "[\"branchId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_request_lines.purchase_request_lines_branchId_warehouseId_idx_8b711d79",
+    "label": "Create index \"purchase_request_lines_branchId_warehouseId_idx_8b711d79\" on \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_request_lines_branchId_warehouseId_idx_8b711d79",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_request_lines_branchId_warehouseId_idx_8b711d79\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_request_lines_branchId_warehouseId_idx_8b711d79\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_request_lines_branchId_warehouseId_idx_8b711d79\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_request_lines_branchId_warehouseId_idx_8b711d79\"",
+        "sql": "CREATE INDEX \"purchase_request_lines_branchId_warehouseId_idx_8b711d79\" ON \"public\".\"purchase_request_lines\" (\"branchId\", \"warehouseId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_request_lines_branchId_warehouseId_idx_8b711d79\" exists on \"purchase_request_lines\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_request_lines_branchId_warehouseId_idx_8b711d79\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_request_lines\"",
+          "btree",
+          "[\"branchId\",\"warehouseId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_requisition_lines.purchase_requisition_lines_branchId_idx_d04da5bb",
+    "label": "Create index \"purchase_requisition_lines_branchId_idx_d04da5bb\" on \"purchase_requisition_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_requisition_lines_branchId_idx_d04da5bb",
+        "table": "purchase_requisition_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_requisition_lines_branchId_idx_d04da5bb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_requisition_lines_branchId_idx_d04da5bb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_requisition_lines_branchId_idx_d04da5bb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_requisition_lines_branchId_idx_d04da5bb\"",
+        "sql": "CREATE INDEX \"purchase_requisition_lines_branchId_idx_d04da5bb\" ON \"public\".\"purchase_requisition_lines\" (\"branchId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_requisition_lines_branchId_idx_d04da5bb\" exists on \"purchase_requisition_lines\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_requisition_lines_branchId_idx_d04da5bb\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_requisition_lines\"",
+          "btree",
+          "[\"branchId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_requisition_lines.purchase_requisition_lines_branchId_warehouseId_idx_8b711d79",
+    "label": "Create index \"purchase_requisition_lines_branchId_warehouseId_idx_8b711d79\" on \"purchase_requisition_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_requisition_lines_branchId_warehouseId_idx_8b711d79",
+        "table": "purchase_requisition_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_requisition_lines_branchId_warehouseId_idx_8b711d79\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_requisition_lines_branchId_warehouseId_idx_8b711d79\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_requisition_lines_branchId_warehouseId_idx_8b711d79\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_requisition_lines_branchId_warehouseId_idx_8b711d79\"",
+        "sql": "CREATE INDEX \"purchase_requisition_lines_branchId_warehouseId_idx_8b711d79\" ON \"public\".\"purchase_requisition_lines\" (\"branchId\", \"warehouseId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_requisition_lines_branchId_warehouseId_idx_8b711d79\" exists on \"purchase_requisition_lines\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_requisition_lines_branchId_warehouseId_idx_8b711d79\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_requisition_lines\"",
+          "btree",
+          "[\"branchId\",\"warehouseId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.purchase_order_lines.purchase_order_lines_branchId_warehouseId_fkey",
+    "label": "Add foreign key \"purchase_order_lines_branchId_warehouseId_fkey\" on \"purchase_order_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "purchase_order_lines_branchId_warehouseId_fkey",
+        "table": "purchase_order_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"purchase_order_lines_branchId_warehouseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_order_lines_branchId_warehouseId_fkey",
+          "public",
+          "\"public\".\"purchase_order_lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"purchase_order_lines_branchId_warehouseId_fkey\" on \"purchase_order_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"purchase_order_lines_branchId_warehouseId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_order_lines\"\nADD CONSTRAINT \"purchase_order_lines_branchId_warehouseId_fkey\"\nFOREIGN KEY (\"branchId\", \"warehouseId\")\nREFERENCES \"public\".\"warehouses\" (\"branchId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"purchase_order_lines_branchId_warehouseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "purchase_order_lines_branchId_warehouseId_fkey",
+          "public",
+          "\"public\".\"purchase_order_lines\"",
+          "f",
+          "[\"branchId\",\"warehouseId\"]",
+          "\"public\".\"warehouses\"",
+          "[\"branchId\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.purchase_order_lines.purchase_order_lines_branchId_fkey",
+    "label": "Add foreign key \"purchase_order_lines_branchId_fkey\" on \"purchase_order_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "purchase_order_lines_branchId_fkey",
+        "table": "purchase_order_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"purchase_order_lines_branchId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_order_lines_branchId_fkey",
+          "public",
+          "\"public\".\"purchase_order_lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"purchase_order_lines_branchId_fkey\" on \"purchase_order_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"purchase_order_lines_branchId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_order_lines\"\nADD CONSTRAINT \"purchase_order_lines_branchId_fkey\"\nFOREIGN KEY (\"branchId\")\nREFERENCES \"public\".\"branches\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"purchase_order_lines_branchId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "purchase_order_lines_branchId_fkey",
+          "public",
+          "\"public\".\"purchase_order_lines\"",
+          "f",
+          "[\"branchId\"]",
+          "\"public\".\"branches\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.purchase_request_lines.purchase_request_lines_branchId_warehouseId_fkey",
+    "label": "Add foreign key \"purchase_request_lines_branchId_warehouseId_fkey\" on \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "purchase_request_lines_branchId_warehouseId_fkey",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"purchase_request_lines_branchId_warehouseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_request_lines_branchId_warehouseId_fkey",
+          "public",
+          "\"public\".\"purchase_request_lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"purchase_request_lines_branchId_warehouseId_fkey\" on \"purchase_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"purchase_request_lines_branchId_warehouseId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_lines\"\nADD CONSTRAINT \"purchase_request_lines_branchId_warehouseId_fkey\"\nFOREIGN KEY (\"branchId\", \"warehouseId\")\nREFERENCES \"public\".\"warehouses\" (\"branchId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"purchase_request_lines_branchId_warehouseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "purchase_request_lines_branchId_warehouseId_fkey",
+          "public",
+          "\"public\".\"purchase_request_lines\"",
+          "f",
+          "[\"branchId\",\"warehouseId\"]",
+          "\"public\".\"warehouses\"",
+          "[\"branchId\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.purchase_request_lines.purchase_request_lines_branchId_fkey",
+    "label": "Add foreign key \"purchase_request_lines_branchId_fkey\" on \"purchase_request_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "purchase_request_lines_branchId_fkey",
+        "table": "purchase_request_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"purchase_request_lines_branchId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_request_lines_branchId_fkey",
+          "public",
+          "\"public\".\"purchase_request_lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"purchase_request_lines_branchId_fkey\" on \"purchase_request_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"purchase_request_lines_branchId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_lines\"\nADD CONSTRAINT \"purchase_request_lines_branchId_fkey\"\nFOREIGN KEY (\"branchId\")\nREFERENCES \"public\".\"branches\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"purchase_request_lines_branchId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "purchase_request_lines_branchId_fkey",
+          "public",
+          "\"public\".\"purchase_request_lines\"",
+          "f",
+          "[\"branchId\"]",
+          "\"public\".\"branches\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.purchase_requisition_lines.purchase_requisition_lines_branchId_warehouseId_fkey",
+    "label": "Add foreign key \"purchase_requisition_lines_branchId_warehouseId_fkey\" on \"purchase_requisition_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "purchase_requisition_lines_branchId_warehouseId_fkey",
+        "table": "purchase_requisition_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"purchase_requisition_lines_branchId_warehouseId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requisition_lines_branchId_warehouseId_fkey",
+          "public",
+          "\"public\".\"purchase_requisition_lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"purchase_requisition_lines_branchId_warehouseId_fkey\" on \"purchase_requisition_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"purchase_requisition_lines_branchId_warehouseId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_lines\"\nADD CONSTRAINT \"purchase_requisition_lines_branchId_warehouseId_fkey\"\nFOREIGN KEY (\"branchId\", \"warehouseId\")\nREFERENCES \"public\".\"warehouses\" (\"branchId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"purchase_requisition_lines_branchId_warehouseId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "purchase_requisition_lines_branchId_warehouseId_fkey",
+          "public",
+          "\"public\".\"purchase_requisition_lines\"",
+          "f",
+          "[\"branchId\",\"warehouseId\"]",
+          "\"public\".\"warehouses\"",
+          "[\"branchId\",\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.purchase_requisition_lines.purchase_requisition_lines_branchId_fkey",
+    "label": "Add foreign key \"purchase_requisition_lines_branchId_fkey\" on \"purchase_requisition_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "purchase_requisition_lines_branchId_fkey",
+        "table": "purchase_requisition_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"purchase_requisition_lines_branchId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requisition_lines_branchId_fkey",
+          "public",
+          "\"public\".\"purchase_requisition_lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"purchase_requisition_lines_branchId_fkey\" on \"purchase_requisition_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"purchase_requisition_lines_branchId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_lines\"\nADD CONSTRAINT \"purchase_requisition_lines_branchId_fkey\"\nFOREIGN KEY (\"branchId\")\nREFERENCES \"public\".\"branches\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"purchase_requisition_lines_branchId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "purchase_requisition_lines_branchId_fkey",
+          "public",
+          "\"public\".\"purchase_requisition_lines\"",
+          "f",
+          "[\"branchId\"]",
+          "\"public\".\"branches\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

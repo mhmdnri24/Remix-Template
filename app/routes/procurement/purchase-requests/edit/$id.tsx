@@ -1,5 +1,4 @@
 import {
-  useNavigation,
   useActionData,
   useLoaderData,
   redirect,
@@ -65,7 +64,6 @@ export async function action({
 }
 export default function EditPurchaseRequestRoute() {
   const { record, options } = useLoaderData<typeof loader>();
-  const navigation = useNavigation();
   const actionData = useActionData<typeof action>();
   return (
     <div className="hz-root space-y-5">
@@ -95,7 +93,6 @@ export default function EditPurchaseRequestRoute() {
       <PurchaseRequestForm
         options={options}
         initial={record}
-        submitting={navigation.state === "submitting"}
         submitLabel="Save Changes"
       />
     </div>

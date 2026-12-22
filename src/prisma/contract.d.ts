@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0f95ab21d0a5dd6c3e900368924719b8812d2e9ad16ce1744544e7351ac1ee9b'>;
+  StorageHashBase<'c1317e068eb369881a5cae078983d4aba1d54f1ff37e0c185a74a6083e2ef795'>;
 export type ExecutionHash =
   ExecutionHashBase<'c12edf20ac8c7842faa4eb2cb95fd68b40de8b718a4b99a39c484b62cd79403d'>;
 export type ProfileHash =
@@ -856,6 +856,10 @@ type FieldTypeOverrides = {
         };
       };
       readonly PurchaseRequestLine: {
+        readonly fulfillmentStatus: {
+          readonly output: 'OPEN' | 'PARTIALLY_ALLOCATED' | 'CLOSED' | 'CANCELLED';
+          readonly input: 'OPEN' | 'PARTIALLY_ALLOCATED' | 'CLOSED' | 'CANCELLED';
+        };
         readonly status: {
           readonly output: 'OPEN' | 'PARTIALLY_PROCESSED' | 'COMPLETED' | 'CANCELLED';
           readonly input: 'OPEN' | 'PARTIALLY_PROCESSED' | 'COMPLETED' | 'CANCELLED';
@@ -1538,6 +1542,10 @@ type ColumnTypeOverrides = {
       };
     };
     readonly purchase_request_lines: {
+      readonly fulfillmentStatus: {
+        readonly output: 'OPEN' | 'PARTIALLY_ALLOCATED' | 'CLOSED' | 'CANCELLED';
+        readonly input: 'OPEN' | 'PARTIALLY_ALLOCATED' | 'CLOSED' | 'CANCELLED';
+      };
       readonly status: {
         readonly output: 'OPEN' | 'PARTIALLY_PROCESSED' | 'COMPLETED' | 'CANCELLED';
         readonly input: 'OPEN' | 'PARTIALLY_PROCESSED' | 'COMPLETED' | 'CANCELLED';
@@ -2140,11 +2148,14 @@ export namespace Models {
     fiscalYears: public_FiscalYear[];
     journalEntries: public_JournalEntry[];
     journalLines: public_JournalEntryLine[];
+    orderLines: public_PurchaseOrderLine[];
     purchaseOrders: public_PurchaseOrder[];
     purchaseReceipts: public_PurchaseReceipt[];
     purchaseRequests: public_PurchaseRequest[];
     purchaseRequisitions: public_PurchaseRequisition[];
     purchaseReturns: public_PurchaseReturn[];
+    requestLines: public_PurchaseRequestLine[];
+    requisitionLines: public_PurchaseRequisitionLine[];
     userRoles: public_UserRole[];
     warehouses: public_Warehouse[];
     workgroups: public_Workgroup[];
@@ -2156,11 +2167,14 @@ export namespace Models {
       | 'fiscalYears'
       | 'journalEntries'
       | 'journalLines'
+      | 'orderLines'
       | 'purchaseOrders'
       | 'purchaseReceipts'
       | 'purchaseRequests'
       | 'purchaseRequisitions'
       | 'purchaseReturns'
+      | 'requestLines'
+      | 'requisitionLines'
       | 'userRoles'
       | 'warehouses'
       | 'workgroups';
@@ -2963,6 +2977,7 @@ export namespace Models {
   };
   export type public_PurchaseOrderLine = {
     accountId: FieldOutputTypes['public']['PurchaseOrderLine']['accountId'];
+    branchId: FieldOutputTypes['public']['PurchaseOrderLine']['branchId'];
     createdAt: FieldOutputTypes['public']['PurchaseOrderLine']['createdAt'];
     description: FieldOutputTypes['public']['PurchaseOrderLine']['description'];
     discountAmount: FieldOutputTypes['public']['PurchaseOrderLine']['discountAmount'];
@@ -2983,8 +2998,10 @@ export namespace Models {
     unitPrice: FieldOutputTypes['public']['PurchaseOrderLine']['unitPrice'];
     uomId: FieldOutputTypes['public']['PurchaseOrderLine']['uomId'];
     updatedAt: FieldOutputTypes['public']['PurchaseOrderLine']['updatedAt'];
+    warehouseId: FieldOutputTypes['public']['PurchaseOrderLine']['warehouseId'];
     account: public_ChartOfAccount | null;
     amendmentLines: public_PurchaseOrderAmendmentLine[];
+    branch: public_Branch | null;
     inventoryItem: public_InventoryItem | null;
     purchaseOrder: public_PurchaseOrder;
     quotationLine: public_VendorQuotationLine | null;
@@ -2993,9 +3010,11 @@ export namespace Models {
     returnLines: public_PurchaseReturnLine[];
     taxCode: public_TaxCode | null;
     uom: public_UnitOfMeasure;
+    warehouse: public_Warehouse | null;
     readonly [RelationKeys]?:
       | 'account'
       | 'amendmentLines'
+      | 'branch'
       | 'inventoryItem'
       | 'purchaseOrder'
       | 'quotationLine'
@@ -3003,7 +3022,8 @@ export namespace Models {
       | 'requisitionLine'
       | 'returnLines'
       | 'taxCode'
-      | 'uom';
+      | 'uom'
+      | 'warehouse';
   };
   export type public_PurchaseReceipt = {
     branchId: FieldOutputTypes['public']['PurchaseReceipt']['branchId'];
@@ -3082,10 +3102,16 @@ export namespace Models {
     readonly [RelationKeys]?: 'branch' | 'company' | 'costCenter' | 'lines';
   };
   export type public_PurchaseRequestLine = {
+    branchId: FieldOutputTypes['public']['PurchaseRequestLine']['branchId'];
+    cancelReason: FieldOutputTypes['public']['PurchaseRequestLine']['cancelReason'];
+    cancelledAt: FieldOutputTypes['public']['PurchaseRequestLine']['cancelledAt'];
+    cancelledById: FieldOutputTypes['public']['PurchaseRequestLine']['cancelledById'];
+    cancelledQuantity: FieldOutputTypes['public']['PurchaseRequestLine']['cancelledQuantity'];
     createdAt: FieldOutputTypes['public']['PurchaseRequestLine']['createdAt'];
     description: FieldOutputTypes['public']['PurchaseRequestLine']['description'];
     estimatedAmount: FieldOutputTypes['public']['PurchaseRequestLine']['estimatedAmount'];
     estimatedUnitCost: FieldOutputTypes['public']['PurchaseRequestLine']['estimatedUnitCost'];
+    fulfillmentStatus: FieldOutputTypes['public']['PurchaseRequestLine']['fulfillmentStatus'];
     id: FieldOutputTypes['public']['PurchaseRequestLine']['id'];
     inventoryItemId: FieldOutputTypes['public']['PurchaseRequestLine']['inventoryItemId'];
     lineNumber: FieldOutputTypes['public']['PurchaseRequestLine']['lineNumber'];
@@ -3094,11 +3120,15 @@ export namespace Models {
     requiredDate: FieldOutputTypes['public']['PurchaseRequestLine']['requiredDate'];
     status: FieldOutputTypes['public']['PurchaseRequestLine']['status'];
     uomId: FieldOutputTypes['public']['PurchaseRequestLine']['uomId'];
+    warehouseId: FieldOutputTypes['public']['PurchaseRequestLine']['warehouseId'];
+    branch: public_Branch | null;
     inventoryItem: public_InventoryItem | null;
     purchaseRequest: public_PurchaseRequest;
     requisitionLinks: public_PurchaseRequisitionRequestLine[];
     uom: public_UnitOfMeasure;
-    readonly [RelationKeys]?: 'inventoryItem' | 'purchaseRequest' | 'requisitionLinks' | 'uom';
+    warehouse: public_Warehouse | null;
+    readonly [RelationKeys]?:
+      'branch' | 'inventoryItem' | 'purchaseRequest' | 'requisitionLinks' | 'uom' | 'warehouse';
   };
   export type public_PurchaseRequisition = {
     approvedAt: FieldOutputTypes['public']['PurchaseRequisition']['approvedAt'];
@@ -3124,6 +3154,7 @@ export namespace Models {
       'branch' | 'company' | 'costCenter' | 'lines' | 'quotationComparisons';
   };
   export type public_PurchaseRequisitionLine = {
+    branchId: FieldOutputTypes['public']['PurchaseRequisitionLine']['branchId'];
     createdAt: FieldOutputTypes['public']['PurchaseRequisitionLine']['createdAt'];
     description: FieldOutputTypes['public']['PurchaseRequisitionLine']['description'];
     estimatedAmount: FieldOutputTypes['public']['PurchaseRequisitionLine']['estimatedAmount'];
@@ -3136,21 +3167,29 @@ export namespace Models {
     requiredDate: FieldOutputTypes['public']['PurchaseRequisitionLine']['requiredDate'];
     status: FieldOutputTypes['public']['PurchaseRequisitionLine']['status'];
     uomId: FieldOutputTypes['public']['PurchaseRequisitionLine']['uomId'];
+    warehouseId: FieldOutputTypes['public']['PurchaseRequisitionLine']['warehouseId'];
+    branch: public_Branch | null;
     inventoryItem: public_InventoryItem | null;
     purchaseOrderLines: public_PurchaseOrderLine[];
     purchaseRequisition: public_PurchaseRequisition;
     requestLinks: public_PurchaseRequisitionRequestLine[];
     rfqLines: public_RequestForQuotationLine[];
     uom: public_UnitOfMeasure;
+    warehouse: public_Warehouse | null;
     readonly [RelationKeys]?:
+      | 'branch'
       | 'inventoryItem'
       | 'purchaseOrderLines'
       | 'purchaseRequisition'
       | 'requestLinks'
       | 'rfqLines'
-      | 'uom';
+      | 'uom'
+      | 'warehouse';
   };
   export type public_PurchaseRequisitionRequestLine = {
+    cancelReason: FieldOutputTypes['public']['PurchaseRequisitionRequestLine']['cancelReason'];
+    cancelledAt: FieldOutputTypes['public']['PurchaseRequisitionRequestLine']['cancelledAt'];
+    cancelledById: FieldOutputTypes['public']['PurchaseRequisitionRequestLine']['cancelledById'];
     createdAt: FieldOutputTypes['public']['PurchaseRequisitionRequestLine']['createdAt'];
     id: FieldOutputTypes['public']['PurchaseRequisitionRequestLine']['id'];
     quantity: FieldOutputTypes['public']['PurchaseRequisitionRequestLine']['quantity'];
@@ -3607,9 +3646,12 @@ export namespace Models {
     costTransactions: public_InventoryCostTransaction[];
     itemWarehouses: public_ItemWarehouse[];
     locations: public_WarehouseLocation[];
+    orderLines: public_PurchaseOrderLine[];
     purchaseOrders: public_PurchaseOrder[];
     purchaseReceipts: public_PurchaseReceipt[];
     purchaseReturns: public_PurchaseReturn[];
+    requestLines: public_PurchaseRequestLine[];
+    requisitionLines: public_PurchaseRequisitionLine[];
     userRoles: public_UserRole[];
     readonly [RelationKeys]?:
       | 'accountDeterminationRules'
@@ -3618,9 +3660,12 @@ export namespace Models {
       | 'costTransactions'
       | 'itemWarehouses'
       | 'locations'
+      | 'orderLines'
       | 'purchaseOrders'
       | 'purchaseReceipts'
       | 'purchaseReturns'
+      | 'requestLines'
+      | 'requisitionLines'
       | 'userRoles';
   };
   export type public_WarehouseLocation = {
@@ -12180,6 +12225,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly branchId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -12327,6 +12378,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly warehouseId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['purchaseOrderId', 'lineNumber'] }];
@@ -12335,6 +12392,18 @@ type ContractBase = Omit<
                   readonly name: 'purchase_order_lines_accountId_idx_cbfb3085';
                   readonly prefix: 'purchase_order_lines_accountId_idx';
                   readonly columns: readonly ['accountId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'purchase_order_lines_branchId_idx_d04da5bb';
+                  readonly prefix: 'purchase_order_lines_branchId_idx';
+                  readonly columns: readonly ['branchId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'purchase_order_lines_branchId_warehouseId_idx_8b711d79';
+                  readonly prefix: 'purchase_order_lines_branchId_warehouseId_idx';
+                  readonly columns: readonly ['branchId', 'warehouseId'];
                   readonly unique: false;
                 },
                 {
@@ -12385,6 +12454,30 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'chart_of_accounts';
                     readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_order_lines';
+                    readonly columns: readonly ['branchId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'branches';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_order_lines';
+                    readonly columns: readonly ['branchId', 'warehouseId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'warehouses';
+                    readonly columns: readonly ['branchId', 'id'];
                   };
                 },
                 {
@@ -13245,6 +13338,41 @@ type ContractBase = Omit<
             };
             readonly purchase_request_lines: {
               columns: {
+                readonly branchId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cancelReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cancelledAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly cancelledById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cancelledQuantity: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric-bignumber@1', '0'>;
+                  };
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -13276,6 +13404,16 @@ type ContractBase = Omit<
                   readonly default: {
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/numeric-bignumber@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly fulfillmentStatus: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'OPEN'>;
                   };
                   readonly many: false;
                 };
@@ -13331,12 +13469,30 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly warehouseId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
                 { readonly columns: readonly ['purchaseRequestId', 'lineNumber'] },
               ];
               indexes: readonly [
+                {
+                  readonly name: 'purchase_request_lines_branchId_idx_d04da5bb';
+                  readonly prefix: 'purchase_request_lines_branchId_idx';
+                  readonly columns: readonly ['branchId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'purchase_request_lines_branchId_warehouseId_idx_8b711d79';
+                  readonly prefix: 'purchase_request_lines_branchId_warehouseId_idx';
+                  readonly columns: readonly ['branchId', 'warehouseId'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'purchase_request_lines_inventoryItemId_idx_ddbb7ccf';
                   readonly prefix: 'purchase_request_lines_inventoryItemId_idx';
@@ -13357,6 +13513,30 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_request_lines';
+                    readonly columns: readonly ['branchId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'branches';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_request_lines';
+                    readonly columns: readonly ['branchId', 'warehouseId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'warehouses';
+                    readonly columns: readonly ['branchId', 'id'];
+                  };
+                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -13572,6 +13752,12 @@ type ContractBase = Omit<
             };
             readonly purchase_requisition_lines: {
               columns: {
+                readonly branchId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -13658,12 +13844,30 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly warehouseId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
                 { readonly columns: readonly ['purchaseRequisitionId', 'lineNumber'] },
               ];
               indexes: readonly [
+                {
+                  readonly name: 'purchase_requisition_lines_branchId_idx_d04da5bb';
+                  readonly prefix: 'purchase_requisition_lines_branchId_idx';
+                  readonly columns: readonly ['branchId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'purchase_requisition_lines_branchId_warehouseId_idx_8b711d79';
+                  readonly prefix: 'purchase_requisition_lines_branchId_warehouseId_idx';
+                  readonly columns: readonly ['branchId', 'warehouseId'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'purchase_requisition_lines_inventoryItemId_idx_ddbb7ccf';
                   readonly prefix: 'purchase_requisition_lines_inventoryItemId_idx';
@@ -13684,6 +13888,30 @@ type ContractBase = Omit<
                 },
               ];
               foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_requisition_lines';
+                    readonly columns: readonly ['branchId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'branches';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_requisition_lines';
+                    readonly columns: readonly ['branchId', 'warehouseId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'warehouses';
+                    readonly columns: readonly ['branchId', 'id'];
+                  };
+                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -13724,6 +13952,25 @@ type ContractBase = Omit<
             };
             readonly purchase_requisition_request_lines: {
               columns: {
+                readonly cancelReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cancelledAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly cancelledById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -16958,6 +17205,10 @@ type ContractBase = Omit<
             readonly PurchaseReceiptStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['DRAFT', 'CONFIRMED', 'POSTED', 'CANCELLED'];
+            };
+            readonly PurchaseRequestLineFulfillmentStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['OPEN', 'PARTIALLY_ALLOCATED', 'CLOSED', 'CANCELLED'];
             };
             readonly PurchaseRequestStatus: {
               readonly kind: 'valueSet';
@@ -20640,6 +20891,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['branchId'];
                 };
               };
+              readonly orderLines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrderLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['branchId'];
+                };
+              };
               readonly purchaseOrders: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -20688,6 +20950,28 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'PurchaseReturn';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['branchId'];
+                };
+              };
+              readonly requestLines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseRequestLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['branchId'];
+                };
+              };
+              readonly requisitionLines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseRequisitionLine';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -25791,6 +26075,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly branchId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -25900,6 +26188,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly warehouseId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly account: {
@@ -25923,6 +26215,18 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['purchaseOrderLineId'];
+                };
+              };
+              readonly branch: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Branch';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['branchId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
               readonly inventoryItem: {
@@ -26019,12 +26323,25 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly warehouse: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Warehouse';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['branchId', 'warehouseId'];
+                  readonly targetFields: readonly ['branchId', 'id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'purchase_order_lines';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly accountId: { readonly column: 'accountId' };
+                readonly branchId: { readonly column: 'branchId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly discountAmount: { readonly column: 'discountAmount' };
@@ -26045,6 +26362,7 @@ type ContractBase = Omit<
                 readonly unitPrice: { readonly column: 'unitPrice' };
                 readonly uomId: { readonly column: 'uomId' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly warehouseId: { readonly column: 'warehouseId' };
               };
             };
           };
@@ -26543,6 +26861,33 @@ type ContractBase = Omit<
           };
           readonly PurchaseRequestLine: {
             readonly fields: {
+              readonly branchId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly cancelReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cancelledAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly cancelledById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly cancelledQuantity: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -26568,6 +26913,10 @@ type ContractBase = Omit<
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/numeric-bignumber@1';
                 };
+              };
+              readonly fulfillmentStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -26604,8 +26953,24 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly warehouseId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
+              readonly branch: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Branch';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['branchId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly inventoryItem: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -26653,15 +27018,33 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly warehouse: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Warehouse';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['branchId', 'warehouseId'];
+                  readonly targetFields: readonly ['branchId', 'id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'purchase_request_lines';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly branchId: { readonly column: 'branchId' };
+                readonly cancelReason: { readonly column: 'cancelReason' };
+                readonly cancelledAt: { readonly column: 'cancelledAt' };
+                readonly cancelledById: { readonly column: 'cancelledById' };
+                readonly cancelledQuantity: { readonly column: 'cancelledQuantity' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly estimatedAmount: { readonly column: 'estimatedAmount' };
                 readonly estimatedUnitCost: { readonly column: 'estimatedUnitCost' };
+                readonly fulfillmentStatus: { readonly column: 'fulfillmentStatus' };
                 readonly id: { readonly column: 'id' };
                 readonly inventoryItemId: { readonly column: 'inventoryItemId' };
                 readonly lineNumber: { readonly column: 'lineNumber' };
@@ -26670,6 +27053,7 @@ type ContractBase = Omit<
                 readonly requiredDate: { readonly column: 'requiredDate' };
                 readonly status: { readonly column: 'status' };
                 readonly uomId: { readonly column: 'uomId' };
+                readonly warehouseId: { readonly column: 'warehouseId' };
               };
             };
           };
@@ -26831,6 +27215,10 @@ type ContractBase = Omit<
           };
           readonly PurchaseRequisitionLine: {
             readonly fields: {
+              readonly branchId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -26892,8 +27280,24 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly warehouseId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
+              readonly branch: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Branch';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['branchId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly inventoryItem: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -26963,11 +27367,24 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly warehouse: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Warehouse';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['branchId', 'warehouseId'];
+                  readonly targetFields: readonly ['branchId', 'id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'purchase_requisition_lines';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly branchId: { readonly column: 'branchId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly estimatedAmount: { readonly column: 'estimatedAmount' };
@@ -26980,11 +27397,28 @@ type ContractBase = Omit<
                 readonly requiredDate: { readonly column: 'requiredDate' };
                 readonly status: { readonly column: 'status' };
                 readonly uomId: { readonly column: 'uomId' };
+                readonly warehouseId: { readonly column: 'warehouseId' };
               };
             };
           };
           readonly PurchaseRequisitionRequestLine: {
             readonly fields: {
+              readonly cancelReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly cancelledAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly cancelledById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -27043,6 +27477,9 @@ type ContractBase = Omit<
               readonly table: 'purchase_requisition_request_lines';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly cancelReason: { readonly column: 'cancelReason' };
+                readonly cancelledAt: { readonly column: 'cancelledAt' };
+                readonly cancelledById: { readonly column: 'cancelledById' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
                 readonly quantity: { readonly column: 'quantity' };
@@ -30020,6 +30457,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['warehouseId'];
                 };
               };
+              readonly orderLines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrderLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['branchId', 'id'];
+                  readonly targetFields: readonly ['branchId', 'warehouseId'];
+                };
+              };
               readonly purchaseOrders: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -30051,6 +30499,28 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['warehouseId'];
+                };
+              };
+              readonly requestLines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseRequestLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['branchId', 'id'];
+                  readonly targetFields: readonly ['branchId', 'warehouseId'];
+                };
+              };
+              readonly requisitionLines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseRequisitionLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['branchId', 'id'];
+                  readonly targetFields: readonly ['branchId', 'warehouseId'];
                 };
               };
               readonly userRoles: {
@@ -30777,6 +31247,15 @@ type ContractBase = Omit<
               { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
             ];
           };
+          readonly PurchaseRequestLineFulfillmentStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'OPEN'; readonly value: 'OPEN' },
+              { readonly name: 'PARTIALLY_ALLOCATED'; readonly value: 'PARTIALLY_ALLOCATED' },
+              { readonly name: 'CLOSED'; readonly value: 'CLOSED' },
+              { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+            ];
+          };
           readonly PurchaseRequestStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -31188,6 +31667,12 @@ type ContractBase = Omit<
             { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
             { readonly name: 'CONFIRMED'; readonly value: 'CONFIRMED' },
             { readonly name: 'POSTED'; readonly value: 'POSTED' },
+            { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+          ];
+          readonly PurchaseRequestLineFulfillmentStatus: readonly [
+            { readonly name: 'OPEN'; readonly value: 'OPEN' },
+            { readonly name: 'PARTIALLY_ALLOCATED'; readonly value: 'PARTIALLY_ALLOCATED' },
+            { readonly name: 'CLOSED'; readonly value: 'CLOSED' },
             { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
           ];
           readonly PurchaseRequestStatus: readonly [

@@ -6,66 +6,29 @@
 - `/procurement/purchase-requests/:id` — detail and item allocation summary
 - `/procurement/purchase-requests/:id/edit` — edit Draft/Rejected
 
-## Contract alignment
-Uses existing `PurchaseRequest`, `PurchaseRequestLine`, `PurchaseRequestStatus`,
-`ProcurementLineStatus`, `PurchaseRequisitionRequestLine`, `ApprovalEntitySetting`,
-`ApprovalCycle`, `InventoryItem`, `UnitOfMeasure`, `Branch`, and `CostCenter`.
-No Prisma contract changes were made.
+## Lokasi dan fulfillment
+- Setiap line wajib punya Branch dan Warehouse (divalidasi server, dan FK komposit di database).
+- `fulfillmentStatus` (OPEN, PARTIALLY_ALLOCATED, CLOSED, CANCELLED) terpisah dari status approval.
+  Status header diturunkan dari status line. Kolom `status` lama tidak dipakai untuk fulfillment.
+- Alokasi: `app/.server/procurement/allocation.server.ts`. Pembatalan bersifat soft (riwayat disimpan).
+- Membuat/membatalkan Draft Requisition tersedia dari tab Allocations pada detail PR.
 
-`requestedById` stores the authenticated `AppUser.id`; the schema does not declare
-an AppUser relation for that field, so requester display is resolved by ID.
-The module does not add Vendor, shipping address, budget, department, priority,
-currency, or request-class fields because those are not present in the actual
-PurchaseRequest contract.
+## Approval
+Keputusan di My Approvals langsung menyinkronkan status PR; halaman detail memulihkan bila gagal.
+PR memakai `requireApprover`: approval wajib tanpa approver ditolak. Bila setting approval
+tidak mewajibkan approval, PR langsung APPROVED. RETURNED menjadi DRAFT.
 
-## Approval integration
-Submission delegates to the existing `submitForApproval()` engine with document
-type `PURCHASE_REQUEST`. No task/rule evaluator is duplicated.
+## Permission
+`procurement.purchase_requests:{view,create,update,delete,submit,cancel}` dan
+`procurement.purchase_requisitions:{create,cancel}`.
 
-The current Approval Engine is intentionally generic and does not call an
-operational-document callback after `decideApprovalTask()`. To avoid changing
-My Approvals or the engine, this module exposes and invokes
-`syncPurchaseRequestApprovalOutcome()` during Purchase Request list/detail reads:
-- ApprovalCycle APPROVED -> PurchaseRequest APPROVED
-- ApprovalCycle REJECTED -> PurchaseRequest REJECTED
-- ApprovalCycle RETURNED -> PurchaseRequest DRAFT (there is no RETURNED value in
-  the actual PurchaseRequestStatus enum)
+## Deploy
+`npx prisma db migrate`, lalu `npm run db:backfill:pr` dan `npm run db:seed:rbac`.
+Line lama belum punya Warehouse dan harus dilengkapi sebelum submit/alokasi.
 
-This is read-triggered reconciliation, not an immediate event callback. A future
-cross-module integration should call this synchronizer immediately after the
-existing approval decision service completes, without changing approval decision
-ownership.
+## Belum ada
+Project belum memiliki modul Requisition (list/detail), RFQ, Quotation, PO, Receipt, dan Return.
+Service modul tersebut nantinya wajib memakai `app/.server/procurement/downstream.server.ts`.
 
-Cancellation is restricted to DRAFT because the existing engine has no
-cancel-cycle operation; cancelling a submitted request with a pending cycle would
-leave an active approval cycle orphaned.
-
-## Requisition allocation
-Detail calculates allocated quantity from `PurchaseRequisitionRequestLine.quantity`
-and remaining quantity from requested minus allocated. It does not infer allocation
-from `ProcurementLineStatus`. No Purchase Requisition creation/conversion action is
-added; this module only displays existing allocations.
-
-## Decimal handling
-Server validation and estimated amount multiplication use fixed-point BigInt
-arithmetic at six decimal places. Values are persisted as decimal strings.
-The current UI total preview is a convenience display; server-side values are
-recomputed and validated before persistence.
-
-## UI reference
-Uses Horizon UI Kit `Breadcrumb`, `Button`, `Input`, `Select`, `Panel`, `Badge`,
-and `Tabs`. The supplied UI Kit has no Date Picker component, so native
-`Input type="date"` is used. The supplied `DataTable` component is a fixed
-payments table with incompatible columns, so the module uses a semantic table
-inside the Horizon `Panel` rather than misusing that component.
-
-## Permissions
-Uses the project convention `procurement.purchase_requests:*`:
-`view`, `create`, `update`, `delete`, `submit`, `cancel`.
-Run `npm run db:seed:rbac` to seed the permission definitions, then assign them
-to the appropriate roles through existing RBAC administration.
-
-## Verification caveats
-No database-backed integration tests are included in this module package.
-Typecheck/build should be run against the target project's configured Prisma 8
-Data Contract environment and a database containing the current contract.
+## Test
+`npm test`; test database memakai `TEST_DATABASE=1` pada database khusus test.

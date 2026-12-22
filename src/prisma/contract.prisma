@@ -284,6 +284,12 @@ enum PoAmendmentStatus {
   CANCELLED
 }
 
+enum PurchaseRequestLineFulfillmentStatus {
+  OPEN
+  PARTIALLY_ALLOCATED
+  CLOSED
+  CANCELLED
+}
 enum ProcurementLineStatus {
   OPEN
   PARTIALLY_PROCESSED
@@ -507,6 +513,10 @@ model Branch {
   purchaseReturns           PurchaseReturn[]
 journalLines JournalEntryLine[]
 workgroups Workgroup[]
+  requestLines      PurchaseRequestLine[]
+  requisitionLines  PurchaseRequisitionLine[]
+  orderLines        PurchaseOrderLine[]
+
 
   @@unique([companyId, branchCode])
   @@unique([companyId, id])
@@ -558,6 +568,10 @@ model Warehouse {
   purchaseOrders            PurchaseOrder[]
   purchaseReceipts          PurchaseReceipt[]
   purchaseReturns           PurchaseReturn[]
+  requestLines      PurchaseRequestLine[]
+  requisitionLines  PurchaseRequisitionLine[]
+  orderLines        PurchaseOrderLine[]
+
 
   @@unique([branchId, warehouseCode])
   @@unique([branchId, id])
@@ -2203,6 +2217,17 @@ model PurchaseRequestLine {
   uom               UnitOfMeasure                    @relation(fields: [uomId], references: [id])
 
   requisitionLinks  PurchaseRequisitionRequestLine[]
+  branchId          Uuid?
+  warehouseId       Uuid?
+  branch            Branch?    @relation(fields: [branchId], references: [id])
+  warehouse         Warehouse? @relation(fields: [branchId, warehouseId], references: [branchId, id])
+
+  fulfillmentStatus PurchaseRequestLineFulfillmentStatus @default(OPEN)
+  cancelledQuantity Decimal(as: bigNumber) @default(0)
+  cancelledAt       DateTime?
+  cancelledById     Uuid?
+  cancelReason      String?
+
 
   createdAt         DateTime                         @default(now()) @onCreate(now())
 
@@ -2270,6 +2295,11 @@ model PurchaseRequisitionLine {
   rfqLines              RequestForQuotationLine[]
   purchaseOrderLines    PurchaseOrderLine[]
   requestLinks          PurchaseRequisitionRequestLine[]
+  branchId          Uuid?
+  warehouseId       Uuid?
+  branch            Branch?    @relation(fields: [branchId], references: [id])
+  warehouse         Warehouse? @relation(fields: [branchId, warehouseId], references: [branchId, id])
+
 
   createdAt             DateTime                         @default(now()) @onCreate(now())
 
@@ -2583,6 +2613,11 @@ model PurchaseOrderLine {
   receiptLines      PurchaseReceiptLine[]
   returnLines       PurchaseReturnLine[]
   amendmentLines    PurchaseOrderAmendmentLine[]
+  branchId          Uuid?
+  warehouseId       Uuid?
+  branch            Branch?    @relation(fields: [branchId], references: [id])
+  warehouse         Warehouse? @relation(fields: [branchId, warehouseId], references: [branchId, id])
+
 
   createdAt         DateTime                     @default(now()) @onCreate(now())
   updatedAt         temporal.UpdatedAt
@@ -2804,6 +2839,10 @@ model PurchaseOrderAmendmentLine {
 
   requisitionLine   PurchaseRequisitionLine @relation(fields: [requisitionLineId], references: [id])
   requestLine       PurchaseRequestLine     @relation(fields: [requestLineId], references: [id])
+  cancelledAt       DateTime?
+  cancelledById     Uuid?
+  cancelReason      String?
+
 
   createdAt         DateTime                @default(now()) @onCreate(now())
 

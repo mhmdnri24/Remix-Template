@@ -2,6 +2,9 @@ import { z } from "zod";
 import type { PurchaseRequestInput } from "./purchase-request.server";
 
 const lineSchema = z.object({
+  id: z.string().optional().default(""),
+  branchId: z.string().optional().default(""),
+  warehouseId: z.string().optional().default(""),
   inventoryItemId: z.string().optional().default(""),
   description: z.string(),
   quantity: z.string(),
@@ -40,6 +43,9 @@ export function parsePurchaseRequestForm(formData: FormData):
       branchId: parsed.data.branchId || null,
       costCenterId: parsed.data.costCenterId || null,
       lines: parsed.data.lines.map((line) => ({
+        id: line.id || null,
+        branchId: line.branchId || null,
+        warehouseId: line.warehouseId || null,
         inventoryItemId: line.inventoryItemId || null,
         description: line.description,
         quantity: line.quantity,

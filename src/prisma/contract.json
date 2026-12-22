@@ -1315,6 +1315,27 @@
               }
             ]
           },
+          "PurchaseRequestLineFulfillmentStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "OPEN",
+                "value": "OPEN"
+              },
+              {
+                "name": "PARTIALLY_ALLOCATED",
+                "value": "PARTIALLY_ALLOCATED"
+              },
+              {
+                "name": "CLOSED",
+                "value": "CLOSED"
+              },
+              {
+                "name": "CANCELLED",
+                "value": "CANCELLED"
+              }
+            ]
+          },
           "PurchaseRequestStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -6681,6 +6702,21 @@
                   "namespace": "public"
                 }
               },
+              "orderLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "branchId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseOrderLine",
+                  "namespace": "public"
+                }
+              },
               "purchaseOrders": {
                 "cardinality": "1:N",
                 "on": {
@@ -6753,6 +6789,36 @@
                 },
                 "to": {
                   "model": "PurchaseReturn",
+                  "namespace": "public"
+                }
+              },
+              "requestLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "branchId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequestLine",
+                  "namespace": "public"
+                }
+              },
+              "requisitionLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "branchId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionLine",
                   "namespace": "public"
                 }
               },
@@ -14455,6 +14521,13 @@
                   "kind": "scalar"
                 }
               },
+              "branchId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -14606,6 +14679,13 @@
                     "precision": 3
                   }
                 }
+              },
+              "warehouseId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -14637,6 +14717,22 @@
                 },
                 "to": {
                   "model": "PurchaseOrderAmendmentLine",
+                  "namespace": "public"
+                }
+              },
+              "branch": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "branchId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Branch",
                   "namespace": "public"
                 }
               },
@@ -14765,12 +14861,33 @@
                   "model": "UnitOfMeasure",
                   "namespace": "public"
                 }
+              },
+              "warehouse": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "branchId",
+                    "warehouseId"
+                  ],
+                  "targetFields": [
+                    "branchId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Warehouse",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
                 "accountId": {
                   "column": "accountId"
+                },
+                "branchId": {
+                  "column": "branchId"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -14831,6 +14948,9 @@
                 },
                 "updatedAt": {
                   "column": "updatedAt"
+                },
+                "warehouseId": {
+                  "column": "warehouseId"
                 }
               },
               "namespaceId": "public",
@@ -15607,6 +15727,44 @@
           },
           "PurchaseRequestLine": {
             "fields": {
+              "branchId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "cancelledById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledQuantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -15636,6 +15794,19 @@
                 "type": {
                   "codecId": "pg/numeric-bignumber@1",
                   "kind": "scalar"
+                }
+              },
+              "fulfillmentStatus": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PurchaseRequestLineFulfillmentStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "id": {
@@ -15699,9 +15870,32 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "warehouseId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
+              "branch": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "branchId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Branch",
+                  "namespace": "public"
+                }
+              },
               "inventoryItem": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -15764,10 +15958,43 @@
                   "model": "UnitOfMeasure",
                   "namespace": "public"
                 }
+              },
+              "warehouse": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "branchId",
+                    "warehouseId"
+                  ],
+                  "targetFields": [
+                    "branchId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Warehouse",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
+                "branchId": {
+                  "column": "branchId"
+                },
+                "cancelReason": {
+                  "column": "cancelReason"
+                },
+                "cancelledAt": {
+                  "column": "cancelledAt"
+                },
+                "cancelledById": {
+                  "column": "cancelledById"
+                },
+                "cancelledQuantity": {
+                  "column": "cancelledQuantity"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -15779,6 +16006,9 @@
                 },
                 "estimatedUnitCost": {
                   "column": "estimatedUnitCost"
+                },
+                "fulfillmentStatus": {
+                  "column": "fulfillmentStatus"
                 },
                 "id": {
                   "column": "id"
@@ -15803,6 +16033,9 @@
                 },
                 "uomId": {
                   "column": "uomId"
+                },
+                "warehouseId": {
+                  "column": "warehouseId"
                 }
               },
               "namespaceId": "public",
@@ -16059,6 +16292,13 @@
           },
           "PurchaseRequisitionLine": {
             "fields": {
+              "branchId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -16151,9 +16391,32 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "warehouseId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
+              "branch": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "branchId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Branch",
+                  "namespace": "public"
+                }
+              },
               "inventoryItem": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -16246,10 +16509,31 @@
                   "model": "UnitOfMeasure",
                   "namespace": "public"
                 }
+              },
+              "warehouse": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "branchId",
+                    "warehouseId"
+                  ],
+                  "targetFields": [
+                    "branchId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Warehouse",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
+                "branchId": {
+                  "column": "branchId"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -16285,6 +16569,9 @@
                 },
                 "uomId": {
                   "column": "uomId"
+                },
+                "warehouseId": {
+                  "column": "warehouseId"
                 }
               },
               "namespaceId": "public",
@@ -16293,6 +16580,30 @@
           },
           "PurchaseRequisitionRequestLine": {
             "fields": {
+              "cancelReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "cancelledById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -16368,6 +16679,15 @@
             },
             "storage": {
               "fields": {
+                "cancelReason": {
+                  "column": "cancelReason"
+                },
+                "cancelledAt": {
+                  "column": "cancelledAt"
+                },
+                "cancelledById": {
+                  "column": "cancelledById"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -20893,6 +21213,23 @@
                   "namespace": "public"
                 }
               },
+              "orderLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "branchId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "branchId",
+                    "warehouseId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseOrderLine",
+                  "namespace": "public"
+                }
+              },
               "purchaseOrders": {
                 "cardinality": "1:N",
                 "on": {
@@ -20935,6 +21272,40 @@
                 },
                 "to": {
                   "model": "PurchaseReturn",
+                  "namespace": "public"
+                }
+              },
+              "requestLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "branchId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "branchId",
+                    "warehouseId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequestLine",
+                  "namespace": "public"
+                }
+              },
+              "requisitionLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "branchId",
+                    "id"
+                  ],
+                  "targetFields": [
+                    "branchId",
+                    "warehouseId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionLine",
                   "namespace": "public"
                 }
               },
@@ -32316,6 +32687,11 @@
                   "dataType": "pg/uuid",
                   "nullable": true
                 },
+                "branchId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -32455,6 +32831,11 @@
                   "typeParams": {
                     "precision": 3
                   }
+                },
+                "warehouseId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -32475,6 +32856,46 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "chart_of_accounts"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "purchase_order_lines_branchId_idx_d04da5bb"
+                  },
+                  "source": {
+                    "columns": [
+                      "branchId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_order_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "branches"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "purchase_order_lines_branchId_warehouseId_idx_8b711d79"
+                  },
+                  "source": {
+                    "columns": [
+                      "branchId",
+                      "warehouseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_order_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "branchId",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "warehouses"
                   }
                 },
                 {
@@ -32599,6 +33020,23 @@
                   ],
                   "name": "purchase_order_lines_accountId_idx_cbfb3085",
                   "prefix": "purchase_order_lines_accountId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "branchId"
+                  ],
+                  "name": "purchase_order_lines_branchId_idx_d04da5bb",
+                  "prefix": "purchase_order_lines_branchId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "branchId",
+                    "warehouseId"
+                  ],
+                  "name": "purchase_order_lines_branchId_warehouseId_idx_8b711d79",
+                  "prefix": "purchase_order_lines_branchId_warehouseId_idx",
                   "unique": false
                 },
                 {
@@ -33661,12 +34099,49 @@
             "purchase_request_lines": {
               "checks": [
                 {
+                  "expression": "\"fulfillmentStatus\" IN ('OPEN', 'PARTIALLY_ALLOCATED', 'CLOSED', 'CANCELLED')",
+                  "name": "purchase_request_lines_fulfillmentStatus_check_ea7a01af",
+                  "prefix": "purchase_request_lines_fulfillmentStatus_check"
+                },
+                {
                   "expression": "\"status\" IN ('OPEN', 'PARTIALLY_PROCESSED', 'COMPLETED', 'CANCELLED')",
                   "name": "purchase_request_lines_status_check_c1ff6c43",
                   "prefix": "purchase_request_lines_status_check"
                 }
               ],
               "columns": {
+                "branchId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "cancelReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cancelledAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "cancelledById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "cancelledQuantity": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -33701,6 +34176,21 @@
                     "value": "0"
                   },
                   "nullable": false
+                },
+                "fulfillmentStatus": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "OPEN"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PurchaseRequestLineFulfillmentStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
@@ -33751,9 +34241,54 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "warehouseId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
+                {
+                  "index": {
+                    "name": "purchase_request_lines_branchId_idx_d04da5bb"
+                  },
+                  "source": {
+                    "columns": [
+                      "branchId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_request_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "branches"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "purchase_request_lines_branchId_warehouseId_idx_8b711d79"
+                  },
+                  "source": {
+                    "columns": [
+                      "branchId",
+                      "warehouseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_request_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "branchId",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "warehouses"
+                  }
+                },
                 {
                   "index": {
                     "name": "purchase_request_lines_inventoryItemId_idx_ddbb7ccf"
@@ -33813,6 +34348,23 @@
                 }
               ],
               "indexes": [
+                {
+                  "columns": [
+                    "branchId"
+                  ],
+                  "name": "purchase_request_lines_branchId_idx_d04da5bb",
+                  "prefix": "purchase_request_lines_branchId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "branchId",
+                    "warehouseId"
+                  ],
+                  "name": "purchase_request_lines_branchId_warehouseId_idx_8b711d79",
+                  "prefix": "purchase_request_lines_branchId_warehouseId_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "inventoryItemId"
@@ -34090,6 +34642,11 @@
                 }
               ],
               "columns": {
+                "branchId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -34174,9 +34731,54 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "warehouseId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
+                {
+                  "index": {
+                    "name": "purchase_requisition_lines_branchId_idx_d04da5bb"
+                  },
+                  "source": {
+                    "columns": [
+                      "branchId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "branches"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "purchase_requisition_lines_branchId_warehouseId_idx_8b711d79"
+                  },
+                  "source": {
+                    "columns": [
+                      "branchId",
+                      "warehouseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "branchId",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "warehouses"
+                  }
+                },
                 {
                   "index": {
                     "name": "purchase_requisition_lines_inventoryItemId_idx_ddbb7ccf"
@@ -34238,6 +34840,23 @@
               "indexes": [
                 {
                   "columns": [
+                    "branchId"
+                  ],
+                  "name": "purchase_requisition_lines_branchId_idx_d04da5bb",
+                  "prefix": "purchase_requisition_lines_branchId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "branchId",
+                    "warehouseId"
+                  ],
+                  "name": "purchase_requisition_lines_branchId_warehouseId_idx_8b711d79",
+                  "prefix": "purchase_requisition_lines_branchId_warehouseId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "inventoryItemId"
                   ],
                   "name": "purchase_requisition_lines_inventoryItemId_idx_ddbb7ccf",
@@ -34277,6 +34896,24 @@
             },
             "purchase_requisition_request_lines": {
               "columns": {
+                "cancelReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cancelledAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "cancelledById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -38472,6 +39109,15 @@
                 "CANCELLED"
               ]
             },
+            "PurchaseRequestLineFulfillmentStatus": {
+              "kind": "valueSet",
+              "values": [
+                "OPEN",
+                "PARTIALLY_ALLOCATED",
+                "CLOSED",
+                "CANCELLED"
+              ]
+            },
             "PurchaseRequestStatus": {
               "kind": "valueSet",
               "values": [
@@ -38628,7 +39274,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0f95ab21d0a5dd6c3e900368924719b8812d2e9ad16ce1744544e7351ac1ee9b"
+    "storageHash": "c1317e068eb369881a5cae078983d4aba1d54f1ff37e0c185a74a6083e2ef795"
   },
   "execution": {
     "executionHash": "c12edf20ac8c7842faa4eb2cb95fd68b40de8b718a4b99a39c484b62cd79403d",

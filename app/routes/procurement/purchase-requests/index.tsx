@@ -11,7 +11,6 @@ import {
   deletePurchaseRequest,
   listPurchaseRequests,
   submitPurchaseRequest,
-  syncPurchaseRequestApprovalOutcome,
 } from "./purchase-request.server";
 import { compact, money, PrGrid, StatusBadge } from "./components/PrUi";
 
@@ -22,13 +21,7 @@ export async function loader({ request }: { request: Request }) {
   if (!user.companyId)
     throw new Response("Company aktif tidak ditemukan.", { status: 403 });
 
-  let rows = await listPurchaseRequests(user.companyId);
-  const submitted = rows.filter((row) => row.status === "SUBMITTED");
-  for (const row of submitted) {
-    await syncPurchaseRequestApprovalOutcome(user.companyId, row.id);
-  }
-  // baca ulang hanya jika ada status yang mungkin berubah
-  if (submitted.length) rows = await listPurchaseRequests(user.companyId);
+  const rows = await listPurchaseRequests(user.companyId);
 
   return { rows, permissions: user.permissions };
 }
@@ -53,7 +46,7 @@ export async function action({ request }: { request: Request }) {
       const result = await submitPurchaseRequest(user.companyId, user.id, id);
       return { success: true, message: result.message };
     }
-    if (intent === "cancel") await cancelPurchaseRequest(user.companyId, id);
+    if (intent === "cancel") await cancelPurchaseRequest(user.companyId, user.id, id);
     else if (intent === "delete") await deletePurchaseRequest(user.companyId, id);
     else return { success: false, message: "Action tidak dikenal." };
     return {
@@ -115,9 +108,14 @@ export default function PurchaseRequestListRoute() {
         valueFormatter: (p) => money(p.value),
       },
       {
-        field: "status", headerName: "Status", width: 140,
+        field: "status", headerName: "Approval", width: 140,
         cellRenderer: (p: { data?: Row }) => p.data && <StatusBadge status={p.data.status} />,
       },
+      {
+        field: "fulfillment", headerName: "Fulfillment", width: 190,
+        cellRenderer: (p: { data?: Row }) => p.data && <StatusBadge status={p.data.fulfillment} />,
+      },
+      { field: "createdAt", headerName: "Created", width: 140, ...dateFilter },
       {
         headerName: "Actions", colId: "actions", pinned: "right", width: 250,
         sortable: false, filter: false, resizable: false,
@@ -138,7 +136,7 @@ export default function PurchaseRequestListRoute() {
               {link("View", () => view(row.id))}
               {can("update") && open && link("Edit", () => navigate(`/procurement/purchase-requests/${row.id}/edit`))}
               {can("submit") && open && link("Submit", () => ask("submit"))}
-              {can("cancel") && draft && link("Cancel", () => ask("cancel"), "text-[#aa0808]")}
+              {can("cancel") && (draft || (row.status === "APPROVED" && row.fulfillment === "OPEN")) && link("Cancel", () => ask("cancel"), "text-[#aa0808]")}
               {can("delete") && draft && link("Delete", () => ask("delete"), "text-[#aa0808]")}
             </div>
           );

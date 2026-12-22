@@ -168,6 +168,23 @@ export default [
 
     route("system/user-rbac", "routes/system/user-rbac/index.tsx"),
 
+    route("procurement/purchase-requisitions", "routes/procurement/purchase-requisitions/index.tsx"),
+
+route(
+  "procurement/purchase-requisitions/new",
+  "routes/procurement/purchase-requisitions/new/index.tsx"
+),
+
+route(
+  "procurement/purchase-requisitions/:id",
+  "routes/procurement/purchase-requisitions/$id.tsx"
+),
+
+route(
+  "procurement/purchase-requisitions/:id/edit",
+  "routes/procurement/purchase-requisitions/edit/$id.tsx"
+),
+
     route("ui-kit", "routes/ui-kit.tsx"),
      
   ]),
