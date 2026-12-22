@@ -15,6 +15,8 @@ export default [
     index("routes/home/index.tsx"),
 
     route("dashboard", "routes/dashboard.tsx"),
+    route("my-work/approvals", "routes/my-work/approvals/index.tsx"),
+    route("my-work/approval-history", "routes/my-work/approval-history/index.tsx"),
     route("master-data/company", "routes/master-data/company/index.tsx"),
     route("master-data/branches", "routes/master-data/branch/index.tsx"),
 
@@ -113,38 +115,35 @@ export default [
       "routes/accounting/fiscal-years/edit/$id.tsx",
     ),
 
-    route(
-      "system/approval-workflows",
-      "routes/system/approval-workflows/index.tsx",
-    ),
-    route(
-      "system/approval-workflows/new",
-      "routes/system/approval-workflows/new/index.tsx",
-    ),
-    route(
-      "system/approval-workflows/edit/:id",
-      "routes/system/approval-workflows/edit/$id.tsx",
-    ),
-    route(
-      "system/approval-workflows/:id",
-      "routes/system/approval-workflows/detail/$id.tsx",
-    ),
 
-    route("system/workgroups", "routes/system/workgroups/index.tsx"),
-    route("system/workgroups/new", "routes/system/workgroups/new/index.tsx"),
-    route("system/workgroups/:id", "routes/system/workgroups/edit/$id.tsx"),
+    route("system/approval-workflows", "routes/system/approval-workflows/index.tsx"),
+    route("system/approval-workflows/new", "routes/system/approval-workflows/new/index.tsx"),
+    route("system/approval-workflows/edit/:id", "routes/system/approval-workflows/edit/$id.tsx"),
+    route("system/approval-workflows/:id", "routes/system/approval-workflows/detail/$id.tsx"),
 
     route(
-      "system/approval-settings",
-      "routes/system/approval-settings/index.tsx",
+      "system/workgroups",
+      "routes/system/workgroups/index.tsx",
     ),
+    route(
+      "system/workgroups/new",
+      "routes/system/workgroups/new/index.tsx",
+    ),
+    route(
+      "system/workgroups/:id",
+      "routes/system/workgroups/edit/$id.tsx",
+    ),
+
 
     route(
-      "system/approval-settings/edit/:id",
-      "routes/system/approval-settings/edit/$id.tsx",
-    ),
+  "system/approval-settings",
+  "routes/system/approval-settings/index.tsx",
+),
 
-    route("my-work/approvals", "routes/my-work/approvals/index.tsx"),
+route(
+  "system/approval-settings/edit/:id",
+  "routes/system/approval-settings/edit/$id.tsx",
+),
 
     route("ui-kit", "routes/ui-kit.tsx"),
     // route("finance", "routes/finance.tsx"),
