@@ -425,6 +425,12 @@ enum ApprovalReturnTarget {
   PREVIOUS_STEP_APPROVER
 }
 
+enum PurchaseRequestPriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
 // ============================================================
 // COMPANY & ORGANIZATION
 // ============================================================
@@ -2161,11 +2167,19 @@ model BankReconciliationMatch {
   @@index([cashTransactionId])
 }
 
+ 
+
 model PurchaseRequest {
   id            Uuid                  @id @onCreate(uuid())
   companyId     Uuid
   branchId      Uuid?
   costCenterId  Uuid?
+
+    departmentId  Uuid?
+  requestClassId Uuid?
+  currencyId    Uuid?
+
+  estimatedTotalCost Decimal(as: bigNumber)   @default(0)
 
   requestNumber String
   requestDate   Date

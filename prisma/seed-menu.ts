@@ -390,6 +390,16 @@ const menus: MenuDefinition[] = [
     sortOrder: 1,
     permissionCodes: ["procurement.purchase_requests:view"],
   },
+   {
+    menuCode: "purchase-requisitions",
+    menuName: "Purchase Requisitions",
+    menuType: "PAGE",
+    parentCode: "procurement",
+    routePath: "/procurement/purchase-requisitions",
+    icon: "file-plus",
+    sortOrder: 2,
+    permissionCodes: ["procurement.purchase_requisitions:view"],
+  },
   {
     menuCode: "purchase-quotations",
     menuName: "Request for Quotation",
@@ -397,7 +407,7 @@ const menus: MenuDefinition[] = [
     parentCode: "procurement",
     routePath: "/procurement/quotations",
     icon: "file-search",
-    sortOrder: 2,
+    sortOrder: 3,
     permissionCodes: ["procurement.quotations:view"],
   },
   {
@@ -407,7 +417,7 @@ const menus: MenuDefinition[] = [
     parentCode: "procurement",
     routePath: "/procurement/purchase-orders",
     icon: "clipboard-list",
-    sortOrder: 3,
+    sortOrder: 4,
     permissionCodes: ["procurement.purchase_orders:view"],
   },
   {
@@ -417,7 +427,7 @@ const menus: MenuDefinition[] = [
     parentCode: "procurement",
     routePath: "/procurement/receipts",
     icon: "package-check",
-    sortOrder: 4,
+    sortOrder: 5,
     permissionCodes: ["procurement.receipts:view"],
   },
   {
@@ -426,7 +436,7 @@ const menus: MenuDefinition[] = [
     menuType: "GROUP",
     parentCode: "procurement",
     icon: "search",
-    sortOrder: 5,
+    sortOrder: 6,
   },
   {
     menuCode: "procurement-order-inquiry",

@@ -106,9 +106,10 @@ export default function PurchaseRequisitionListRoute() {
       gridRef={gridRef}
       title={`Purchase Requisitions (${rows.length})`}
       actions={<>
-        {permissions.includes(`${base}:create`) && <button type="button" className="fiori-grid-action-btn font-semibold" onClick={() => navigate("/procurement/purchase-requisitions/new")}>+ Create</button>}
+        
         <Input className={`${compact} !w-56`} placeholder="Search..." aria-label="Search" value={search}
           onChange={(e: { target: { value: string } }) => setSearch(e.target.value)} />
+          {permissions.includes(`${base}:create`) && <button type="button" className="fiori-grid-action-btn font-semibold" onClick={() => navigate("/procurement/purchase-requisitions/new")}>+ Create</button>}
         <button type="button" className="fiori-grid-action-btn" onClick={() => navigate(".", { replace: true })}>Refresh</button>
         <button type="button" className="fiori-grid-action-btn" onClick={() => gridRef.current?.api.setFilterModel(null)}>Clear Filters</button>
         <button type="button" className="fiori-grid-action-btn" onClick={() => gridRef.current?.api.exportDataAsExcel()}>Export</button>

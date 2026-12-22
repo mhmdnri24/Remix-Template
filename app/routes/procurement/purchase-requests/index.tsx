@@ -166,7 +166,8 @@ export default function PurchaseRequestListRoute() {
           <Input className={`${compact} !w-56`} placeholder="Search..." aria-label="Search"
             value={search} onChange={(e: { target: { value: string } }) => setSearch(e.target.value)} />
           {permissions.includes(`${base}:create`) && (
-            <Button small variant="emph" onClick={() => navigate("/procurement/purchase-requests/new")}>+ Create</Button>
+            // <Button small variant="emph" onClick={() => navigate("/procurement/purchase-requests/new")}>+ Create</Button>
+             <button type="button" className="fiori-grid-action-btn font-semibold" onClick={() => navigate("/procurement/purchase-requests/new")}>+ Create</button>
           )}
           <button type="button" className="fiori-grid-action-btn" onClick={() => navigate(".", { replace: true })}>Refresh</button>
           <button type="button" className="fiori-grid-action-btn" onClick={() => gridRef.current?.api.setFilterModel(null)}>Clear Filters</button>

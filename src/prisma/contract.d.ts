@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c1317e068eb369881a5cae078983d4aba1d54f1ff37e0c185a74a6083e2ef795'>;
+  StorageHashBase<'c93148f63491323a9c12979f6386e63fbb12d4b05d01807e4b9855e6e548b89f'>;
 export type ExecutionHash =
   ExecutionHashBase<'c12edf20ac8c7842faa4eb2cb95fd68b40de8b718a4b99a39c484b62cd79403d'>;
 export type ProfileHash =
@@ -3086,8 +3086,12 @@ export namespace Models {
     companyId: FieldOutputTypes['public']['PurchaseRequest']['companyId'];
     costCenterId: FieldOutputTypes['public']['PurchaseRequest']['costCenterId'];
     createdAt: FieldOutputTypes['public']['PurchaseRequest']['createdAt'];
+    currencyId: FieldOutputTypes['public']['PurchaseRequest']['currencyId'];
+    departmentId: FieldOutputTypes['public']['PurchaseRequest']['departmentId'];
     description: FieldOutputTypes['public']['PurchaseRequest']['description'];
+    estimatedTotalCost: FieldOutputTypes['public']['PurchaseRequest']['estimatedTotalCost'];
     id: FieldOutputTypes['public']['PurchaseRequest']['id'];
+    requestClassId: FieldOutputTypes['public']['PurchaseRequest']['requestClassId'];
     requestDate: FieldOutputTypes['public']['PurchaseRequest']['requestDate'];
     requestNumber: FieldOutputTypes['public']['PurchaseRequest']['requestNumber'];
     requestedById: FieldOutputTypes['public']['PurchaseRequest']['requestedById'];
@@ -13616,16 +13620,44 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly currencyId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly departmentId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly estimatedTotalCost: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric-bignumber@1', '0'>;
+                  };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly requestClassId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly requestDate: {
@@ -17209,6 +17241,10 @@ type ContractBase = Omit<
             readonly PurchaseRequestLineFulfillmentStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['OPEN', 'PARTIALLY_ALLOCATED', 'CLOSED', 'CANCELLED'];
+            };
+            readonly PurchaseRequestPriority: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['LOW', 'NORMAL', 'HIGH'];
             };
             readonly PurchaseRequestStatus: {
               readonly kind: 'valueSet';
@@ -26743,12 +26779,31 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly currencyId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly departmentId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly description: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly estimatedTotalCost: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                };
+              };
               readonly id: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly requestClassId: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly requestDate: {
@@ -26847,8 +26902,12 @@ type ContractBase = Omit<
                 readonly companyId: { readonly column: 'companyId' };
                 readonly costCenterId: { readonly column: 'costCenterId' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currencyId: { readonly column: 'currencyId' };
+                readonly departmentId: { readonly column: 'departmentId' };
                 readonly description: { readonly column: 'description' };
+                readonly estimatedTotalCost: { readonly column: 'estimatedTotalCost' };
                 readonly id: { readonly column: 'id' };
+                readonly requestClassId: { readonly column: 'requestClassId' };
                 readonly requestDate: { readonly column: 'requestDate' };
                 readonly requestNumber: { readonly column: 'requestNumber' };
                 readonly requestedById: { readonly column: 'requestedById' };
@@ -31256,6 +31315,14 @@ type ContractBase = Omit<
               { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
             ];
           };
+          readonly PurchaseRequestPriority: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'LOW'; readonly value: 'LOW' },
+              { readonly name: 'NORMAL'; readonly value: 'NORMAL' },
+              { readonly name: 'HIGH'; readonly value: 'HIGH' },
+            ];
+          };
           readonly PurchaseRequestStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -31674,6 +31741,11 @@ type ContractBase = Omit<
             { readonly name: 'PARTIALLY_ALLOCATED'; readonly value: 'PARTIALLY_ALLOCATED' },
             { readonly name: 'CLOSED'; readonly value: 'CLOSED' },
             { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+          ];
+          readonly PurchaseRequestPriority: readonly [
+            { readonly name: 'LOW'; readonly value: 'LOW' },
+            { readonly name: 'NORMAL'; readonly value: 'NORMAL' },
+            { readonly name: 'HIGH'; readonly value: 'HIGH' },
           ];
           readonly PurchaseRequestStatus: readonly [
             { readonly name: 'DRAFT'; readonly value: 'DRAFT' },

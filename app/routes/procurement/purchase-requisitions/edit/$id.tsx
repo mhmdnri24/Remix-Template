@@ -29,9 +29,36 @@ export async function action({ request, params }: { request: Request; params: { 
 export default function EditPurchaseRequisitionRoute() {
   const { record, options } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
-  return <div className="hz-root space-y-5">
-    <div><Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Procurement" }, { label: "Purchase Requisitions", to: "/procurement/purchase-requisitions" }, { label: record.requisitionNumber, to: `/procurement/purchase-requisitions/${record.id}` }, { label: "Edit" }]} /><h1 className="mt-2 text-3xl font-bold">Edit {record.requisitionNumber}</h1></div>
-    {actionData?.success === false && <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{actionData.message}</div>}
-    <PurchaseRequisitionForm options={options} initial={record} submitLabel="Save Changes" />
-  </div>;
+  return (
+    <div className="hz-root space-y-5">
+      <div>
+        <Breadcrumb
+          items={[
+            { label: "Home", to: "/" },
+            { label: "Procurement" },
+            {
+              label: "Purchase Requisitions",
+              to: "/procurement/purchase-requisitions",
+            },
+            {
+              label: record.requisitionNumber,
+              to: `/procurement/purchase-requisitions/${record.id}`,
+            },
+            { label: "Edit" },
+          ]}
+        />
+        <h1 className="mt-2 text-3xl font-bold">Edit {record.requisitionNumber}</h1>
+      </div>
+      {actionData && (
+        <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {actionData.message}
+        </div>
+      )}
+      <PurchaseRequisitionForm
+        options={options}
+        initial={record}
+        submitLabel="Save Changes"
+      />
+    </div>
+  );
 }

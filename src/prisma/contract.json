@@ -1336,6 +1336,23 @@
               }
             ]
           },
+          "PurchaseRequestPriority": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "LOW",
+                "value": "LOW"
+              },
+              {
+                "name": "NORMAL",
+                "value": "NORMAL"
+              },
+              {
+                "name": "HIGH",
+                "value": "HIGH"
+              }
+            ]
+          },
           "PurchaseRequestStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -15532,6 +15549,20 @@
                   }
                 }
               },
+              "currencyId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "departmentId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": true,
                 "type": {
@@ -15539,8 +15570,22 @@
                   "kind": "scalar"
                 }
               },
+              "estimatedTotalCost": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "requestClassId": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -15693,11 +15738,23 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "currencyId": {
+                  "column": "currencyId"
+                },
+                "departmentId": {
+                  "column": "departmentId"
+                },
                 "description": {
                   "column": "description"
                 },
+                "estimatedTotalCost": {
+                  "column": "estimatedTotalCost"
+                },
                 "id": {
                   "column": "id"
+                },
+                "requestClassId": {
+                  "column": "requestClassId"
                 },
                 "requestDate": {
                   "column": "requestDate"
@@ -34453,15 +34510,39 @@
                     "precision": 3
                   }
                 },
+                "currencyId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "departmentId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "description": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "estimatedTotalCost": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "requestClassId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 },
                 "requestDate": {
                   "codecId": "pg/date-string@1",
@@ -39118,6 +39199,14 @@
                 "CANCELLED"
               ]
             },
+            "PurchaseRequestPriority": {
+              "kind": "valueSet",
+              "values": [
+                "LOW",
+                "NORMAL",
+                "HIGH"
+              ]
+            },
             "PurchaseRequestStatus": {
               "kind": "valueSet",
               "values": [
@@ -39274,7 +39363,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c1317e068eb369881a5cae078983d4aba1d54f1ff37e0c185a74a6083e2ef795"
+    "storageHash": "c93148f63491323a9c12979f6386e63fbb12d4b05d01807e4b9855e6e548b89f"
   },
   "execution": {
     "executionHash": "c12edf20ac8c7842faa4eb2cb95fd68b40de8b718a4b99a39c484b62cd79403d",

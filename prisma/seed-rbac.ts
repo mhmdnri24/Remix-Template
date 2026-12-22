@@ -123,7 +123,7 @@ const moduleDefinitions = [
   {
     code: "procurement.purchase_requisitions",
     name: "Purchase Requisitions",
-    actions: ["view", "create", "cancel"],
+    actions: ["view", "create", "cancel","approve","submit"],
   },
   {
     code: "procurement.purchase_orders",
