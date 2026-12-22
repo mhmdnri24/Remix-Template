@@ -113,24 +113,38 @@ export default [
       "routes/accounting/fiscal-years/edit/$id.tsx",
     ),
 
+    route(
+      "system/approval-workflows",
+      "routes/system/approval-workflows/index.tsx",
+    ),
+    route(
+      "system/approval-workflows/new",
+      "routes/system/approval-workflows/new/index.tsx",
+    ),
+    route(
+      "system/approval-workflows/edit/:id",
+      "routes/system/approval-workflows/edit/$id.tsx",
+    ),
+    route(
+      "system/approval-workflows/:id",
+      "routes/system/approval-workflows/detail/$id.tsx",
+    ),
 
-    route("system/approval-workflows", "routes/system/approval-workflows/index.tsx"),
-    route("system/approval-workflows/new", "routes/system/approval-workflows/new/index.tsx"),
-    route("system/approval-workflows/edit/:id", "routes/system/approval-workflows/edit/$id.tsx"),
-    route("system/approval-workflows/:id", "routes/system/approval-workflows/detail/$id.tsx"),
+    route("system/workgroups", "routes/system/workgroups/index.tsx"),
+    route("system/workgroups/new", "routes/system/workgroups/new/index.tsx"),
+    route("system/workgroups/:id", "routes/system/workgroups/edit/$id.tsx"),
 
     route(
-      "system/workgroups",
-      "routes/system/workgroups/index.tsx",
+      "system/approval-settings",
+      "routes/system/approval-settings/index.tsx",
     ),
+
     route(
-      "system/workgroups/new",
-      "routes/system/workgroups/new/index.tsx",
+      "system/approval-settings/edit/:id",
+      "routes/system/approval-settings/edit/$id.tsx",
     ),
-    route(
-      "system/workgroups/:id",
-      "routes/system/workgroups/edit/$id.tsx",
-    ),
+
+    route("my-work/approvals", "routes/my-work/approvals/index.tsx"),
 
     route("ui-kit", "routes/ui-kit.tsx"),
     // route("finance", "routes/finance.tsx"),

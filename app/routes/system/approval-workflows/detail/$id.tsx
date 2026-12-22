@@ -1,9 +1,15 @@
-import { useState, type ReactNode } from "react";
-import { Form, Link, useLoaderData, useActionData, useNavigation } from "react-router";
+import { useId, useState, type ReactNode } from "react";
 import {
-  Check, ChevronRight, GitBranch, Pencil, Plus, Save, Send, Trash2, UserRound, UsersRound,
-} from "lucide-react";
-import { Breadcrumb } from "~/components/horizon-ui-kit";
+  Form, useLoaderData, useActionData, useNavigate, useNavigation, useSubmit,
+} from "react-router";
+import { Check, ChevronRight, Send, UserRound, UsersRound } from "lucide-react";
+import { Button } from "~/components/horizon-ui-kit/components/Button";
+import { Avatar, ListItem, Panel } from "~/components/horizon-ui-kit/components/Containers";
+import { Badge, MessageStrip } from "~/components/horizon-ui-kit/components/Feedback";
+import { Input, Label, Select } from "~/components/horizon-ui-kit/components/Field";
+import { Icon } from "~/components/horizon-ui-kit/components/Icon";
+import { Breadcrumb, Tabs } from "~/components/horizon-ui-kit/components/Navigation";
+import { Dialog } from "~/components/horizon-ui-kit/components/Overlay";
 import { useCan } from "~/components/auth/Can";
 import { requirePermission } from "~/.server/session";
 import { getMap, mutateConfig, getApproverOptions } from "../approval-workflow.server";
@@ -45,20 +51,20 @@ type Step = ApprovalMapData["steps"][number];
 type Rule = Step["rules"][number];
 type Option = { id: string; label: string };
 type Selection = { stepId?: string; ruleId?: string; adding?: "step" | "rule" };
+type Pending = { title: string; message: string; values: Record<string, string> };
+type EditorProps = { canEdit: boolean; busy: boolean };
 
-const input =
-  "h-8 w-full min-w-0 rounded-sm border border-[#c3cbd3] bg-white px-2 text-[13px] text-[#1f2933] outline-none focus:border-[#027acc] focus:ring-2 focus:ring-[#027acc]/20 disabled:bg-[#f4f5f7]";
-const btn =
-  "inline-flex h-8 items-center gap-1.5 rounded-sm border border-[#c3cbd3] bg-white px-3 text-[13px] font-medium text-[#1f2933] hover:bg-[#eef6fc] focus-visible:ring-2 focus-visible:ring-[#027acc] disabled:opacity-50";
-const primary = `${btn} !border-[#027acc] !bg-[#027acc] !text-white hover:!bg-[#0268ad]`;
-const danger = `${btn} !text-[#b42318] hover:!bg-[#fef3f2]`;
+const grid = "grid gap-4 md:grid-cols-2";
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({ label, required, children }: {
+  label: string; required?: boolean; children: (id: string) => ReactNode;
+}) {
+  const id = useId();
   return (
-    <label className="grid items-center gap-1 sm:grid-cols-[130px_1fr]">
-      <span className="text-[13px] text-[#5f6b7a]">{label}</span>
-      {children}
-    </label>
+    <div>
+      <Label htmlFor={id} required={required}>{label}</Label>
+      {children(id)}
+    </div>
   );
 }
 
@@ -72,197 +78,208 @@ function Hidden({ values }: { values: Record<string, string> }) {
   );
 }
 
-function DeleteButton({ values, label, confirmText, busy }: {
-  values: Record<string, string>; label: string; confirmText: string; busy: boolean;
-}) {
+function SaveBar({ label, canEdit, busy }: EditorProps & { label: string }) {
+  if (!canEdit) return null;
   return (
-    <Form method="post" onSubmit={(e) => { if (!window.confirm(confirmText)) e.preventDefault(); }}>
-      <Hidden values={values} />
-      <button className={danger} disabled={busy} aria-label={label}>
-        <Trash2 size={14} /> {label}
-      </button>
-    </Form>
-  );
-}
-
-function StepEditor({ step, nextNumber, canEdit, busy }: {
-  step?: Step; nextNumber: number; canEdit: boolean; busy: boolean;
-}) {
-  return (
-    <Form method="post">
-      <Hidden values={{ intent: "step-save", stepId: step?.id ?? "" }} />
-      <fieldset disabled={!canEdit} className="grid gap-x-8 gap-y-3 xl:grid-cols-2">
-        <Field label="Step number">
-          <input className={input} name="stepNumber" type="number" min={1} required defaultValue={step?.stepNumber ?? nextNumber} />
-        </Field>
-        <Field label="Step name">
-          <input className={input} name="name" required maxLength={150} placeholder="Department Approval" defaultValue={step?.name} />
-        </Field>
-        <Field label="Approval mode">
-          <select className={input} name="approvalMode" defaultValue={step?.approvalMode ?? "ANY"}>
-            <option value="ANY">Any approver</option>
-            <option value="ALL">All approvers</option>
-          </select>
-        </Field>
-        <Field label="If no rule matches">
-          <select className={input} name="skipIfNoMatchingRule" defaultValue={String(step?.skipIfNoMatchingRule ?? false)}>
-            <option value="false">Do not skip</option>
-            <option value="true">Skip this step</option>
-          </select>
-        </Field>
-        <Field label="Status">
-          <select className={input} name="isActive" defaultValue={String(step?.isActive ?? true)}>
-            <option value="true">Active</option>
-            <option value="false">Inactive</option>
-          </select>
-        </Field>
-        <Field label="Description">
-          <input className={input} name="description" defaultValue={step?.description ?? ""} />
-        </Field>
-      </fieldset>
-      {canEdit && (
-        <div className="mt-4 flex justify-end">
-          <button className={primary} disabled={busy}><Save size={14} /> Save step</button>
-        </div>
-      )}
-    </Form>
-  );
-}
-
-function RuleSettings({ step, rule, canEdit, busy }: {
-  step: Step; rule?: Rule; canEdit: boolean; busy: boolean;
-}) {
-  const nextPriority = Math.max(0, ...step.rules.map((r) => r.priority)) + 1;
-  return (
-    <Form method="post">
-      <Hidden values={{ intent: "rule-save", stepId: step.id, ruleId: rule?.id ?? "" }} />
-      <fieldset disabled={!canEdit} className="grid gap-x-8 gap-y-3 xl:grid-cols-2">
-        <Field label="Rule name">
-          <input className={input} name="name" required maxLength={150} defaultValue={rule?.name} />
-        </Field>
-        <Field label="Priority">
-          <input className={input} name="priority" type="number" min={1} required defaultValue={rule?.priority ?? nextPriority} />
-        </Field>
-        <Field label="Rule type">
-          <select className={input} name="isDefault" defaultValue={String(rule?.isDefault ?? false)}>
-            <option value="false">Conditional</option>
-            <option value="true">Default rule</option>
-          </select>
-        </Field>
-        <Field label="Status">
-          <select className={input} name="isActive" defaultValue={String(rule?.isActive ?? true)}>
-            <option value="true">Active</option>
-            <option value="false">Inactive</option>
-          </select>
-        </Field>
-      </fieldset>
-      {canEdit && (
-        <div className="mt-4 flex justify-end">
-          <button className={primary} disabled={busy}><Save size={14} /> Save rule</button>
-        </div>
-      )}
-    </Form>
-  );
-}
-
-const conditionCols = "grid gap-2 lg:grid-cols-[1.3fr_1.2fr_1fr_1fr_150px] lg:items-center";
-const show = (v: unknown) => (v === null || v === undefined ? "" : JSON.stringify(v));
-
-function Conditions({ step, rule, canEdit, busy }: {
-  step: Step; rule: Rule; canEdit: boolean; busy: boolean;
-}) {
-  const base = { stepId: step.id, ruleId: rule.id };
-  const rows: (Rule["conditions"][number] | null)[] = canEdit ? [...rule.conditions, null] : rule.conditions;
-  return (
-    <div>
-      <div className={`${conditionCols} hidden border-b border-[#d8dde3] bg-[#f3f5f7] px-2 py-2 text-xs font-semibold text-[#5f6b7a] lg:grid`}>
-        <span>Field</span><span>Condition</span><span>Value</span><span>Value 2</span><span />
-      </div>
-      {rows.map((c) => (
-        <div key={c?.id ?? `new-${rule.conditions.length}`} className={`flex items-start gap-2 border-b border-[#e6e9ed] p-2 ${c ? "" : "bg-[#f7fbfe]"}`}>
-          <Form method="post" className={`${conditionCols} flex-1`}>
-            <Hidden values={{ ...base, intent: "condition-save", conditionId: c?.id ?? "" }} />
-            <input className={input} name="fieldCode" aria-label="Field" required disabled={!canEdit} placeholder="document.amount" defaultValue={c?.fieldCode} />
-            <select className={input} name="operator" aria-label="Condition" disabled={!canEdit} defaultValue={c?.operator ?? "EQUALS"}>
-              {OPERATORS.map((o) => <option key={o} value={o}>{o.replaceAll("_", " ")}</option>)}
-            </select>
-            <input className={input} name="value" aria-label="Value" disabled={!canEdit} placeholder='5000000 or "IT"' defaultValue={show(c?.value)} />
-            <input className={input} name="valueTo" aria-label="Value 2" disabled={!canEdit} placeholder="BETWEEN only" defaultValue={show(c?.valueTo)} />
-            {canEdit && (
-              <button className={c ? btn : primary} disabled={busy}>
-                {c ? <><Save size={14} /> Update</> : <><Plus size={14} /> Add</>}
-              </button>
-            )}
-          </Form>
-          {canEdit && (
-            <div className="w-24">
-              {c && <DeleteButton values={{ ...base, intent: "condition-delete", conditionId: c.id }} label="Delete" confirmText="Delete this condition?" busy={busy} />}
-            </div>
-          )}
-        </div>
-      ))}
-      <p className="px-2 pt-2 text-xs text-[#5f6b7a]">
-        All conditions must be true (AND). Put text in quotes; numbers need none.
-      </p>
+    <div className="mt-4 flex justify-end">
+      <Button type="submit" variant="emph" disabled={busy}>{label}</Button>
     </div>
   );
 }
 
-function Approvers({ step, rule, users, workgroups, canEdit, busy }: {
-  step: Step; rule: Rule; users: Option[]; workgroups: Option[]; canEdit: boolean; busy: boolean;
+function StepEditor({ step, nextNumber, canEdit, busy }: EditorProps & { step?: Step; nextNumber: number }) {
+  return (
+    <Form method="post">
+      <Hidden values={{ intent: "step-save", stepId: step?.id ?? "" }} />
+      <fieldset disabled={!canEdit} className={grid}>
+        <Field label="Step number" required>
+          {(id) => <Input id={id} name="stepNumber" type="number" min={1} required defaultValue={step?.stepNumber ?? nextNumber} />}
+        </Field>
+        <Field label="Step name" required>
+          {(id) => <Input id={id} name="name" required maxLength={150} placeholder="Department Approval" defaultValue={step?.name} />}
+        </Field>
+        <Field label="Approval mode">
+          {(id) => (
+            <Select id={id} name="approvalMode" defaultValue={step?.approvalMode ?? "ANY"}>
+              <option value="ANY">Any approver</option>
+              <option value="ALL">All approvers</option>
+            </Select>
+          )}
+        </Field>
+        <Field label="If no rule matches">
+          {(id) => (
+            <Select id={id} name="skipIfNoMatchingRule" defaultValue={String(step?.skipIfNoMatchingRule ?? false)}>
+              <option value="false">Do not skip</option>
+              <option value="true">Skip this step</option>
+            </Select>
+          )}
+        </Field>
+        <Field label="Status">
+          {(id) => (
+            <Select id={id} name="isActive" defaultValue={String(step?.isActive ?? true)}>
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </Select>
+          )}
+        </Field>
+        <Field label="Description">
+          {(id) => <Input id={id} name="description" defaultValue={step?.description ?? ""} />}
+        </Field>
+      </fieldset>
+      <SaveBar label="Save step" canEdit={canEdit} busy={busy} />
+    </Form>
+  );
+}
+
+function RuleSettings({ step, rule, canEdit, busy }: EditorProps & { step: Step; rule?: Rule }) {
+  const nextPriority = Math.max(0, ...step.rules.map((r) => r.priority)) + 1;
+  return (
+    <Form method="post">
+      <Hidden values={{ intent: "rule-save", stepId: step.id, ruleId: rule?.id ?? "" }} />
+      <fieldset disabled={!canEdit} className={grid}>
+        <Field label="Rule name" required>
+          {(id) => <Input id={id} name="name" required maxLength={150} defaultValue={rule?.name} />}
+        </Field>
+        <Field label="Priority" required>
+          {(id) => <Input id={id} name="priority" type="number" min={1} required defaultValue={rule?.priority ?? nextPriority} />}
+        </Field>
+        <Field label="Rule type">
+          {(id) => (
+            <Select id={id} name="isDefault" defaultValue={String(rule?.isDefault ?? false)}>
+              <option value="false">Conditional</option>
+              <option value="true">Default rule</option>
+            </Select>
+          )}
+        </Field>
+        <Field label="Status">
+          {(id) => (
+            <Select id={id} name="isActive" defaultValue={String(rule?.isActive ?? true)}>
+              <option value="true">Active</option>
+              <option value="false">Inactive</option>
+            </Select>
+          )}
+        </Field>
+      </fieldset>
+      <SaveBar label="Save rule" canEdit={canEdit} busy={busy} />
+    </Form>
+  );
+}
+
+const show = (v: unknown) => (v === null || v === undefined ? "" : JSON.stringify(v));
+
+function Conditions({ step, rule, canEdit, busy, onDelete }: EditorProps & {
+  step: Step; rule: Rule; onDelete: (p: Pending) => void;
 }) {
-  const [type, setType] = useState<"USER" | "WORKGROUP">("USER");
+  const base = { stepId: step.id, ruleId: rule.id };
+  const rows: (Rule["conditions"][number] | null)[] = canEdit ? [...rule.conditions, null] : rule.conditions;
+  return (
+    <div className="space-y-3">
+      <MessageStrip tone="info">
+        All conditions must be true (AND). Put text in quotes; numbers need none.
+      </MessageStrip>
+      {rows.map((c) => (
+        <Form key={c?.id ?? `new-${rule.conditions.length}`} method="post" className="border-b border-[#e5e8eb] pb-3">
+          <Hidden values={{ ...base, intent: "condition-save", conditionId: c?.id ?? "" }} />
+          <fieldset disabled={!canEdit} className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+            <Field label="Field" required>
+              {(id) => <Input id={id} name="fieldCode" required placeholder="document.amount" defaultValue={c?.fieldCode} />}
+            </Field>
+            <Field label="Condition">
+              {(id) => (
+                <Select id={id} name="operator" defaultValue={c?.operator ?? "EQUALS"}>
+                  {OPERATORS.map((o) => <option key={o} value={o}>{o.replaceAll("_", " ")}</option>)}
+                </Select>
+              )}
+            </Field>
+            <Field label="Value">
+              {(id) => <Input id={id} name="value" placeholder='5000000 or "IT"' defaultValue={show(c?.value)} />}
+            </Field>
+            <Field label="Value 2">
+              {(id) => <Input id={id} name="valueTo" placeholder="BETWEEN only" defaultValue={show(c?.valueTo)} />}
+            </Field>
+          </fieldset>
+          {canEdit && (
+            <div className="mt-2 flex justify-end gap-2">
+              {c && (
+                <Button
+                  type="button" small variant="reject" disabled={busy}
+                  onClick={() => onDelete({ title: "Delete condition", message: `Delete the condition on ${c.fieldCode}?`, values: { ...base, intent: "condition-delete", conditionId: c.id } })}
+                >
+                  <Icon name="delete" /> Delete
+                </Button>
+              )}
+              <Button type="submit" small variant={c ? undefined : "emph"} disabled={busy}>
+                <Icon name={c ? "edit" : "add"} /> {c ? "Update" : "Add condition"}
+              </Button>
+            </div>
+          )}
+        </Form>
+      ))}
+    </div>
+  );
+}
+
+function Approvers({ step, rule, users, workgroups, canEdit, busy, onDelete }: EditorProps & {
+  step: Step; rule: Rule; users: Option[]; workgroups: Option[]; onDelete: (p: Pending) => void;
+}) {
+  const [type, setType] = useState("USER");
   const base = { stepId: step.id, ruleId: rule.id };
   const isUser = type === "USER";
   return (
     <div>
       {rule.approvers.length === 0 && (
-        <p className="p-4 text-center text-[13px] text-[#5f6b7a]">No approvers yet. Add a user or a workgroup.</p>
+        <MessageStrip tone="warn">No approvers yet. Add a user or a workgroup.</MessageStrip>
       )}
       {rule.approvers.map((a) => (
-        <div key={a.id} className="flex flex-wrap items-center gap-3 border-b border-[#e6e9ed] px-2 py-2">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-[#e5f2fb] text-[#027acc]">
-            {a.approverType === "USER" ? <UserRound size={15} /> : <UsersRound size={15} />}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[13px] font-semibold">{a.label}</span>
-            <span className="text-xs text-[#5f6b7a]">
-              {a.approverType === "USER" ? "User" : `Workgroup, ${a.workgroupMode === "ALL_MEMBERS" ? "all members" : "any member"}`}
-            </span>
-          </span>
+        <div key={a.id} className="flex flex-wrap items-center gap-3 border-b border-[#e5e8eb] py-2">
+          {a.approverType === "USER" ? <UserRound size={18} /> : <UsersRound size={18} />}
+          <span className="min-w-0 flex-1 font-semibold">{a.label}</span>
+          <Badge tone="info">
+            {a.approverType === "USER" ? "User" : a.workgroupMode === "ALL_MEMBERS" ? "All members" : "Any member"}
+          </Badge>
           {canEdit && (
-            <DeleteButton values={{ ...base, intent: "approver-delete", approverId: a.id }} label="Remove" confirmText={`Remove ${a.label}?`} busy={busy} />
+            <Button
+              type="button" small variant="reject" disabled={busy}
+              onClick={() => onDelete({ title: "Remove approver", message: `Remove ${a.label}?`, values: { ...base, intent: "approver-delete", approverId: a.id } })}
+            >
+              <Icon name="delete" /> Remove
+            </Button>
           )}
         </div>
       ))}
       {canEdit && (
-        <Form method="post" key={rule.approvers.length} className="mt-3 grid gap-3 bg-[#f7fbfe] p-3 xl:grid-cols-2">
+        <Form method="post" key={rule.approvers.length} className="mt-4">
           <Hidden values={{ ...base, intent: "approver-add" }} />
-          <Field label="Approver type">
-            <select className={input} name="approverType" value={type} onChange={(e) => setType(e.target.value as "USER" | "WORKGROUP")}>
-              <option value="USER">User</option>
-              <option value="WORKGROUP">Workgroup</option>
-            </select>
-          </Field>
-          <Field label={isUser ? "User" : "Workgroup"}>
-            <select key={type} className={input} name={isUser ? "userId" : "workgroupId"} required>
-              <option value="">Select…</option>
-              {(isUser ? users : workgroups).map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-            </select>
-          </Field>
-          {isUser ? (
-            <input type="hidden" name="workgroupMode" value="ANY_MEMBER" />
-          ) : (
-            <Field label="Who approves">
-              <select className={input} name="workgroupMode">
-                <option value="ANY_MEMBER">Any member</option>
-                <option value="ALL_MEMBERS">All members</option>
-              </select>
+          {isUser && <Hidden values={{ workgroupMode: "ANY_MEMBER" }} />}
+          <div className={grid}>
+            <Field label="Approver type" required>
+              {(id) => (
+                <Select id={id} name="approverType" value={type} onChange={(e: { target: { value: string } }) => setType(e.target.value)}>
+                  <option value="USER">User</option>
+                  <option value="WORKGROUP">Workgroup</option>
+                </Select>
+              )}
             </Field>
-          )}
-          <div className="flex justify-end xl:col-start-2">
-            <button className={primary} disabled={busy}><Plus size={14} /> Add approver</button>
+            <Field key={type} label={isUser ? "User" : "Workgroup"} required>
+              {(id) => (
+                <Select id={id} name={isUser ? "userId" : "workgroupId"} required>
+                  <option value="">Select…</option>
+                  {(isUser ? users : workgroups).map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+                </Select>
+              )}
+            </Field>
+            {!isUser && (
+              <Field label="Who approves">
+                {(id) => (
+                  <Select id={id} name="workgroupMode">
+                    <option value="ANY_MEMBER">Any member</option>
+                    <option value="ALL_MEMBERS">All members</option>
+                  </Select>
+                )}
+              </Field>
+            )}
           </div>
+          <SaveBar label="Add approver" canEdit={canEdit} busy={busy} />
         </Form>
       )}
     </div>
@@ -275,16 +292,30 @@ export default function ApprovalMapDetail() {
   const { users, workgroups } = data.options;
   const result = useActionData<typeof action>();
   const busy = useNavigation().state !== "idle";
+  const navigate = useNavigate();
+  const submit = useSubmit();
   const { can } = useCan();
   const canEdit = can("system.approval_workflows:update");
   const [sel, setSel] = useState<Selection>({});
-  const [tab, setTab] = useState<"conditions" | "approvers" | "settings">("conditions");
+  const [tab, setTab] = useState("conditions");
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [dismissed, setDismissed] = useState<unknown>(null);
 
   const addingStep = canEdit && (sel.adding === "step" || map.steps.length === 0);
   const step = addingStep ? undefined : (map.steps.find((s) => s.id === sel.stepId) ?? map.steps[0]);
   const rule = step?.rules.find((r) => r.id === sel.ruleId);
   const addingRule = canEdit && sel.adding === "rule" && !!step;
   const nextNumber = Math.max(0, ...map.steps.map((s) => s.stepNumber)) + 1;
+
+  const title = addingStep
+    ? "New step"
+    : addingRule
+      ? `New rule in ${step?.name}`
+      : rule
+        ? `${step?.name} / ${rule.name}`
+        : step
+          ? `Step ${step.stepNumber}: ${step.name}`
+          : "Approval steps";
 
   const summary = [
     ["Map code", map.code],
@@ -294,153 +325,154 @@ export default function ApprovalMapDetail() {
     ["Description", map.description || "-"],
   ];
 
-  const treeItem = (active: boolean) =>
-    `flex w-full items-center gap-2 border-l-[3px] px-3 py-2 text-left text-[13px] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#027acc] ${
-      active ? "border-[#027acc] bg-[#e5f2fb] font-semibold" : "border-transparent hover:bg-[#f3f5f7]"
-    }`;
-
   return (
-    <div className="hz-root space-y-3 text-[#1f2933]">
-      <Breadcrumb
-        items={[
-          { label: "Home", to: "/" },
-          { label: "System" },
-          { label: "Approval Workflows", to: "/system/approval-workflows" },
-          { label: map.code },
-        ]}
-      />
-
-      <header className="overflow-hidden border border-[#d8dde3] bg-white">
-        <div className="flex flex-wrap items-center gap-3 border-b border-[#d8dde3] border-t-4 border-t-[#027acc] px-4 py-3">
-          <h1 className="text-xl font-semibold">{map.name}</h1>
-          <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${map.isActive ? "bg-[#e3f5e8] text-[#1b6e35]" : "bg-[#eceff2] text-[#5f6b7a]"}`}>
-            {map.isActive ? "Active" : "Inactive"}
-          </span>
-          <div className="ml-auto flex gap-2">
-            {canEdit && (
-              <>
-                <Link to={`/system/approval-workflows/edit/${map.id}`} className={btn}>
-                  <Pencil size={14} /> Edit map
-                </Link>
-                <button type="button" className={primary} onClick={() => setSel({ adding: "step" })}>
-                  <Plus size={14} /> Add step
-                </button>
-              </>
-            )}
-          </div>
+    <div className="hz-root space-y-4">
+      <div>
+        <Breadcrumb
+          items={[
+            { label: "Home", to: "/" },
+            { label: "System" },
+            { label: "Approval Workflows", to: "/system/approval-workflows" },
+            { label: map.code },
+          ]}
+        />
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <h1 className="m-0 text-3xl font-bold">{map.name}</h1>
+          <Badge tone={map.isActive ? "ok" : "none"}>{map.isActive ? "Active" : "Inactive"}</Badge>
+          {canEdit && (
+            <div className="ml-auto flex gap-2">
+              <Button type="button" onClick={() => navigate(`/system/approval-workflows/edit/${map.id}`)}>
+                <Icon name="edit" /> Edit map
+              </Button>
+              <Button type="button" variant="emph" onClick={() => setSel({ adding: "step" })}>
+                <Icon name="add" /> Add step
+              </Button>
+            </div>
+          )}
         </div>
-        <dl className="grid gap-x-8 gap-y-2 px-4 py-3 text-[13px] md:grid-cols-2 xl:grid-cols-3">
+      </div>
+
+      {result && dismissed !== result && (
+        <MessageStrip tone={result.success ? "ok" : "err"} onClose={() => setDismissed(result)}>
+          {result.message}
+        </MessageStrip>
+      )}
+
+      <Panel title="General information">
+        <dl className="grid gap-4 md:grid-cols-3 xl:grid-cols-5">
           {summary.map(([label, value]) => (
-            <div key={label} className="grid grid-cols-[120px_1fr] border-b border-dotted border-[#d8dde3] pb-1">
-              <dt className="text-[#5f6b7a]">{label}</dt>
-              <dd className="font-medium">{value}</dd>
+            <div key={label}>
+              <dt className="text-xs text-[#556b82]">{label}</dt>
+              <dd className="font-semibold text-[#1d2d3e]">{value}</dd>
             </div>
           ))}
         </dl>
-        {/* Alur approval */}
-        <div className="flex items-center gap-2 overflow-x-auto border-t border-[#d8dde3] bg-[#14344f] px-4 py-3 text-[13px] text-white">
-          <span className="flex shrink-0 items-center gap-1.5"><Send size={14} /> Submitted</span>
+        <div className="mt-4 flex items-center gap-2 overflow-x-auto border-t border-[#e5e8eb] pt-4">
+          <span className="flex shrink-0 items-center gap-1"><Send size={15} /> Submitted</span>
           {map.steps.filter((s) => s.isActive).map((s) => (
             <div key={s.id} className="flex shrink-0 items-center gap-2">
-              <ChevronRight size={16} className="opacity-60" />
-              <button
-                type="button"
-                onClick={() => setSel({ stepId: s.id })}
-                className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-3 ${step?.id === s.id ? "bg-white text-[#14344f]" : "bg-white/15 hover:bg-white/25"}`}
-              >
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-[#027acc] text-xs font-bold text-white">{s.stepNumber}</span>
-                {s.name}
-              </button>
+              <ChevronRight size={16} />
+              <Button type="button" small variant={step?.id === s.id ? "emph" : undefined} onClick={() => setSel({ stepId: s.id })}>
+                {s.stepNumber}. {s.name}
+              </Button>
             </div>
           ))}
-          <ChevronRight size={16} className="shrink-0 opacity-60" />
-          <span className="flex shrink-0 items-center gap-1.5 text-[#8fe3a7]"><Check size={15} /> Approved</span>
+          <ChevronRight size={16} className="shrink-0" />
+          <span className="flex shrink-0 items-center gap-1 text-green-700"><Check size={15} /> Approved</span>
         </div>
-      </header>
+      </Panel>
 
-      {result && (
-        <p role="status" className={`border-l-4 px-3 py-2 text-[13px] ${result.success ? "border-[#1b6e35] bg-[#e3f5e8]" : "border-[#b42318] bg-[#fef3f2]"}`}>
-          {result.message}
-        </p>
-      )}
-
-      <div className="grid items-start gap-3 lg:grid-cols-[270px_minmax(0,1fr)]">
-        <nav aria-label="Steps and rules" className="border border-[#d8dde3] bg-white py-1">
-          <p className="flex items-center gap-2 border-b border-[#d8dde3] px-3 py-2 text-[13px] font-semibold">
-            <GitBranch size={15} className="text-[#027acc]" /> Steps and rules
-          </p>
-          {map.steps.length === 0 && <p className="px-3 py-3 text-xs text-[#5f6b7a]">No steps yet.</p>}
-          {map.steps.map((s) => (
-            <div key={s.id}>
-              <button type="button" className={treeItem(step?.id === s.id && !rule && !addingRule)} onClick={() => setSel({ stepId: s.id })}>
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-[#14344f] text-[11px] text-white">{s.stepNumber}</span>
-                {s.name}
-              </button>
-              <div className="ml-5 border-l border-[#d8dde3]">
-                {s.rules.map((r) => (
-                  <button type="button" key={r.id} className={treeItem(rule?.id === r.id && !addingRule)} onClick={() => setSel({ stepId: s.id, ruleId: r.id })}>
-                    {r.name}
-                    <span className="ml-auto text-xs font-normal text-[#5f6b7a]">{r.approvers.length} appr.</span>
-                  </button>
-                ))}
-                {canEdit && (
-                  <button type="button" className="flex items-center gap-1 px-4 py-1.5 text-xs text-[#027acc] hover:underline" onClick={() => setSel({ stepId: s.id, adding: "rule" })}>
-                    <Plus size={12} /> Add rule
-                  </button>
-                )}
+      <div className="grid items-start gap-4 lg:grid-cols-[290px_minmax(0,1fr)]">
+        <Panel title="Steps and rules">
+          <div className="-m-4">
+            {map.steps.length === 0 && <p className="p-4 text-sm text-[#556b82]">No steps yet.</p>}
+            {map.steps.map((s) => (
+              <div key={s.id}>
+                <ListItem selected={step?.id === s.id && !rule && !addingRule} onClick={() => setSel({ stepId: s.id })}>
+                  <Avatar initials={String(s.stepNumber)} title={s.name} />
+                  <span className="font-semibold">{s.name}</span>
+                </ListItem>
+                <div className="pl-8">
+                  {s.rules.map((r) => (
+                    <ListItem key={r.id} selected={rule?.id === r.id && !addingRule} onClick={() => setSel({ stepId: s.id, ruleId: r.id })}>
+                      <span className="flex-1">{r.name}</span>
+                      <Badge tone={r.approvers.length ? "info" : "warn"}>{r.approvers.length}</Badge>
+                    </ListItem>
+                  ))}
+                  {canEdit && (
+                    <div className="py-2">
+                      <Button type="button" small variant="ghost" onClick={() => setSel({ stepId: s.id, adding: "rule" })}>
+                        <Icon name="add" /> Add rule
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-        </nav>
-
-        <section className="min-w-0 border border-[#d8dde3] bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d8dde3] bg-[#f3f5f7] px-4 py-2">
-            <h2 className="text-sm font-semibold">
-              {addingStep ? "New step" : addingRule ? `New rule in ${step?.name}` : rule ? `${step?.name} / ${rule.name}` : `Step ${step?.stepNumber}: ${step?.name}`}
-            </h2>
-            {canEdit && step && !addingRule && (
-              rule ? (
-                <DeleteButton key={rule.id} values={{ intent: "rule-delete", stepId: step.id, ruleId: rule.id }} label="Delete rule" confirmText={`Delete rule "${rule.name}"?`} busy={busy} />
-              ) : (
-                <DeleteButton key={step.id} values={{ intent: "step-delete", stepId: step.id }} label="Delete step" confirmText={`Delete step "${step.name}" and all its rules?`} busy={busy} />
-              )
-            )}
+            ))}
           </div>
+        </Panel>
 
-          {rule && !addingRule && (
-            <div role="tablist" className="flex border-b border-[#d8dde3] px-2">
-              {([
-                ["conditions", `Conditions (${rule.conditions.length})`],
-                ["approvers", `Approvers (${rule.approvers.length})`],
-                ["settings", "Rule settings"],
-              ] as const).map(([key, label]) => (
-                <button type="button" role="tab" aria-selected={tab === key} key={key} onClick={() => setTab(key)}
-                  className={`border-b-[3px] px-4 py-2 text-[13px] ${tab === key ? "border-[#027acc] font-semibold text-[#027acc]" : "border-transparent text-[#5f6b7a]"}`}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
+        <div className="min-w-0">
+          <Panel title={title}>
+            {canEdit && step && !addingRule && (
+              <div className="mb-3 flex justify-end">
+                <Button
+                  type="button" small variant="reject" disabled={busy}
+                  onClick={() => setPending(
+                    rule
+                      ? { title: "Delete rule", message: `Delete rule "${rule.name}"?`, values: { intent: "rule-delete", stepId: step.id, ruleId: rule.id } }
+                      : { title: "Delete step", message: `Delete step "${step.name}" and all its rules?`, values: { intent: "step-delete", stepId: step.id } },
+                  )}
+                >
+                  <Icon name="delete" /> {rule ? "Delete rule" : "Delete step"}
+                </Button>
+              </div>
+            )}
 
-          <div className="p-4">
+            {rule && !addingRule && (
+              <div className="mb-4">
+                <Tabs
+                  tabs={[
+                    { id: "conditions", label: `Conditions (${rule.conditions.length})` },
+                    { id: "approvers", label: `Approvers (${rule.approvers.length})` },
+                    { id: "settings", label: "Rule settings" },
+                  ]}
+                  activeId={tab}
+                  onChange={setTab}
+                />
+              </div>
+            )}
+
             {addingStep ? (
               <StepEditor key={`new-${map.steps.length}`} nextNumber={nextNumber} canEdit={canEdit} busy={busy} />
             ) : !step ? (
-              <p className="text-[13px] text-[#5f6b7a]">This map has no approval steps.</p>
+              <p className="text-sm text-[#556b82]">This map has no approval steps.</p>
             ) : addingRule ? (
               <RuleSettings key={`new-${step.id}-${step.rules.length}`} step={step} canEdit={canEdit} busy={busy} />
             ) : !rule ? (
               <StepEditor key={step.id} step={step} nextNumber={nextNumber} canEdit={canEdit} busy={busy} />
             ) : tab === "conditions" ? (
-              <Conditions key={rule.id} step={step} rule={rule} canEdit={canEdit} busy={busy} />
+              <Conditions key={rule.id} step={step} rule={rule} canEdit={canEdit} busy={busy} onDelete={setPending} />
             ) : tab === "approvers" ? (
-              <Approvers key={rule.id} step={step} rule={rule} users={users} workgroups={workgroups} canEdit={canEdit} busy={busy} />
+              <Approvers key={rule.id} step={step} rule={rule} users={users} workgroups={workgroups} canEdit={canEdit} busy={busy} onDelete={setPending} />
             ) : (
               <RuleSettings key={rule.id} step={step} rule={rule} canEdit={canEdit} busy={busy} />
             )}
-          </div>
-        </section>
+          </Panel>
+        </div>
       </div>
+
+      <Dialog
+        open={pending !== null}
+        title={pending?.title ?? ""}
+        onClose={() => setPending(null)}
+        onConfirm={() => {
+          if (pending) submit(pending.values, { method: "post" });
+          setPending(null);
+        }}
+      >
+        {pending?.message}
+      </Dialog>
     </div>
   );
 }
