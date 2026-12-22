@@ -36,8 +36,7 @@ type NormalizedLine = {
 };
 export type PurchaseRequestInput = {
   requestDate: string;
-  requiredDate: string;
-  branchId: string | null;
+  requiredDate: string;  
   costCenterId: string | null;
   departmentId: string | null;
   requestClassId: string | null;
@@ -154,17 +153,7 @@ async function validateRelations(
   companyId: string,
   input: PurchaseRequestInput,
 ) {
-  if (input.branchId) {
-    const branch = await p.Branch.where({
-      id: input.branchId,
-      companyId,
-      isActive: true,
-    }).first();
-    if (!branch)
-      throw new PurchaseRequestError(
-        "Branch tidak ditemukan atau bukan milik company aktif.",
-      );
-  }
+   
   if (input.departmentId) {
     const department = await p.Department.where({ id: input.departmentId, companyId, isActive: true }).first();
     if (!department) throw new PurchaseRequestError("Department tidak ditemukan, tidak aktif, atau bukan milik company aktif.");
@@ -279,9 +268,13 @@ export async function listPurchaseRequests(companyId: string) {
         requester: row.requestedById
           ? (userMap.get(row.requestedById)?.fullName ?? "—")
           : "—",
-        branch: row.branchId
-          ? (branchMap.get(row.branchId)?.branchName ?? "—")
-          : "—",
+        branch: [
+  ...new Set(
+    requestLines
+      .map((line) => branchMap.get(line?.branchId ?? "")?.branchName)
+      .filter(Boolean),
+  ),
+].join(", ") || "—",
         costCenter: row.costCenterId ? (centerMap.get(row.costCenterId)?.costCenterName ?? "—") : "—",
         departmentId: row.departmentId ?? null,
         department: row.departmentId ? (departmentMap.get(row.departmentId)?.departmentName ?? "—") : "—",
@@ -325,10 +318,12 @@ export async function getPurchaseRequest(companyId: string, id: string) {
   const warehouses = await p.Warehouse.where({}).all();
   const links = await p.PurchaseRequisitionRequestLine.where((l) => l.requestLineId.in(lines.map((x) => x.id))).all();
   const reqLines = await p.PurchaseRequisitionLine.where((l) => l.id.in(links.map((x) => x.requisitionLineId))).all();
-  const reqs = await p.PurchaseRequisition.where((r) => r.id.in(reqLines.map((x) => x.purchaseRequisitionId))).all();
+  const reqs = await p.PurchaseRequisition.where((r) =>
+  r.id.in(reqLines.map((x) => x.requisitionId))
+).all();
   const allocations = links.map((link) => {
     const reqLine = reqLines.find((x) => x.id === link.requisitionLineId)!;
-    const req = reqs.find((x) => x.id === reqLine.purchaseRequisitionId)!;
+    const req = reqs.find((x) => x.id === reqLine.requisitionId)!;
     return {
       id: link.id,
       requestLineId: link.requestLineId,
@@ -351,8 +346,7 @@ export async function getPurchaseRequest(companyId: string, id: string) {
     requester: row.requestedById
       ? (users.find((x) => x.id === row.requestedById)?.fullName ?? "—")
       : "—",
-    branchId: row.branchId,
-    branch: branches.find((x) => x.id === row.branchId)?.branchName ?? "—",
+    
     costCenterId: row.costCenterId,
     costCenter: centers.find((x) => x.id === row.costCenterId)?.costCenterName ?? "—",
     departmentId: row.departmentId ?? null,
@@ -446,7 +440,7 @@ export async function createPurchaseRequest(
       requestDate: normalized.requestDate,
       requiredDate: normalized.requiredDate,
       requestedById: userId,
-      branchId: input.branchId,
+      
       costCenterId: input.costCenterId,
       departmentId: input.departmentId,
       requestClassId: input.requestClassId,
@@ -503,7 +497,7 @@ export async function updatePurchaseRequest(
     await tx.orm.public.PurchaseRequest.where({ id, companyId }).updateFirst({
       requestDate: normalized.requestDate,
       requiredDate: normalized.requiredDate,
-      branchId: input.branchId,
+       
       costCenterId: input.costCenterId,
       departmentId: input.departmentId,
       requestClassId: input.requestClassId,
@@ -662,7 +656,7 @@ export async function submitPurchaseRequest(
     documentType: DOCUMENT_TYPE,
     documentId: id,
     adapter: approvalAdapter,
-    requireApprover: true,
+    
   });
   if (!result.success) {
     // Pulihkan dokumen bila cycle sudah dibuat tetapi update status sebelumnya gagal.

@@ -175,7 +175,7 @@ export default function PurchaseRequestDetailRoute() {
             {ro("Requester", record.requester)}
           </>,
           <>
-            {ro("Branch", record.branch)}
+             
             {ro("Cost Center", record.costCenter)}
             {ro("Department", record.department)}
             {ro("Request Class ID", record.requestClassId)}

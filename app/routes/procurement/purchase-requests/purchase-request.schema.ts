@@ -46,7 +46,7 @@ export function parsePurchaseRequestForm(formData: FormData):
     success: true,
     data: {
       ...parsed.data,
-      branchId: parsed.data.branchId || null,
+       
       costCenterId: parsed.data.costCenterId || null,
       departmentId: parsed.data.departmentId || null,
       requestClassId: parsed.data.requestClassId || null,

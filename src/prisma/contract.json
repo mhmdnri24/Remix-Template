@@ -128,10 +128,6 @@
       "model": "MenuPermission",
       "namespace": "public"
     },
-    "QuotationComparisonLine": {
-      "model": "QuotationComparisonLine",
-      "namespace": "public"
-    },
     "VendorPayment": {
       "model": "VendorPayment",
       "namespace": "public"
@@ -280,6 +276,22 @@
       "model": "PurchaseRequest",
       "namespace": "public"
     },
+    "purchase_requisition_awards": {
+      "model": "PurchaseRequisitionAward",
+      "namespace": "public"
+    },
+    "purchase_requisition_bidding_vendors": {
+      "model": "PurchaseRequisitionBiddingVendor",
+      "namespace": "public"
+    },
+    "purchase_requisition_direct_purchase_lines": {
+      "model": "PurchaseRequisitionDirectPurchaseLine",
+      "namespace": "public"
+    },
+    "purchase_requisition_direct_purchases": {
+      "model": "PurchaseRequisitionDirectPurchase",
+      "namespace": "public"
+    },
     "purchase_requisition_lines": {
       "model": "PurchaseRequisitionLine",
       "namespace": "public"
@@ -298,6 +310,10 @@
     },
     "purchase_returns": {
       "model": "PurchaseReturn",
+      "namespace": "public"
+    },
+    "quotation_comparison_lines": {
+      "model": "QuotationComparisonLine",
       "namespace": "public"
     },
     "quotation_comparisons": {
@@ -1379,6 +1395,57 @@
               {
                 "name": "CANCELLED",
                 "value": "CANCELLED"
+              }
+            ]
+          },
+          "PurchaseRequisitionBiddingVendorStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "INVITED",
+                "value": "INVITED"
+              },
+              {
+                "name": "QUOTATION_RECEIVED",
+                "value": "QUOTATION_RECEIVED"
+              },
+              {
+                "name": "DECLINED",
+                "value": "DECLINED"
+              },
+              {
+                "name": "CANCELLED",
+                "value": "CANCELLED"
+              }
+            ]
+          },
+          "PurchaseRequisitionDirectPurchaseStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "DRAFT",
+                "value": "DRAFT"
+              },
+              {
+                "name": "CONFIRMED",
+                "value": "CONFIRMED"
+              },
+              {
+                "name": "CANCELLED",
+                "value": "CANCELLED"
+              }
+            ]
+          },
+          "PurchaseRequisitionSourcingMethod": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "BIDDING",
+                "value": "BIDDING"
+              },
+              {
+                "name": "DIRECT_PURCHASE",
+                "value": "DIRECT_PURCHASE"
               }
             ]
           },
@@ -6734,66 +6801,6 @@
                   "namespace": "public"
                 }
               },
-              "purchaseOrders": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "branchId"
-                  ]
-                },
-                "to": {
-                  "model": "PurchaseOrder",
-                  "namespace": "public"
-                }
-              },
-              "purchaseReceipts": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "branchId"
-                  ]
-                },
-                "to": {
-                  "model": "PurchaseReceipt",
-                  "namespace": "public"
-                }
-              },
-              "purchaseRequests": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "branchId"
-                  ]
-                },
-                "to": {
-                  "model": "PurchaseRequest",
-                  "namespace": "public"
-                }
-              },
-              "purchaseRequisitions": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "branchId"
-                  ]
-                },
-                "to": {
-                  "model": "PurchaseRequisition",
-                  "namespace": "public"
-                }
-              },
               "purchaseReturns": {
                 "cardinality": "1:N",
                 "on": {
@@ -6806,6 +6813,21 @@
                 },
                 "to": {
                   "model": "PurchaseReturn",
+                  "namespace": "public"
+                }
+              },
+              "receiptLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "branchId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseReceiptLine",
                   "namespace": "public"
                 }
               },
@@ -8159,21 +8181,6 @@
                   "namespace": "public"
                 }
               },
-              "rfqs": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "companyId"
-                  ]
-                },
-                "to": {
-                  "model": "RequestForQuotation",
-                  "namespace": "public"
-                }
-              },
               "roles": {
                 "cardinality": "1:N",
                 "on": {
@@ -8645,6 +8652,21 @@
                   "namespace": "public"
                 }
               },
+              "directPurchases": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "currencyId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionDirectPurchase",
+                  "namespace": "public"
+                }
+              },
               "exchangeRatesFrom": {
                 "cardinality": "1:N",
                 "on": {
@@ -8690,6 +8712,21 @@
                   "namespace": "public"
                 }
               },
+              "purchaseAwards": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "currencyId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionAward",
+                  "namespace": "public"
+                }
+              },
               "purchaseOrders": {
                 "cardinality": "1:N",
                 "on": {
@@ -8702,6 +8739,21 @@
                 },
                 "to": {
                   "model": "PurchaseOrder",
+                  "namespace": "public"
+                }
+              },
+              "purchaseRequisitions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "currencyId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisition",
                   "namespace": "public"
                 }
               },
@@ -11112,21 +11164,6 @@
                 },
                 "to": {
                   "model": "PurchaseReturnLine",
-                  "namespace": "public"
-                }
-              },
-              "rfqLines": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "inventoryItemId"
-                  ]
-                },
-                "to": {
-                  "model": "RequestForQuotationLine",
                   "namespace": "public"
                 }
               },
@@ -13657,7 +13694,7 @@
                   "kind": "scalar"
                 }
               },
-              "branchId": {
+              "awardId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/uuid@1",
@@ -13702,6 +13739,13 @@
                   "kind": "scalar"
                 }
               },
+              "directPurchaseId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "discountTotal": {
                 "nullable": false,
                 "type": {
@@ -13724,6 +13768,13 @@
                 }
               },
               "freightAmount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "freightTotal": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/numeric-bignumber@1",
@@ -13825,20 +13876,6 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
-              },
-              "vendorQuotationId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
-              "warehouseId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
               }
             },
             "relations": {
@@ -13857,19 +13894,19 @@
                   "namespace": "public"
                 }
               },
-              "branch": {
+              "award": {
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
                   "localFields": [
-                    "branchId"
+                    "awardId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "Branch",
+                  "model": "PurchaseRequisitionAward",
                   "namespace": "public"
                 }
               },
@@ -13918,6 +13955,22 @@
                 },
                 "to": {
                   "model": "Currency",
+                  "namespace": "public"
+                }
+              },
+              "directPurchase": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "directPurchaseId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionDirectPurchase",
                   "namespace": "public"
                 }
               },
@@ -14013,38 +14066,6 @@
                   "model": "Vendor",
                   "namespace": "public"
                 }
-              },
-              "vendorQuotation": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "vendorQuotationId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "VendorQuotation",
-                  "namespace": "public"
-                }
-              },
-              "warehouse": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "warehouseId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Warehouse",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
@@ -14055,8 +14076,8 @@
                 "approvedById": {
                   "column": "approvedById"
                 },
-                "branchId": {
-                  "column": "branchId"
+                "awardId": {
+                  "column": "awardId"
                 },
                 "companyId": {
                   "column": "companyId"
@@ -14073,6 +14094,9 @@
                 "description": {
                   "column": "description"
                 },
+                "directPurchaseId": {
+                  "column": "directPurchaseId"
+                },
                 "discountTotal": {
                   "column": "discountTotal"
                 },
@@ -14084,6 +14108,9 @@
                 },
                 "freightAmount": {
                   "column": "freightAmount"
+                },
+                "freightTotal": {
+                  "column": "freightTotal"
                 },
                 "grandTotal": {
                   "column": "grandTotal"
@@ -14120,12 +14147,6 @@
                 },
                 "vendorId": {
                   "column": "vendorId"
-                },
-                "vendorQuotationId": {
-                  "column": "vendorQuotationId"
-                },
-                "warehouseId": {
-                  "column": "warehouseId"
                 }
               },
               "namespaceId": "public",
@@ -14539,7 +14560,7 @@
                 }
               },
               "branchId": {
-                "nullable": true,
+                "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -14559,6 +14580,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "directPurchaseLineId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -14698,7 +14726,7 @@
                 }
               },
               "warehouseId": {
-                "nullable": true,
+                "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -14739,7 +14767,7 @@
               },
               "branch": {
                 "cardinality": "N:1",
-                "nullable": true,
+                "nullable": false,
                 "on": {
                   "localFields": [
                     "branchId"
@@ -14750,6 +14778,22 @@
                 },
                 "to": {
                   "model": "Branch",
+                  "namespace": "public"
+                }
+              },
+              "directPurchaseLine": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "directPurchaseLineId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionDirectPurchaseLine",
                   "namespace": "public"
                 }
               },
@@ -14881,7 +14925,7 @@
               },
               "warehouse": {
                 "cardinality": "N:1",
-                "nullable": true,
+                "nullable": false,
                 "on": {
                   "localFields": [
                     "branchId",
@@ -14911,6 +14955,9 @@
                 },
                 "description": {
                   "column": "description"
+                },
+                "directPurchaseLineId": {
+                  "column": "directPurchaseLineId"
                 },
                 "discountAmount": {
                   "column": "discountAmount"
@@ -14976,13 +15023,6 @@
           },
           "PurchaseReceipt": {
             "fields": {
-              "branchId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
               "companyId": {
                 "nullable": false,
                 "type": {
@@ -15098,32 +15138,9 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
-              },
-              "warehouseId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
               }
             },
             "relations": {
-              "branch": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "branchId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Branch",
-                  "namespace": "public"
-                }
-              },
               "company": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -15186,29 +15203,10 @@
                   "model": "Vendor",
                   "namespace": "public"
                 }
-              },
-              "warehouse": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "warehouseId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Warehouse",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
               "fields": {
-                "branchId": {
-                  "column": "branchId"
-                },
                 "companyId": {
                   "column": "companyId"
                 },
@@ -15250,9 +15248,6 @@
                 },
                 "vendorId": {
                   "column": "vendorId"
-                },
-                "warehouseId": {
-                  "column": "warehouseId"
                 }
               },
               "namespaceId": "public",
@@ -15265,6 +15260,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "branchId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -15354,9 +15356,32 @@
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
+              },
+              "warehouseId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
+              "branch": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "branchId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Branch",
+                  "namespace": "public"
+                }
+              },
               "inventoryItem": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -15451,12 +15476,33 @@
                   "model": "UnitOfMeasure",
                   "namespace": "public"
                 }
+              },
+              "warehouse": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "branchId",
+                    "warehouseId"
+                  ],
+                  "targetFields": [
+                    "branchId",
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Warehouse",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
               "fields": {
                 "acceptedQuantity": {
                   "column": "acceptedQuantity"
+                },
+                "branchId": {
+                  "column": "branchId"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -15493,6 +15539,9 @@
                 },
                 "uomId": {
                   "column": "uomId"
+                },
+                "warehouseId": {
+                  "column": "warehouseId"
                 }
               },
               "namespaceId": "public",
@@ -15512,13 +15561,6 @@
                 }
               },
               "approvedById": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
-              "branchId": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/uuid@1",
@@ -15654,22 +15696,6 @@
               }
             },
             "relations": {
-              "branch": {
-                "cardinality": "N:1",
-                "nullable": true,
-                "on": {
-                  "localFields": [
-                    "branchId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Branch",
-                  "namespace": "public"
-                }
-              },
               "company": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -15725,9 +15751,6 @@
                 },
                 "approvedById": {
                   "column": "approvedById"
-                },
-                "branchId": {
-                  "column": "branchId"
                 },
                 "companyId": {
                   "column": "companyId"
@@ -16118,13 +16141,6 @@
                   "kind": "scalar"
                 }
               },
-              "branchId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
               "companyId": {
                 "nullable": false,
                 "type": {
@@ -16149,10 +16165,24 @@
                   }
                 }
               },
+              "currencyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "estimatedTotalCost": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
                   "kind": "scalar"
                 }
               },
@@ -16182,6 +16212,19 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "sourcingMethod": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PurchaseRequisitionSourcingMethod",
+                  "namespaceId": "public",
+                  "plane": "domain"
                 }
               },
               "status": {
@@ -16219,19 +16262,34 @@
               }
             },
             "relations": {
-              "branch": {
-                "cardinality": "N:1",
+              "award": {
+                "cardinality": "1:1",
                 "nullable": true,
                 "on": {
                   "localFields": [
-                    "branchId"
+                    "id"
                   ],
                   "targetFields": [
-                    "id"
+                    "requisitionId"
                   ]
                 },
                 "to": {
-                  "model": "Branch",
+                  "model": "PurchaseRequisitionAward",
+                  "namespace": "public"
+                }
+              },
+              "biddingVendors": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "requisitionId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionBiddingVendor",
                   "namespace": "public"
                 }
               },
@@ -16267,6 +16325,38 @@
                   "namespace": "public"
                 }
               },
+              "currency": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "currencyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Currency",
+                  "namespace": "public"
+                }
+              },
+              "directPurchase": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "requisitionId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionDirectPurchase",
+                  "namespace": "public"
+                }
+              },
               "lines": {
                 "cardinality": "1:N",
                 "on": {
@@ -16274,7 +16364,7 @@
                     "id"
                   ],
                   "targetFields": [
-                    "purchaseRequisitionId"
+                    "requisitionId"
                   ]
                 },
                 "to": {
@@ -16296,6 +16386,21 @@
                   "model": "QuotationComparison",
                   "namespace": "public"
                 }
+              },
+              "vendorQuotations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "requisitionId"
+                  ]
+                },
+                "to": {
+                  "model": "VendorQuotation",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -16306,9 +16411,6 @@
                 "approvedById": {
                   "column": "approvedById"
                 },
-                "branchId": {
-                  "column": "branchId"
-                },
                 "companyId": {
                   "column": "companyId"
                 },
@@ -16318,8 +16420,14 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "currencyId": {
+                  "column": "currencyId"
+                },
                 "description": {
                   "column": "description"
+                },
+                "estimatedTotalCost": {
+                  "column": "estimatedTotalCost"
                 },
                 "id": {
                   "column": "id"
@@ -16332,6 +16440,9 @@
                 },
                 "requisitionNumber": {
                   "column": "requisitionNumber"
+                },
+                "sourcingMethod": {
+                  "column": "sourcingMethod"
                 },
                 "status": {
                   "column": "status"
@@ -16347,10 +16458,826 @@
               "table": "purchase_requisitions"
             }
           },
+          "PurchaseRequisitionAward": {
+            "fields": {
+              "awardedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "awardedById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "currencyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "discountTotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "exchangeRate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "grandTotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "remarks": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "requisitionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "subtotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "taxTotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "vendorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "vendorQuotationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "currency": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "currencyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Currency",
+                  "namespace": "public"
+                }
+              },
+              "purchaseOrders": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "awardId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseOrder",
+                  "namespace": "public"
+                }
+              },
+              "requisition": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "requisitionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisition",
+                  "namespace": "public"
+                }
+              },
+              "vendor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "vendorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Vendor",
+                  "namespace": "public"
+                }
+              },
+              "vendorQuotation": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "vendorQuotationId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "VendorQuotation",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "awardedAt": {
+                  "column": "awardedAt"
+                },
+                "awardedById": {
+                  "column": "awardedById"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "currencyId": {
+                  "column": "currencyId"
+                },
+                "discountTotal": {
+                  "column": "discountTotal"
+                },
+                "exchangeRate": {
+                  "column": "exchangeRate"
+                },
+                "grandTotal": {
+                  "column": "grandTotal"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "remarks": {
+                  "column": "remarks"
+                },
+                "requisitionId": {
+                  "column": "requisitionId"
+                },
+                "subtotal": {
+                  "column": "subtotal"
+                },
+                "taxTotal": {
+                  "column": "taxTotal"
+                },
+                "vendorId": {
+                  "column": "vendorId"
+                },
+                "vendorQuotationId": {
+                  "column": "vendorQuotationId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "purchase_requisition_awards"
+            }
+          },
+          "PurchaseRequisitionBiddingVendor": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "invitedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "remarks": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "requisitionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "respondedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PurchaseRequisitionBiddingVendorStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "vendorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "requisition": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "requisitionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisition",
+                  "namespace": "public"
+                }
+              },
+              "vendor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "vendorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Vendor",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "invitedAt": {
+                  "column": "invitedAt"
+                },
+                "remarks": {
+                  "column": "remarks"
+                },
+                "requisitionId": {
+                  "column": "requisitionId"
+                },
+                "respondedAt": {
+                  "column": "respondedAt"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "vendorId": {
+                  "column": "vendorId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "purchase_requisition_bidding_vendors"
+            }
+          },
+          "PurchaseRequisitionDirectPurchase": {
+            "fields": {
+              "confirmedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "confirmedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "currencyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "discountTotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "exchangeRate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "grandTotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "reason": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "requisitionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PurchaseRequisitionDirectPurchaseStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "subtotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "taxTotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "vendorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "currency": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "currencyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Currency",
+                  "namespace": "public"
+                }
+              },
+              "lines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "directPurchaseId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionDirectPurchaseLine",
+                  "namespace": "public"
+                }
+              },
+              "purchaseOrders": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "directPurchaseId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseOrder",
+                  "namespace": "public"
+                }
+              },
+              "requisition": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "requisitionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisition",
+                  "namespace": "public"
+                }
+              },
+              "vendor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "vendorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Vendor",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "confirmedAt": {
+                  "column": "confirmedAt"
+                },
+                "confirmedById": {
+                  "column": "confirmedById"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "currencyId": {
+                  "column": "currencyId"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "discountTotal": {
+                  "column": "discountTotal"
+                },
+                "exchangeRate": {
+                  "column": "exchangeRate"
+                },
+                "grandTotal": {
+                  "column": "grandTotal"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "reason": {
+                  "column": "reason"
+                },
+                "requisitionId": {
+                  "column": "requisitionId"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "subtotal": {
+                  "column": "subtotal"
+                },
+                "taxTotal": {
+                  "column": "taxTotal"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "vendorId": {
+                  "column": "vendorId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "purchase_requisition_direct_purchases"
+            }
+          },
+          "PurchaseRequisitionDirectPurchaseLine": {
+            "fields": {
+              "directPurchaseId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "discountAmount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "lineNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "lineTotal": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "quantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "requisitionLineId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "taxAmount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "unitPrice": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "uomId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "directPurchase": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "directPurchaseId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionDirectPurchase",
+                  "namespace": "public"
+                }
+              },
+              "purchaseOrderLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "directPurchaseLineId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseOrderLine",
+                  "namespace": "public"
+                }
+              },
+              "requisitionLine": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "requisitionLineId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionLine",
+                  "namespace": "public"
+                }
+              },
+              "uom": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "uomId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "UnitOfMeasure",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "directPurchaseId": {
+                  "column": "directPurchaseId"
+                },
+                "discountAmount": {
+                  "column": "discountAmount"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "lineNumber": {
+                  "column": "lineNumber"
+                },
+                "lineTotal": {
+                  "column": "lineTotal"
+                },
+                "quantity": {
+                  "column": "quantity"
+                },
+                "requisitionLineId": {
+                  "column": "requisitionLineId"
+                },
+                "taxAmount": {
+                  "column": "taxAmount"
+                },
+                "unitPrice": {
+                  "column": "unitPrice"
+                },
+                "uomId": {
+                  "column": "uomId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "purchase_requisition_direct_purchase_lines"
+            }
+          },
           "PurchaseRequisitionLine": {
             "fields": {
               "branchId": {
-                "nullable": true,
+                "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -16408,13 +17335,6 @@
                   "kind": "scalar"
                 }
               },
-              "purchaseRequisitionId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
               "quantity": {
                 "nullable": false,
                 "type": {
@@ -16426,6 +17346,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "requisitionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -16450,7 +17377,7 @@
                 }
               },
               "warehouseId": {
-                "nullable": true,
+                "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -16460,7 +17387,7 @@
             "relations": {
               "branch": {
                 "cardinality": "N:1",
-                "nullable": true,
+                "nullable": false,
                 "on": {
                   "localFields": [
                     "branchId"
@@ -16471,6 +17398,36 @@
                 },
                 "to": {
                   "model": "Branch",
+                  "namespace": "public"
+                }
+              },
+              "comparisonLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "requisitionLineId"
+                  ]
+                },
+                "to": {
+                  "model": "QuotationComparisonLine",
+                  "namespace": "public"
+                }
+              },
+              "directPurchaseLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "requisitionLineId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionDirectPurchaseLine",
                   "namespace": "public"
                 }
               },
@@ -16505,19 +17462,18 @@
                   "namespace": "public"
                 }
               },
-              "purchaseRequisition": {
-                "cardinality": "N:1",
-                "nullable": false,
+              "quotationLines": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "purchaseRequisitionId"
+                    "id"
                   ],
                   "targetFields": [
-                    "id"
+                    "requisitionLineId"
                   ]
                 },
                 "to": {
-                  "model": "PurchaseRequisition",
+                  "model": "VendorQuotationLine",
                   "namespace": "public"
                 }
               },
@@ -16536,18 +17492,19 @@
                   "namespace": "public"
                 }
               },
-              "rfqLines": {
-                "cardinality": "1:N",
+              "requisition": {
+                "cardinality": "N:1",
+                "nullable": false,
                 "on": {
                   "localFields": [
-                    "id"
+                    "requisitionId"
                   ],
                   "targetFields": [
-                    "requisitionLineId"
+                    "id"
                   ]
                 },
                 "to": {
-                  "model": "RequestForQuotationLine",
+                  "model": "PurchaseRequisition",
                   "namespace": "public"
                 }
               },
@@ -16569,7 +17526,7 @@
               },
               "warehouse": {
                 "cardinality": "N:1",
-                "nullable": true,
+                "nullable": false,
                 "on": {
                   "localFields": [
                     "branchId",
@@ -16612,14 +17569,14 @@
                 "lineNumber": {
                   "column": "lineNumber"
                 },
-                "purchaseRequisitionId": {
-                  "column": "purchaseRequisitionId"
-                },
                 "quantity": {
                   "column": "quantity"
                 },
                 "requiredDate": {
                   "column": "requiredDate"
+                },
+                "requisitionId": {
+                  "column": "requisitionId"
                 },
                 "status": {
                   "column": "status"
@@ -17550,7 +18507,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "QuotationComparisonLine"
+              "table": "quotation_comparison_lines"
             }
           },
           "RequestForQuotation": {
@@ -17660,21 +18617,6 @@
                 },
                 "to": {
                   "model": "RequestForQuotationLine",
-                  "namespace": "public"
-                }
-              },
-              "quotations": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "rfqId"
-                  ]
-                },
-                "to": {
-                  "model": "VendorQuotation",
                   "namespace": "public"
                 }
               },
@@ -17818,21 +18760,6 @@
                 },
                 "to": {
                   "model": "InventoryItem",
-                  "namespace": "public"
-                }
-              },
-              "quotationLines": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "rfqLineId"
-                  ]
-                },
-                "to": {
-                  "model": "VendorQuotationLine",
                   "namespace": "public"
                 }
               },
@@ -18849,6 +19776,21 @@
                   "namespace": "public"
                 }
               },
+              "directPurchaseLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "uomId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionDirectPurchaseLine",
+                  "namespace": "public"
+                }
+              },
               "purchaseOrderLines": {
                 "cardinality": "1:N",
                 "on": {
@@ -19598,6 +20540,36 @@
                   "namespace": "public"
                 }
               },
+              "awards": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "vendorId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionAward",
+                  "namespace": "public"
+                }
+              },
+              "biddingInvitations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "vendorId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionBiddingVendor",
+                  "namespace": "public"
+                }
+              },
               "company": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -19658,6 +20630,21 @@
                 },
                 "to": {
                   "model": "ChartOfAccount",
+                  "namespace": "public"
+                }
+              },
+              "directPurchases": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "vendorId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionDirectPurchase",
                   "namespace": "public"
                 }
               },
@@ -19749,21 +20736,6 @@
                 },
                 "to": {
                   "model": "PurchaseReturn",
-                  "namespace": "public"
-                }
-              },
-              "rfqInvitations": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "vendorId"
-                  ]
-                },
-                "to": {
-                  "model": "RequestForQuotationVendor",
                   "namespace": "public"
                 }
               },
@@ -20555,6 +21527,13 @@
                   "kind": "scalar"
                 }
               },
+              "exchangeRateDate": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
               "grandTotal": {
                 "nullable": false,
                 "type": {
@@ -20566,6 +21545,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isCurrent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
@@ -20590,10 +21576,17 @@
                   "kind": "scalar"
                 }
               },
-              "rfqId": {
-                "nullable": true,
+              "requisitionId": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "revisionNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -20614,6 +21607,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "supersedesQuotationId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -20657,6 +21657,22 @@
               }
             },
             "relations": {
+              "award": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "vendorQuotationId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisitionAward",
+                  "namespace": "public"
+                }
+              },
               "company": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -20720,34 +21736,50 @@
                   "namespace": "public"
                 }
               },
-              "purchaseOrders": {
+              "requisition": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "requisitionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequisition",
+                  "namespace": "public"
+                }
+              },
+              "subsequentRevisions": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
                   ],
                   "targetFields": [
-                    "vendorQuotationId"
+                    "supersedesQuotationId"
                   ]
                 },
                 "to": {
-                  "model": "PurchaseOrder",
+                  "model": "VendorQuotation",
                   "namespace": "public"
                 }
               },
-              "rfq": {
+              "supersedesQuotation": {
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
                   "localFields": [
-                    "rfqId"
+                    "supersedesQuotationId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "RequestForQuotation",
+                  "model": "VendorQuotation",
                   "namespace": "public"
                 }
               },
@@ -20791,11 +21823,17 @@
                 "exchangeRate": {
                   "column": "exchangeRate"
                 },
+                "exchangeRateDate": {
+                  "column": "exchangeRateDate"
+                },
                 "grandTotal": {
                   "column": "grandTotal"
                 },
                 "id": {
                   "column": "id"
+                },
+                "isCurrent": {
+                  "column": "isCurrent"
                 },
                 "paymentTermId": {
                   "column": "paymentTermId"
@@ -20806,14 +21844,20 @@
                 "quotationNumber": {
                   "column": "quotationNumber"
                 },
-                "rfqId": {
-                  "column": "rfqId"
+                "requisitionId": {
+                  "column": "requisitionId"
+                },
+                "revisionNumber": {
+                  "column": "revisionNumber"
                 },
                 "status": {
                   "column": "status"
                 },
                 "subtotal": {
                   "column": "subtotal"
+                },
+                "supersedesQuotationId": {
+                  "column": "supersedesQuotationId"
                 },
                 "taxTotal": {
                   "column": "taxTotal"
@@ -20910,8 +21954,8 @@
                   "kind": "scalar"
                 }
               },
-              "rfqLineId": {
-                "nullable": true,
+              "requisitionLineId": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -20993,19 +22037,19 @@
                   "namespace": "public"
                 }
               },
-              "rfqLine": {
+              "requisitionLine": {
                 "cardinality": "N:1",
-                "nullable": true,
+                "nullable": false,
                 "on": {
                   "localFields": [
-                    "rfqLineId"
+                    "requisitionLineId"
                   ],
                   "targetFields": [
                     "id"
                   ]
                 },
                 "to": {
-                  "model": "RequestForQuotationLine",
+                  "model": "PurchaseRequisitionLine",
                   "namespace": "public"
                 }
               },
@@ -21074,8 +22118,8 @@
                 "remarks": {
                   "column": "remarks"
                 },
-                "rfqLineId": {
-                  "column": "rfqLineId"
+                "requisitionLineId": {
+                  "column": "requisitionLineId"
                 },
                 "taxAmount": {
                   "column": "taxAmount"
@@ -21284,36 +22328,6 @@
                 },
                 "to": {
                   "model": "PurchaseOrderLine",
-                  "namespace": "public"
-                }
-              },
-              "purchaseOrders": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "warehouseId"
-                  ]
-                },
-                "to": {
-                  "model": "PurchaseOrder",
-                  "namespace": "public"
-                }
-              },
-              "purchaseReceipts": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "warehouseId"
-                  ]
-                },
-                "to": {
-                  "model": "PurchaseReceipt",
                   "namespace": "public"
                 }
               },
@@ -27988,164 +29002,6 @@
                 }
               ]
             },
-            "QuotationComparisonLine": {
-              "columns": {
-                "comparisonId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "evaluatedAmount": {
-                  "codecId": "pg/numeric-bignumber@1",
-                  "dataType": "pg/numeric",
-                  "nullable": true
-                },
-                "evaluatedUnitPrice": {
-                  "codecId": "pg/numeric-bignumber@1",
-                  "dataType": "pg/numeric",
-                  "nullable": true
-                },
-                "id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "isSelected": {
-                  "codecId": "pg/bool@1",
-                  "dataType": "pg/bool",
-                  "default": {
-                    "kind": "literal",
-                    "value": false
-                  },
-                  "nullable": false
-                },
-                "lineNumber": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "remarks": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "requisitionLineId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "vendorQuotationLineId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "QuotationComparisonLine_comparisonId_idx_88e4a45e"
-                  },
-                  "source": {
-                    "columns": [
-                      "comparisonId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "QuotationComparisonLine"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "quotation_comparisons"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "qcl_req_line_idx"
-                  },
-                  "source": {
-                    "columns": [
-                      "requisitionLineId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "QuotationComparisonLine"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_requisition_lines"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "qcl_vendor_quote_idx"
-                  },
-                  "source": {
-                    "columns": [
-                      "vendorQuotationLineId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "QuotationComparisonLine"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "vendor_quotation_lines"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "comparisonId"
-                  ],
-                  "name": "QuotationComparisonLine_comparisonId_idx_88e4a45e",
-                  "prefix": "QuotationComparisonLine_comparisonId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "comparisonId",
-                    "requisitionLineId"
-                  ],
-                  "name": "qcl_comparison_req_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "requisitionLineId"
-                  ],
-                  "name": "qcl_req_line_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "vendorQuotationLineId"
-                  ],
-                  "name": "qcl_vendor_quote_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": [
-                {
-                  "columns": [
-                    "comparisonId",
-                    "lineNumber"
-                  ],
-                  "name": "qcl_comparison_line_uq"
-                }
-              ]
-            },
             "VendorPayment": {
               "checks": [
                 {
@@ -32747,7 +33603,7 @@
                 "branchId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
-                  "nullable": true
+                  "nullable": false
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -32765,6 +33621,11 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "directPurchaseLineId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 },
                 "discountAmount": {
                   "codecId": "pg/numeric-bignumber@1",
@@ -32892,10 +33753,29 @@
                 "warehouseId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
-                  "nullable": true
+                  "nullable": false
                 }
               },
               "foreignKeys": [
+                {
+                  "index": {
+                    "name": "pol_idx_order_line"
+                  },
+                  "source": {
+                    "columns": [
+                      "directPurchaseLineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_order_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_direct_purchase_lines"
+                  }
+                },
                 {
                   "index": {
                     "name": "purchase_order_lines_accountId_idx_cbfb3085"
@@ -33073,6 +33953,13 @@
               "indexes": [
                 {
                   "columns": [
+                    "directPurchaseLineId"
+                  ],
+                  "name": "pol_idx_order_line",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "accountId"
                   ],
                   "name": "purchase_order_lines_accountId_idx_cbfb3085",
@@ -33181,7 +34068,7 @@
                   "dataType": "pg/uuid",
                   "nullable": true
                 },
-                "branchId": {
+                "awardId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": true
@@ -33218,6 +34105,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "directPurchaseId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "discountTotal": {
                   "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
@@ -33242,6 +34134,15 @@
                   "nullable": true
                 },
                 "freightAmount": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "freightTotal": {
                   "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
                   "default": {
@@ -33337,26 +34238,16 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
-                },
-                "vendorQuotationId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": true
-                },
-                "warehouseId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": true
                 }
               },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "purchase_orders_branchId_idx_d04da5bb"
+                    "name": "purchase_orders_awardId_idx_53392477"
                   },
                   "source": {
                     "columns": [
-                      "branchId"
+                      "awardId"
                     ],
                     "namespaceId": "public",
                     "tableName": "purchase_orders"
@@ -33366,7 +34257,7 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "branches"
+                    "tableName": "purchase_requisition_awards"
                   }
                 },
                 {
@@ -33428,6 +34319,25 @@
                 },
                 {
                   "index": {
+                    "name": "purchase_orders_directPurchaseId_idx_2259b0ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "directPurchaseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_orders"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_direct_purchases"
+                  }
+                },
+                {
+                  "index": {
                     "name": "purchase_orders_paymentTermId_idx_a2b54c11"
                   },
                   "source": {
@@ -33482,53 +34392,15 @@
                     "namespaceId": "public",
                     "tableName": "vendors"
                   }
-                },
-                {
-                  "index": {
-                    "name": "purchase_orders_vendorQuotationId_idx_a81b069e"
-                  },
-                  "source": {
-                    "columns": [
-                      "vendorQuotationId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_orders"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "vendor_quotations"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "purchase_orders_warehouseId_idx_8ff93e70"
-                  },
-                  "source": {
-                    "columns": [
-                      "warehouseId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_orders"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "warehouses"
-                  }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
-                    "branchId"
+                    "awardId"
                   ],
-                  "name": "purchase_orders_branchId_idx_d04da5bb",
-                  "prefix": "purchase_orders_branchId_idx",
+                  "name": "purchase_orders_awardId_idx_53392477",
+                  "prefix": "purchase_orders_awardId_idx",
                   "unique": false
                 },
                 {
@@ -33577,6 +34449,14 @@
                 },
                 {
                   "columns": [
+                    "directPurchaseId"
+                  ],
+                  "name": "purchase_orders_directPurchaseId_idx_2259b0ed",
+                  "prefix": "purchase_orders_directPurchaseId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "paymentTermId"
                   ],
                   "name": "purchase_orders_paymentTermId_idx_a2b54c11",
@@ -33597,22 +34477,6 @@
                   ],
                   "name": "purchase_orders_vendorId_idx_95bbe6fd",
                   "prefix": "purchase_orders_vendorId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "vendorQuotationId"
-                  ],
-                  "name": "purchase_orders_vendorQuotationId_idx_a81b069e",
-                  "prefix": "purchase_orders_vendorQuotationId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "warehouseId"
-                  ],
-                  "name": "purchase_orders_warehouseId_idx_8ff93e70",
-                  "prefix": "purchase_orders_warehouseId_idx",
                   "unique": false
                 }
               ],
@@ -33639,6 +34503,11 @@
                     "kind": "literal",
                     "value": "0"
                   },
+                  "nullable": false
+                },
+                "branchId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "createdAt": {
@@ -33719,9 +34588,73 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "warehouseId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
                 }
               },
               "foreignKeys": [
+                {
+                  "index": {
+                    "name": "prcl_idx_receipt_line"
+                  },
+                  "source": {
+                    "columns": [
+                      "purchaseOrderLineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_receipt_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_order_lines"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "purchase_receipt_lines_branchId_idx_d04da5bb"
+                  },
+                  "source": {
+                    "columns": [
+                      "branchId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_receipt_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "branches"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "purchase_receipt_lines_branchId_warehouseId_idx_8b711d79"
+                  },
+                  "source": {
+                    "columns": [
+                      "branchId",
+                      "warehouseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_receipt_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "branchId",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "warehouses"
+                  }
+                },
                 {
                   "index": {
                     "name": "purchase_receipt_lines_inventoryItemId_idx_ddbb7ccf"
@@ -33758,25 +34691,6 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "warehouse_locations"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "purchase_receipt_lines_purchaseOrderLineId_idx_0b6b66fb"
-                  },
-                  "source": {
-                    "columns": [
-                      "purchaseOrderLineId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_receipt_lines"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_order_lines"
                   }
                 },
                 {
@@ -33821,6 +34735,30 @@
               "indexes": [
                 {
                   "columns": [
+                    "purchaseOrderLineId"
+                  ],
+                  "name": "prcl_idx_receipt_line",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "branchId"
+                  ],
+                  "name": "purchase_receipt_lines_branchId_idx_d04da5bb",
+                  "prefix": "purchase_receipt_lines_branchId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "branchId",
+                    "warehouseId"
+                  ],
+                  "name": "purchase_receipt_lines_branchId_warehouseId_idx_8b711d79",
+                  "prefix": "purchase_receipt_lines_branchId_warehouseId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "inventoryItemId"
                   ],
                   "name": "purchase_receipt_lines_inventoryItemId_idx_ddbb7ccf",
@@ -33833,14 +34771,6 @@
                   ],
                   "name": "purchase_receipt_lines_locationId_idx_7aae3038",
                   "prefix": "purchase_receipt_lines_locationId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "purchaseOrderLineId"
-                  ],
-                  "name": "purchase_receipt_lines_purchaseOrderLineId_idx_0b6b66fb",
-                  "prefix": "purchase_receipt_lines_purchaseOrderLineId_idx",
                   "unique": false
                 },
                 {
@@ -33883,11 +34813,6 @@
                 }
               ],
               "columns": {
-                "branchId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": true
-                },
                 "companyId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -33983,33 +34908,9 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
-                },
-                "warehouseId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
                 }
               },
               "foreignKeys": [
-                {
-                  "index": {
-                    "name": "purchase_receipts_branchId_idx_d04da5bb"
-                  },
-                  "source": {
-                    "columns": [
-                      "branchId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_receipts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "branches"
-                  }
-                },
                 {
                   "index": {
                     "name": "purchase_receipts_companyId_idx_33acc5ed"
@@ -34066,36 +34967,9 @@
                     "namespaceId": "public",
                     "tableName": "vendors"
                   }
-                },
-                {
-                  "index": {
-                    "name": "purchase_receipts_warehouseId_idx_8ff93e70"
-                  },
-                  "source": {
-                    "columns": [
-                      "warehouseId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_receipts"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "warehouses"
-                  }
                 }
               ],
               "indexes": [
-                {
-                  "columns": [
-                    "branchId"
-                  ],
-                  "name": "purchase_receipts_branchId_idx_d04da5bb",
-                  "prefix": "purchase_receipts_branchId_idx",
-                  "unique": false
-                },
                 {
                   "columns": [
                     "companyId"
@@ -34128,14 +35002,6 @@
                   ],
                   "name": "purchase_receipts_vendorId_idx_95bbe6fd",
                   "prefix": "purchase_receipts_vendorId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "warehouseId"
-                  ],
-                  "name": "purchase_receipts_warehouseId_idx_8ff93e70",
-                  "prefix": "purchase_receipts_warehouseId_idx",
                   "unique": false
                 }
               ],
@@ -34308,6 +35174,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "prl_idx_request_line"
+                  },
+                  "source": {
+                    "columns": [
+                      "inventoryItemId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_request_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "inventory_items"
+                  }
+                },
+                {
+                  "index": {
                     "name": "purchase_request_lines_branchId_idx_d04da5bb"
                   },
                   "source": {
@@ -34344,25 +35229,6 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "warehouses"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "purchase_request_lines_inventoryItemId_idx_ddbb7ccf"
-                  },
-                  "source": {
-                    "columns": [
-                      "inventoryItemId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_request_lines"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "inventory_items"
                   }
                 },
                 {
@@ -34407,6 +35273,13 @@
               "indexes": [
                 {
                   "columns": [
+                    "inventoryItemId"
+                  ],
+                  "name": "prl_idx_request_line",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "branchId"
                   ],
                   "name": "purchase_request_lines_branchId_idx_d04da5bb",
@@ -34420,14 +35293,6 @@
                   ],
                   "name": "purchase_request_lines_branchId_warehouseId_idx_8b711d79",
                   "prefix": "purchase_request_lines_branchId_warehouseId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "inventoryItemId"
-                  ],
-                  "name": "purchase_request_lines_inventoryItemId_idx_ddbb7ccf",
-                  "prefix": "purchase_request_lines_inventoryItemId_idx",
                   "unique": false
                 },
                 {
@@ -34479,11 +35344,6 @@
                   }
                 },
                 "approvedById": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": true
-                },
-                "branchId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": true
@@ -34599,25 +35459,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "purchase_requests_branchId_idx_d04da5bb"
-                  },
-                  "source": {
-                    "columns": [
-                      "branchId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_requests"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "branches"
-                  }
-                },
-                {
-                  "index": {
                     "name": "purchase_requests_companyId_idx_33acc5ed"
                   },
                   "source": {
@@ -34658,14 +35499,6 @@
               "indexes": [
                 {
                   "columns": [
-                    "branchId"
-                  ],
-                  "name": "purchase_requests_branchId_idx_d04da5bb",
-                  "prefix": "purchase_requests_branchId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
                     "companyId"
                   ],
                   "name": "purchase_requests_companyId_idx_33acc5ed",
@@ -34684,19 +35517,18 @@
                 },
                 {
                   "columns": [
-                    "companyId",
-                    "requiredDate"
-                  ],
-                  "name": "purchase_requests_companyId_requiredDate_idx_78e157ff",
-                  "prefix": "purchase_requests_companyId_requiredDate_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
                     "costCenterId"
                   ],
                   "name": "purchase_requests_costCenterId_idx_a7546a54",
                   "prefix": "purchase_requests_costCenterId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "requiredDate"
+                  ],
+                  "name": "purchase_requests_requiredDate_idx_be5f03e4",
+                  "prefix": "purchase_requests_requiredDate_idx",
                   "unique": false
                 }
               ],
@@ -34714,6 +35546,779 @@
                 }
               ]
             },
+            "purchase_requisition_awards": {
+              "columns": {
+                "awardedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "awardedById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "currencyId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "discountTotal": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "exchangeRate": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1"
+                  },
+                  "nullable": false
+                },
+                "grandTotal": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "remarks": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "requisitionId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "subtotal": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "taxTotal": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "vendorId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "vendorQuotationId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "purchase_requisition_awards_currencyId_idx_807c74e9"
+                  },
+                  "source": {
+                    "columns": [
+                      "currencyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_awards"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "currencies"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "purchase_requisition_awards_vendorId_idx_95bbe6fd"
+                  },
+                  "source": {
+                    "columns": [
+                      "vendorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_awards"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "vendors"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "requisitionId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "requisitionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_awards"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisitions"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "vendorQuotationId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "vendorQuotationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_awards"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "vendor_quotations"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "currencyId"
+                  ],
+                  "name": "purchase_requisition_awards_currencyId_idx_807c74e9",
+                  "prefix": "purchase_requisition_awards_currencyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "vendorId"
+                  ],
+                  "name": "purchase_requisition_awards_vendorId_idx_95bbe6fd",
+                  "prefix": "purchase_requisition_awards_vendorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "requisitionId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "vendorQuotationId"
+                  ]
+                }
+              ]
+            },
+            "purchase_requisition_bidding_vendors": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('INVITED', 'QUOTATION_RECEIVED', 'DECLINED', 'CANCELLED')",
+                  "name": "purchase_requisition_bidding_vendors_status_check_f9ec8696",
+                  "prefix": "purchase_requisition_bidding_vendors_status_check"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "invitedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "remarks": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "requisitionId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "respondedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "INVITED"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PurchaseRequisitionBiddingVendorStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "vendorId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "purchase_requisition_bidding_vendors_requisitionId_idx_ddbe18bf"
+                  },
+                  "source": {
+                    "columns": [
+                      "requisitionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_bidding_vendors"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisitions"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "purchase_requisition_bidding_vendors_vendorId_idx_95bbe6fd"
+                  },
+                  "source": {
+                    "columns": [
+                      "vendorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_bidding_vendors"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "vendors"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "vendorId",
+                    "status"
+                  ],
+                  "name": "prbv_idx_vendor_status",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "requisitionId"
+                  ],
+                  "name": "purchase_requisition_bidding_vendors_requisitionId_idx_ddbe18bf",
+                  "prefix": "purchase_requisition_bidding_vendors_requisitionId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "vendorId"
+                  ],
+                  "name": "purchase_requisition_bidding_vendors_vendorId_idx_95bbe6fd",
+                  "prefix": "purchase_requisition_bidding_vendors_vendorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "requisitionId",
+                    "vendorId"
+                  ]
+                }
+              ]
+            },
+            "purchase_requisition_direct_purchase_lines": {
+              "columns": {
+                "directPurchaseId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "discountAmount": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "lineNumber": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "lineTotal": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "quantity": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false
+                },
+                "requisitionLineId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "taxAmount": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "unitPrice": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false
+                },
+                "uomId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "purchase_requisition_direct_purchase_lines_directPurch_2259b0ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "directPurchaseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_direct_purchase_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_direct_purchases"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "purchase_requisition_direct_purchase_lines_requisition_94fa5fd3"
+                  },
+                  "source": {
+                    "columns": [
+                      "requisitionLineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_direct_purchase_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_lines"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "purchase_requisition_direct_purchase_lines_uomId_idx_46afba66"
+                  },
+                  "source": {
+                    "columns": [
+                      "uomId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_direct_purchase_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "units_of_measure"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "directPurchaseId"
+                  ],
+                  "name": "purchase_requisition_direct_purchase_lines_directPurch_2259b0ed",
+                  "prefix": "purchase_requisition_direct_purchase_lines_directPurch",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "requisitionLineId"
+                  ],
+                  "name": "purchase_requisition_direct_purchase_lines_requisition_94fa5fd3",
+                  "prefix": "purchase_requisition_direct_purchase_lines_requisition",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "uomId"
+                  ],
+                  "name": "purchase_requisition_direct_purchase_lines_uomId_idx_46afba66",
+                  "prefix": "purchase_requisition_direct_purchase_lines_uomId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "directPurchaseId",
+                    "lineNumber"
+                  ]
+                },
+                {
+                  "columns": [
+                    "directPurchaseId",
+                    "requisitionLineId"
+                  ]
+                }
+              ]
+            },
+            "purchase_requisition_direct_purchases": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('DRAFT', 'CONFIRMED', 'CANCELLED')",
+                  "name": "purchase_requisition_direct_purchases_status_check_a9d20945",
+                  "prefix": "purchase_requisition_direct_purchases_status_check"
+                }
+              ],
+              "columns": {
+                "confirmedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "confirmedById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "currencyId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "discountTotal": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "exchangeRate": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "1"
+                  },
+                  "nullable": false
+                },
+                "grandTotal": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "reason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "requisitionId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DRAFT"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PurchaseRequisitionDirectPurchaseStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "subtotal": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "taxTotal": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "vendorId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "purchase_requisition_direct_purchases_currencyId_idx_807c74e9"
+                  },
+                  "source": {
+                    "columns": [
+                      "currencyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_direct_purchases"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "currencies"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "purchase_requisition_direct_purchases_vendorId_idx_95bbe6fd"
+                  },
+                  "source": {
+                    "columns": [
+                      "vendorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_direct_purchases"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "vendors"
+                  }
+                },
+                {
+                  "index": {
+                    "unique": [
+                      "requisitionId"
+                    ]
+                  },
+                  "source": {
+                    "columns": [
+                      "requisitionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_direct_purchases"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisitions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "currencyId"
+                  ],
+                  "name": "purchase_requisition_direct_purchases_currencyId_idx_807c74e9",
+                  "prefix": "purchase_requisition_direct_purchases_currencyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "vendorId"
+                  ],
+                  "name": "purchase_requisition_direct_purchases_vendorId_idx_95bbe6fd",
+                  "prefix": "purchase_requisition_direct_purchases_vendorId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "requisitionId"
+                  ]
+                }
+              ]
+            },
             "purchase_requisition_lines": {
               "checks": [
                 {
@@ -34726,7 +36331,7 @@
                 "branchId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
-                  "nullable": true
+                  "nullable": false
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -34778,11 +36383,6 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
-                "purchaseRequisitionId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
                 "quantity": {
                   "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
@@ -34792,6 +36392,11 @@
                   "codecId": "pg/date-string@1",
                   "dataType": "pg/date",
                   "nullable": true
+                },
+                "requisitionId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
                 },
                 "status": {
                   "codecId": "pg/text@1",
@@ -34816,10 +36421,31 @@
                 "warehouseId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
-                  "nullable": true
+                  "nullable": false
                 }
               },
               "foreignKeys": [
+                {
+                  "index": {
+                    "name": "prql_idx_req_line"
+                  },
+                  "source": {
+                    "columns": [
+                      "branchId",
+                      "warehouseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "branchId",
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "warehouses"
+                  }
+                },
                 {
                   "index": {
                     "name": "purchase_requisition_lines_branchId_idx_d04da5bb"
@@ -34837,27 +36463,6 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "branches"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "purchase_requisition_lines_branchId_warehouseId_idx_8b711d79"
-                  },
-                  "source": {
-                    "columns": [
-                      "branchId",
-                      "warehouseId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_requisition_lines"
-                  },
-                  "target": {
-                    "columns": [
-                      "branchId",
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "warehouses"
                   }
                 },
                 {
@@ -34881,11 +36486,11 @@
                 },
                 {
                   "index": {
-                    "name": "purchase_requisition_lines_purchaseRequisitionId_idx_6f597228"
+                    "name": "purchase_requisition_lines_requisitionId_idx_ddbe18bf"
                   },
                   "source": {
                     "columns": [
-                      "purchaseRequisitionId"
+                      "requisitionId"
                     ],
                     "namespaceId": "public",
                     "tableName": "purchase_requisition_lines"
@@ -34921,19 +36526,18 @@
               "indexes": [
                 {
                   "columns": [
-                    "branchId"
+                    "branchId",
+                    "warehouseId"
                   ],
-                  "name": "purchase_requisition_lines_branchId_idx_d04da5bb",
-                  "prefix": "purchase_requisition_lines_branchId_idx",
+                  "name": "prql_idx_req_line",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "branchId",
-                    "warehouseId"
+                    "branchId"
                   ],
-                  "name": "purchase_requisition_lines_branchId_warehouseId_idx_8b711d79",
-                  "prefix": "purchase_requisition_lines_branchId_warehouseId_idx",
+                  "name": "purchase_requisition_lines_branchId_idx_d04da5bb",
+                  "prefix": "purchase_requisition_lines_branchId_idx",
                   "unique": false
                 },
                 {
@@ -34946,10 +36550,10 @@
                 },
                 {
                   "columns": [
-                    "purchaseRequisitionId"
+                    "requisitionId"
                   ],
-                  "name": "purchase_requisition_lines_purchaseRequisitionId_idx_6f597228",
-                  "prefix": "purchase_requisition_lines_purchaseRequisitionId_idx",
+                  "name": "purchase_requisition_lines_requisitionId_idx_ddbe18bf",
+                  "prefix": "purchase_requisition_lines_requisitionId_idx",
                   "unique": false
                 },
                 {
@@ -34969,7 +36573,7 @@
               "uniques": [
                 {
                   "columns": [
-                    "purchaseRequisitionId",
+                    "requisitionId",
                     "lineNumber"
                   ]
                 }
@@ -35102,6 +36706,11 @@
             "purchase_requisitions": {
               "checks": [
                 {
+                  "expression": "\"sourcingMethod\" IN ('BIDDING', 'DIRECT_PURCHASE')",
+                  "name": "purchase_requisitions_sourcingMethod_check_f81ba107",
+                  "prefix": "purchase_requisitions_sourcingMethod_check"
+                },
+                {
                   "expression": "\"status\" IN ('DRAFT', 'SUBMITTED', 'APPROVED', 'REJECTED', 'PARTIALLY_CONVERTED', 'CONVERTED', 'CANCELLED')",
                   "name": "purchase_requisitions_status_check_f37968a6",
                   "prefix": "purchase_requisitions_status_check"
@@ -35117,11 +36726,6 @@
                   }
                 },
                 "approvedById": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": true
-                },
-                "branchId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": true
@@ -35148,10 +36752,24 @@
                     "precision": 3
                   }
                 },
+                "currencyId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
                 "description": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "estimatedTotalCost": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
@@ -35172,6 +36790,21 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "sourcingMethod": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "BIDDING"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PurchaseRequisitionSourcingMethod",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "status": {
                   "codecId": "pg/text@1",
@@ -35206,25 +36839,6 @@
                 }
               },
               "foreignKeys": [
-                {
-                  "index": {
-                    "name": "purchase_requisitions_branchId_idx_d04da5bb"
-                  },
-                  "source": {
-                    "columns": [
-                      "branchId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_requisitions"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "branches"
-                  }
-                },
                 {
                   "index": {
                     "name": "purchase_requisitions_companyId_idx_33acc5ed"
@@ -35262,6 +36876,25 @@
                     "namespaceId": "public",
                     "tableName": "cost_centers"
                   }
+                },
+                {
+                  "index": {
+                    "name": "purchase_requisitions_currencyId_idx_807c74e9"
+                  },
+                  "source": {
+                    "columns": [
+                      "currencyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisitions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "currencies"
+                  }
                 }
               ],
               "indexes": [
@@ -35271,15 +36904,16 @@
                     "requisitionDate",
                     "status"
                   ],
-                  "name": "pr_req_company_date_status_idx",
+                  "name": "pr_idx_date_status",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "branchId"
+                    "companyId",
+                    "sourcingMethod",
+                    "status"
                   ],
-                  "name": "purchase_requisitions_branchId_idx_d04da5bb",
-                  "prefix": "purchase_requisitions_branchId_idx",
+                  "name": "pr_idx_source_status",
                   "unique": false
                 },
                 {
@@ -35297,6 +36931,14 @@
                   "name": "purchase_requisitions_costCenterId_idx_a7546a54",
                   "prefix": "purchase_requisitions_costCenterId_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "currencyId"
+                  ],
+                  "name": "purchase_requisitions_currencyId_idx_807c74e9",
+                  "prefix": "purchase_requisitions_currencyId_idx",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -35309,7 +36951,8 @@
                   "columns": [
                     "companyId",
                     "requisitionNumber"
-                  ]
+                  ],
+                  "name": "pr_uq_company_number"
                 }
               ]
             },
@@ -35806,6 +37449,165 @@
                 }
               ]
             },
+            "quotation_comparison_lines": {
+              "columns": {
+                "comparisonId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "evaluatedAmount": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true
+                },
+                "evaluatedUnitPrice": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "isSelected": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "lineNumber": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "remarks": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "requisitionLineId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "vendorQuotationLineId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "quotation_comparison_lines_comparisonId_idx_88e4a45e"
+                  },
+                  "source": {
+                    "columns": [
+                      "comparisonId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "quotation_comparison_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "quotation_comparisons"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "quotation_comparison_lines_requisitionLineId_idx_94fa5fd3"
+                  },
+                  "source": {
+                    "columns": [
+                      "requisitionLineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "quotation_comparison_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_lines"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6"
+                  },
+                  "source": {
+                    "columns": [
+                      "vendorQuotationLineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "quotation_comparison_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "vendor_quotation_lines"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "comparisonId",
+                    "requisitionLineId"
+                  ],
+                  "name": "qcl_idx_cmp_req",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "comparisonId"
+                  ],
+                  "name": "quotation_comparison_lines_comparisonId_idx_88e4a45e",
+                  "prefix": "quotation_comparison_lines_comparisonId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "requisitionLineId"
+                  ],
+                  "name": "quotation_comparison_lines_requisitionLineId_idx_94fa5fd3",
+                  "prefix": "quotation_comparison_lines_requisitionLineId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "vendorQuotationLineId"
+                  ],
+                  "name": "quotation_comparison_lines_vendorQuotationLineId_idx_9028d8c6",
+                  "prefix": "quotation_comparison_lines_vendorQuotationLineId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "comparisonId",
+                    "lineNumber"
+                  ]
+                }
+              ]
+            },
             "quotation_comparisons": {
               "checks": [
                 {
@@ -35924,15 +37726,6 @@
               "indexes": [
                 {
                   "columns": [
-                    "companyId",
-                    "comparisonDate",
-                    "status"
-                  ],
-                  "name": "q_comp_company_date_status_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
                     "companyId"
                   ],
                   "name": "quotation_comparisons_companyId_idx_33acc5ed",
@@ -35945,6 +37738,15 @@
                   ],
                   "name": "quotation_comparisons_requisitionId_idx_ddbe18bf",
                   "prefix": "quotation_comparisons_requisitionId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "requisitionId",
+                    "status"
+                  ],
+                  "name": "quotation_comparisons_requisitionId_status_idx_3f0c7e97",
+                  "prefix": "quotation_comparisons_requisitionId_status_idx",
                   "unique": false
                 }
               ],
@@ -37842,10 +39644,10 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
-                "rfqLineId": {
+                "requisitionLineId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
-                  "nullable": true
+                  "nullable": false
                 },
                 "taxAmount": {
                   "codecId": "pg/numeric-bignumber@1",
@@ -37894,25 +39696,6 @@
                 },
                 {
                   "index": {
-                    "name": "vendor_quotation_lines_rfqLineId_idx_55e5b26e"
-                  },
-                  "source": {
-                    "columns": [
-                      "rfqLineId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "vendor_quotation_lines"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "request_for_quotation_lines"
-                  }
-                },
-                {
-                  "index": {
                     "name": "vendor_quotation_lines_uomId_idx_46afba66"
                   },
                   "source": {
@@ -37948,6 +39731,25 @@
                     "namespaceId": "public",
                     "tableName": "vendor_quotations"
                   }
+                },
+                {
+                  "index": {
+                    "name": "vql_idx_quotation_line"
+                  },
+                  "source": {
+                    "columns": [
+                      "requisitionLineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "vendor_quotation_lines"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_lines"
+                  }
                 }
               ],
               "indexes": [
@@ -37957,14 +39759,6 @@
                   ],
                   "name": "vendor_quotation_lines_inventoryItemId_idx_ddbb7ccf",
                   "prefix": "vendor_quotation_lines_inventoryItemId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "rfqLineId"
-                  ],
-                  "name": "vendor_quotation_lines_rfqLineId_idx_55e5b26e",
-                  "prefix": "vendor_quotation_lines_rfqLineId_idx",
                   "unique": false
                 },
                 {
@@ -37982,6 +39776,13 @@
                   "name": "vendor_quotation_lines_vendorQuotationId_idx_a81b069e",
                   "prefix": "vendor_quotation_lines_vendorQuotationId_idx",
                   "unique": false
+                },
+                {
+                  "columns": [
+                    "requisitionLineId"
+                  ],
+                  "name": "vql_idx_quotation_line",
+                  "unique": false
                 }
               ],
               "primaryKey": {
@@ -37994,6 +39795,12 @@
                   "columns": [
                     "vendorQuotationId",
                     "lineNumber"
+                  ]
+                },
+                {
+                  "columns": [
+                    "vendorQuotationId",
+                    "requisitionLineId"
                   ]
                 }
               ]
@@ -38057,6 +39864,11 @@
                   },
                   "nullable": false
                 },
+                "exchangeRateDate": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "nullable": true
+                },
                 "grandTotal": {
                   "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
@@ -38069,6 +39881,15 @@
                 "id": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "isCurrent": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
                   "nullable": false
                 },
                 "paymentTermId": {
@@ -38086,10 +39907,19 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "rfqId": {
+                "requisitionId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
-                  "nullable": true
+                  "nullable": false
+                },
+                "revisionNumber": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
                 },
                 "status": {
                   "codecId": "pg/text@1",
@@ -38114,6 +39944,11 @@
                     "value": "0"
                   },
                   "nullable": false
+                },
+                "supersedesQuotationId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 },
                 "taxTotal": {
                   "codecId": "pg/numeric-bignumber@1",
@@ -38208,11 +40043,11 @@
                 },
                 {
                   "index": {
-                    "name": "vendor_quotations_rfqId_idx_feb32f22"
+                    "name": "vendor_quotations_requisitionId_idx_ddbe18bf"
                   },
                   "source": {
                     "columns": [
-                      "rfqId"
+                      "requisitionId"
                     ],
                     "namespaceId": "public",
                     "tableName": "vendor_quotations"
@@ -38222,7 +40057,26 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "request_for_quotations"
+                    "tableName": "purchase_requisitions"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "vendor_quotations_supersedesQuotationId_idx_efca5ad2"
+                  },
+                  "source": {
+                    "columns": [
+                      "supersedesQuotationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "vendor_quotations"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "vendor_quotations"
                   }
                 },
                 {
@@ -38248,20 +40102,19 @@
               "indexes": [
                 {
                   "columns": [
-                    "companyId"
+                    "requisitionId",
+                    "vendorId",
+                    "isCurrent"
                   ],
-                  "name": "vendor_quotations_companyId_idx_33acc5ed",
-                  "prefix": "vendor_quotations_companyId_idx",
+                  "name": "ci_idx_company_vendor_date",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "companyId",
-                    "vendorId",
-                    "quotationDate"
+                    "companyId"
                   ],
-                  "name": "vendor_quotations_companyId_vendorId_quotationDate_idx_d8ecae39",
-                  "prefix": "vendor_quotations_companyId_vendorId_quotationDate_idx",
+                  "name": "vendor_quotations_companyId_idx_33acc5ed",
+                  "prefix": "vendor_quotations_companyId_idx",
                   "unique": false
                 },
                 {
@@ -38282,19 +40135,18 @@
                 },
                 {
                   "columns": [
-                    "rfqId"
+                    "requisitionId"
                   ],
-                  "name": "vendor_quotations_rfqId_idx_feb32f22",
-                  "prefix": "vendor_quotations_rfqId_idx",
+                  "name": "vendor_quotations_requisitionId_idx_ddbe18bf",
+                  "prefix": "vendor_quotations_requisitionId_idx",
                   "unique": false
                 },
                 {
                   "columns": [
-                    "rfqId",
-                    "status"
+                    "supersedesQuotationId"
                   ],
-                  "name": "vendor_quotations_rfqId_status_idx_4d6265cf",
-                  "prefix": "vendor_quotations_rfqId_status_idx",
+                  "name": "vendor_quotations_supersedesQuotationId_idx_efca5ad2",
+                  "prefix": "vendor_quotations_supersedesQuotationId_idx",
                   "unique": false
                 },
                 {
@@ -38303,6 +40155,15 @@
                   ],
                   "name": "vendor_quotations_vendorId_idx_95bbe6fd",
                   "prefix": "vendor_quotations_vendorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "vendorId",
+                    "quotationDate"
+                  ],
+                  "name": "vq_idx_company_vendor_date",
                   "unique": false
                 }
               ],
@@ -38316,6 +40177,13 @@
                   "columns": [
                     "companyId",
                     "quotationNumber"
+                  ]
+                },
+                {
+                  "columns": [
+                    "requisitionId",
+                    "vendorId",
+                    "revisionNumber"
                   ]
                 }
               ]
@@ -39218,6 +41086,30 @@
                 "CANCELLED"
               ]
             },
+            "PurchaseRequisitionBiddingVendorStatus": {
+              "kind": "valueSet",
+              "values": [
+                "INVITED",
+                "QUOTATION_RECEIVED",
+                "DECLINED",
+                "CANCELLED"
+              ]
+            },
+            "PurchaseRequisitionDirectPurchaseStatus": {
+              "kind": "valueSet",
+              "values": [
+                "DRAFT",
+                "CONFIRMED",
+                "CANCELLED"
+              ]
+            },
+            "PurchaseRequisitionSourcingMethod": {
+              "kind": "valueSet",
+              "values": [
+                "BIDDING",
+                "DIRECT_PURCHASE"
+              ]
+            },
             "PurchaseRequisitionStatus": {
               "kind": "valueSet",
               "values": [
@@ -39363,10 +41255,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c93148f63491323a9c12979f6386e63fbb12d4b05d01807e4b9855e6e548b89f"
+    "storageHash": "b546a7d8564cafaa61f0275150cf3f5ee08489c37474c07a69756aa7b0c8f4fb"
   },
   "execution": {
-    "executionHash": "c12edf20ac8c7842faa4eb2cb95fd68b40de8b718a4b99a39c484b62cd79403d",
+    "executionHash": "6912cb0e62c0a7f840994bd74136d5d4cca6766b1982be019ca572a78d6bf86b",
     "mutations": {
       "defaults": [
         {
@@ -40343,17 +42235,6 @@
           },
           "ref": {
             "entry": "MenuPermission",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv4",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "QuotationComparisonLine",
             "field": "id",
             "namespace": "public"
           }
@@ -41558,6 +43439,113 @@
             }
           },
           "ref": {
+            "entry": "purchase_requisition_awards",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "purchase_requisition_awards",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "purchase_requisition_bidding_vendors",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "purchase_requisition_bidding_vendors",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "purchase_requisition_direct_purchase_lines",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "purchase_requisition_direct_purchases",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "purchase_requisition_direct_purchases",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "purchase_requisition_direct_purchases",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
             "entry": "purchase_requisition_lines",
             "field": "createdAt",
             "namespace": "public"
@@ -41713,6 +43701,17 @@
           "ref": {
             "entry": "purchase_returns",
             "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "quotation_comparison_lines",
+            "field": "id",
             "namespace": "public"
           }
         },
