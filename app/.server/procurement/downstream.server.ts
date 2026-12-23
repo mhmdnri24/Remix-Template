@@ -8,18 +8,12 @@ import type { Location } from "./location.server";
 
 type Orm = typeof db.orm;
 
-/** PO line: lokasi line, lalu lokasi requisition line, lalu header (kompatibel dengan PO lama). */
+/** Lokasi PO selalu berada di line (header PO tidak lagi menyimpan lokasi). */
 export async function resolvePurchaseOrderLineLocation(orm: Orm, purchaseOrderLineId: string): Promise<Location> {
   const p = orm.public;
   const line = await p.PurchaseOrderLine.where({ id: purchaseOrderLineId }).first();
   if (!line) throw new PurchaseRequestError("PO Line tidak ditemukan.", "NOT_FOUND");
-  if (line.warehouseId) return { branchId: line.branchId, warehouseId: line.warehouseId };
-  if (line.requisitionLineId) {
-    const source = await p.PurchaseRequisitionLine.where({ id: line.requisitionLineId }).first();
-    if (source?.warehouseId) return { branchId: source.branchId, warehouseId: source.warehouseId };
-  }
-  const order = await p.PurchaseOrder.where({ id: line.purchaseOrderId }).first();
-  return { branchId: order?.branchId ?? null, warehouseId: order?.warehouseId ?? null };
+  return { branchId: line.branchId, warehouseId: line.warehouseId };
 }
 
 /** Satu receipt hanya untuk satu warehouse; PO multi tujuan diterima lewat beberapa receipt. */
@@ -44,7 +38,7 @@ export async function resolveReturnWarehouse(orm: Orm, purchaseReceiptLineIds: s
     const line = await orm.public.PurchaseReceiptLine.where({ id }).first();
     const receipt = line && (await orm.public.PurchaseReceipt.where({ id: line.purchaseReceiptId }).first());
     if (!receipt) throw new PurchaseRequestError("Receipt Line tidak ditemukan.", "NOT_FOUND");
-    found.add(receipt.warehouseId);
+    found.add(line!.warehouseId);
   }
   if (found.size !== 1)
     throw new PurchaseRequestError("Satu retur hanya boleh berisi barang dari satu Warehouse penerimaan.");

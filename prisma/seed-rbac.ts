@@ -123,7 +123,11 @@ const moduleDefinitions = [
   {
     code: "procurement.purchase_requisitions",
     name: "Purchase Requisitions",
-    actions: ["view", "create", "cancel","approve","submit"],
+    actions: [
+      "view", "create", "update", "cancel", "approve", "submit",
+      "view_bidding", "manage_bidding", "create_quotation", "edit_quotation", "revise_quotation",
+      "view_comparison", "select_award", "submit_award", "cancel_award",
+    ],
   },
   {
     code: "procurement.purchase_orders",
@@ -618,6 +622,17 @@ const actionNames: Record<string, string> = {
   close: "Close",
   reverse: "Reverse",
   import: "Import",
+  submit: "Submit",
+  cancel: "Cancel",
+  view_bidding: "View Bidding",
+  manage_bidding: "Manage Bidding Vendors",
+  create_quotation: "Create Quotation",
+  edit_quotation: "Edit Quotation",
+  revise_quotation: "Revise Quotation",
+  view_comparison: "View Comparison",
+  select_award: "Select Award",
+  submit_award: "Submit Award",
+  cancel_award: "Cancel Award",
 };
 
 const permissions: PermissionDefinition[] = moduleDefinitions.flatMap(

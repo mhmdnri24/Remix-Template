@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type Ref } from "react";
+import { useEffect, useState, type ReactNode, type Ref } from "react";
 import { AgGridReact, type AgGridReactProps } from "ag-grid-react";
 import "~/lib/ag-grid";
 import "~/styles/fiori-grid.css";
@@ -63,11 +63,15 @@ const NOTES: Record<string, string> = {
   other: "Tidak ada informasi tambahan.",
 };
 
-export function PrScreen({ title, status, toolbar, columns, panels }: {
+export function PrScreen({ title, status, toolbar, columns, panels, tabs = TABS, tabRequest }: {
   title: string; status: string; toolbar: ReactNode;
   columns: [ReactNode, ReactNode, ReactNode]; panels: Record<string, ReactNode>;
+  tabs?: { id: string; label: string }[];
+  /** Pindah tab secara terprogram; kirim objek baru setiap permintaan. */
+  tabRequest?: { id: string } | null;
 }) {
   const [tab, setTab] = useState("details");
+  useEffect(() => { if (tabRequest) setTab(tabRequest.id); }, [tabRequest]);
   return (
     <div className="overflow-hidden rounded-xl bg-white shadow">
       <div className="flex items-center justify-between gap-2 px-4 py-2">
@@ -80,7 +84,7 @@ export function PrScreen({ title, status, toolbar, columns, panels }: {
         <div className="grid content-start gap-1.5">{columns[1]}</div>
         <div className="grid content-start gap-1.5 rounded-lg bg-[#ebf8ff] p-3">{columns[2]}</div>
       </div>
-      <div className="px-4"><Tabs tabs={TABS} activeId={tab} onChange={setTab} /></div>
+      <div className="px-4"><Tabs tabs={tabs} activeId={tab} onChange={setTab} /></div>
       <div className="p-3">{panels[tab] ?? <p className="p-4 text-sm text-[#556b82]">{NOTES[tab]}</p>}</div>
     </div>
   );

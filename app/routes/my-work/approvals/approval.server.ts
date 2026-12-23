@@ -1,6 +1,8 @@
 import { db } from "../../../../src/prisma/db";
 import { decideApprovalTask } from "../../../.server/approval-engine/approval-engine.server";
 import type { ApprovalDecision } from "./types/approval.types";
+import { syncAwardApprovalOutcome } from "../../../.server/procurement/bidding.server";
+import { syncPurchaseRequisitionApprovalOutcome } from "../../procurement/purchase-requisitions/purchase-requisition.server";
 import { syncPurchaseRequestApprovalOutcome } from "../../procurement/purchase-requests/purchase-request.server";
 
 const p = db.orm.public;
@@ -121,6 +123,10 @@ export async function processMyApproval(input: { companyId: string; userId: stri
     if (cycle?.documentType === "PURCHASE_REQUEST")
       // Keputusan sudah tersimpan; kegagalan sinkron dipulihkan saat halaman detail PR dibuka.
       await syncPurchaseRequestApprovalOutcome(input.companyId, cycle.documentId).catch(console.error);
+    if (cycle?.documentType === "PURCHASE_REQUISITION")
+      await syncPurchaseRequisitionApprovalOutcome(input.companyId, cycle.documentId).catch(console.error);
+    if (cycle?.documentType === "PURCHASE_REQUISITION_AWARD")
+      await syncAwardApprovalOutcome(input.companyId, cycle.documentId).catch(console.error);
   }
   return result;
 }

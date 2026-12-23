@@ -349,6 +349,7 @@ enum ApprovalDocumentType {
   PURCHASE_RECEIPT
   PURCHASE_RETURN
   PURCHASE_ORDER_AMENDMENT
+  PURCHASE_REQUISITION_AWARD
 }
 
 enum ApprovalCycleStatus {
@@ -440,6 +441,16 @@ enum PurchaseRequisitionBiddingVendorStatus {
   INVITED
   QUOTATION_RECEIVED
   DECLINED
+  CANCELLED
+  INTERESTED
+  NO_RESPONSE
+}
+
+enum PurchaseRequisitionAwardStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
   CANCELLED
 }
 
@@ -2302,6 +2313,9 @@ model PurchaseRequisition {
 
   estimatedTotalCost  Decimal(as: bigNumber) @default(0)
 
+  // Diisi ketika Purchasing menutup bidding.
+  biddingClosedAt     DateTime?
+
   submittedAt         DateTime?
   approvedAt          DateTime?
   approvedById        Uuid?
@@ -2318,7 +2332,7 @@ model PurchaseRequisition {
 
   quotationComparisons QuotationComparison[]
 
-  award               PurchaseRequisitionAward?
+  awards              PurchaseRequisitionAward[]
   directPurchase      PurchaseRequisitionDirectPurchase?
 
   createdAt           DateTime @default(now()) @onCreate(now())
@@ -2484,7 +2498,7 @@ model VendorQuotation {
 
   subsequentRevisions VendorQuotation[] @relation("VendorQuotationRevision")
 
-  award               PurchaseRequisitionAward?
+  awards              PurchaseRequisitionAward[]
 
   createdAt           DateTime @default(now()) @onCreate(now())
   updatedAt           temporal.UpdatedAt
@@ -2616,6 +2630,9 @@ model PurchaseOrder {
 
   awardId             Uuid?
   directPurchaseId    Uuid?
+
+  // Mencegah PO ganda akibat double submit.
+  idempotencyKey      String? @unique
 
   costCenterId        Uuid?
   paymentTermId       Uuid?
@@ -3404,8 +3421,8 @@ model PurchaseRequisitionBiddingVendor {
 model PurchaseRequisitionAward {
   id                  Uuid @id @onCreate(uuid())
 
-  requisitionId       Uuid @unique
-  vendorQuotationId   Uuid @unique
+  requisitionId       Uuid
+  vendorQuotationId   Uuid
   vendorId            Uuid
 
   awardedAt           DateTime
@@ -3420,6 +3437,18 @@ model PurchaseRequisitionAward {
   grandTotal          Decimal(as: bigNumber) @default(0)
 
   remarks             String?
+
+  status              PurchaseRequisitionAwardStatus @default(DRAFT)
+
+  // Sama dengan requisitionId selama Award aktif, null setelah dibatalkan/ditolak.
+  // Unique + NULL menjamin hanya satu Award aktif per PRQ tanpa menghapus histori.
+  activeRequisitionId Uuid? @unique
+
+  submittedAt         DateTime?
+  approvedAt          DateTime?
+  cancelledAt         DateTime?
+  cancelledById       Uuid?
+  cancelReason        String?
 
   requisition         PurchaseRequisition @relation(
     fields: [requisitionId],
@@ -3438,6 +3467,7 @@ model PurchaseRequisitionAward {
 
   createdAt           DateTime @default(now()) @onCreate(now())
 
+  @@index([requisitionId])
   @@index([vendorId])
   @@map("purchase_requisition_awards")
 }

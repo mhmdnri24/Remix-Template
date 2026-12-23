@@ -12,13 +12,13 @@ export async function loader({ request, params }: { request: Request; params: { 
   const [record, options] = await Promise.all([getPurchaseRequisition(user.companyId, params.id), loadPurchaseRequisitionOptions(user.companyId)]);
   if (!record) throw new Response("Purchase Requisition tidak ditemukan.", { status: 404 });
   if (record.status !== "DRAFT" && record.status !== "REJECTED") throw new Response("Dokumen tidak dapat diedit pada status ini.", { status: 409 });
-  return { record: { ...record, lines: record.lines.filter((line) => line.status !== "CANCELLED") }, options };
+  return { record: { ...record, lines: record.lines.filter((line) => line.status !== "CANCELLED").map((line) => ({ ...line, requiredDate: line.requiredDate ?? "" })) }, options };
 }
 export async function action({ request, params }: { request: Request; params: { id?: string } }) {
   const user = await requirePermission(request, `${permission}:update`);
   if (!user.companyId || !params.id) throw new Response("Invalid request.", { status: 400 });
   const parsed = parsePurchaseRequisitionForm(await request.formData());
-  if ("message" in parsed) return { success: false, message: parsed.message };
+  if (!parsed.success) return { success: false, message: parsed.message };
   try {
     await updatePurchaseRequisition(user.companyId, params.id, parsed.data);
     return redirect(`/procurement/purchase-requisitions/${params.id}`);

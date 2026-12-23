@@ -25,8 +25,9 @@ export async function syncLineFulfillment(orm: Orm, requestLineId: string) {
 
 async function lockCompany(orm: Orm, companyId: string) {
   // Menserialkan alokasi per company: mencegah over-allocation dan nomor ganda.
-  if (!(await orm.public.Company.where({ id: companyId }).forUpdate().first()))
-    throw new PurchaseRequestError("Company tidak ditemukan.", "NOT_FOUND");
+  const company = await orm.public.Company.where({ id: companyId }).forUpdate().first();
+  if (!company) throw new PurchaseRequestError("Company tidak ditemukan.", "NOT_FOUND");
+  return company;
 }
 
 /** Membuat Draft Purchase Requisition dari satu atau banyak PR line. */
@@ -38,7 +39,9 @@ export async function createRequisitionFromRequestLines(companyId: string, alloc
   return db.transaction(async (tx) => {
     const orm = tx.orm as unknown as Orm;
     const p = orm.public;
-    await lockCompany(orm, companyId);
+    const company = await lockCompany(orm, companyId);
+    const currencyId = company.baseCurrencyId ?? (await p.Currency.where({ currencyCode: "IDR" }).first())?.id;
+    if (!currencyId) throw new PurchaseRequestError("Base currency company belum dikonfigurasi.");
 
     const picked = [];
     for (const input of [...allocations].sort((a, b) => a.requestLineId.localeCompare(b.requestLineId))) {
@@ -80,7 +83,7 @@ export async function createRequisitionFromRequestLines(companyId: string, alloc
 
     const requisition = await p.PurchaseRequisition.create({
       companyId,
-      branchId: common(picked.map((x) => x.line.branchId)),
+      currencyId,
       costCenterId: common(picked.map((x) => x.request.costCenterId)),
       requisitionNumber: `${prefix}${String(next).padStart(5, "0")}`,
       requisitionDate: new Date().toISOString().slice(0, 10) as never,
@@ -95,13 +98,13 @@ export async function createRequisitionFromRequestLines(companyId: string, alloc
       const quantity = rows.reduce((s, r) => s + r.quantity, 0n);
       const amount = (quantity * toScaled(first.estimatedUnitCost)) / 1_000_000n;
       const target = await p.PurchaseRequisitionLine.create({
-        purchaseRequisitionId: requisition.id,
+        requisitionId: requisition.id,
         lineNumber: lineNumber++,
         inventoryItemId: first.inventoryItemId,
         description: first.description,
         uomId: first.uomId,
-        branchId: first.branchId,
-        warehouseId: first.warehouseId,
+        branchId: first.branchId!,
+        warehouseId: first.warehouseId!,
         requiredDate: first.requiredDate,
         quantity: new BigNumber(fromScaled(quantity)),
         estimatedUnitCost: first.estimatedUnitCost,
@@ -131,7 +134,7 @@ export async function cancelRequisition(companyId: string, userId: string, requi
     if (!doc) throw new PurchaseRequestError("Purchase Requisition tidak ditemukan.", "NOT_FOUND");
     if (doc.status !== "DRAFT" && doc.status !== "REJECTED")
       throw new PurchaseRequestError("Hanya requisition DRAFT atau REJECTED yang dapat dibatalkan.");
-    const lines = await p.PurchaseRequisitionLine.where({ purchaseRequisitionId: requisitionId }).all();
+    const lines = await p.PurchaseRequisitionLine.where({ requisitionId: requisitionId }).all();
     for (const line of lines) {
       if (
         (await p.RequestForQuotationLine.where({ requisitionLineId: line.id }).first()) ||

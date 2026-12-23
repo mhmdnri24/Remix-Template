@@ -777,6 +777,10 @@
               {
                 "name": "PURCHASE_ORDER_AMENDMENT",
                 "value": "PURCHASE_ORDER_AMENDMENT"
+              },
+              {
+                "name": "PURCHASE_REQUISITION_AWARD",
+                "value": "PURCHASE_REQUISITION_AWARD"
               }
             ]
           },
@@ -1398,6 +1402,31 @@
               }
             ]
           },
+          "PurchaseRequisitionAwardStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "DRAFT",
+                "value": "DRAFT"
+              },
+              {
+                "name": "PENDING_APPROVAL",
+                "value": "PENDING_APPROVAL"
+              },
+              {
+                "name": "APPROVED",
+                "value": "APPROVED"
+              },
+              {
+                "name": "REJECTED",
+                "value": "REJECTED"
+              },
+              {
+                "name": "CANCELLED",
+                "value": "CANCELLED"
+              }
+            ]
+          },
           "PurchaseRequisitionBiddingVendorStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -1416,6 +1445,14 @@
               {
                 "name": "CANCELLED",
                 "value": "CANCELLED"
+              },
+              {
+                "name": "INTERESTED",
+                "value": "INTERESTED"
+              },
+              {
+                "name": "NO_RESPONSE",
+                "value": "NO_RESPONSE"
               }
             ]
           },
@@ -13795,6 +13832,13 @@
                   "kind": "scalar"
                 }
               },
+              "idempotencyKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "orderDate": {
                 "nullable": false,
                 "type": {
@@ -14117,6 +14161,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "idempotencyKey": {
+                  "column": "idempotencyKey"
                 },
                 "orderDate": {
                   "column": "orderDate"
@@ -16141,6 +16188,16 @@
                   "kind": "scalar"
                 }
               },
+              "biddingClosedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "companyId": {
                 "nullable": false,
                 "type": {
@@ -16262,9 +16319,8 @@
               }
             },
             "relations": {
-              "award": {
-                "cardinality": "1:1",
-                "nullable": true,
+              "awards": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
@@ -16411,6 +16467,9 @@
                 "approvedById": {
                   "column": "approvedById"
                 },
+                "biddingClosedAt": {
+                  "column": "biddingClosedAt"
+                },
                 "companyId": {
                   "column": "companyId"
                 },
@@ -16460,6 +16519,23 @@
           },
           "PurchaseRequisitionAward": {
             "fields": {
+              "activeRequisitionId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "approvedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "awardedAt": {
                 "nullable": false,
                 "type": {
@@ -16472,6 +16548,30 @@
               },
               "awardedById": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "cancelledById": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -16534,6 +16634,29 @@
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PurchaseRequisitionAwardStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "submittedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "subtotal": {
@@ -16648,11 +16771,26 @@
             },
             "storage": {
               "fields": {
+                "activeRequisitionId": {
+                  "column": "activeRequisitionId"
+                },
+                "approvedAt": {
+                  "column": "approvedAt"
+                },
                 "awardedAt": {
                   "column": "awardedAt"
                 },
                 "awardedById": {
                   "column": "awardedById"
+                },
+                "cancelReason": {
+                  "column": "cancelReason"
+                },
+                "cancelledAt": {
+                  "column": "cancelledAt"
+                },
+                "cancelledById": {
+                  "column": "cancelledById"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -16677,6 +16815,12 @@
                 },
                 "requisitionId": {
                   "column": "requisitionId"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "submittedAt": {
+                  "column": "submittedAt"
                 },
                 "subtotal": {
                   "column": "subtotal"
@@ -21657,9 +21801,8 @@
               }
             },
             "relations": {
-              "award": {
-                "cardinality": "1:1",
-                "nullable": true,
+              "awards": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
                     "id"
@@ -24022,8 +24165,8 @@
             "ApprovalCycle": {
               "checks": [
                 {
-                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT')",
-                  "name": "ApprovalCycle_documentType_check_10ef2372",
+                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD')",
+                  "name": "ApprovalCycle_documentType_check_57e3b6a7",
                   "prefix": "ApprovalCycle_documentType_check"
                 },
                 {
@@ -24458,8 +24601,8 @@
             "ApprovalEntitySetting": {
               "checks": [
                 {
-                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT')",
-                  "name": "ApprovalEntitySetting_documentType_check_10ef2372",
+                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD')",
+                  "name": "ApprovalEntitySetting_documentType_check_57e3b6a7",
                   "prefix": "ApprovalEntitySetting_documentType_check"
                 }
               ],
@@ -24743,8 +24886,8 @@
             "ApprovalMap": {
               "checks": [
                 {
-                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT')",
-                  "name": "ApprovalMap_documentType_check_10ef2372",
+                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD')",
+                  "name": "ApprovalMap_documentType_check_57e3b6a7",
                   "prefix": "ApprovalMap_documentType_check"
                 },
                 {
@@ -34165,6 +34308,11 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "idempotencyKey": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "orderDate": {
                   "codecId": "pg/date-string@1",
                   "dataType": "pg/date",
@@ -34490,6 +34638,11 @@
                   "columns": [
                     "companyId",
                     "orderNumber"
+                  ]
+                },
+                {
+                  "columns": [
+                    "idempotencyKey"
                   ]
                 }
               ]
@@ -35547,7 +35700,27 @@
               ]
             },
             "purchase_requisition_awards": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'CANCELLED')",
+                  "name": "purchase_requisition_awards_status_check_b2e51141",
+                  "prefix": "purchase_requisition_awards_status_check"
+                }
+              ],
               "columns": {
+                "activeRequisitionId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "approvedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "awardedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -35560,6 +35733,24 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "cancelReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "cancelledAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "cancelledById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -35620,6 +35811,29 @@
                   "dataType": "pg/uuid",
                   "nullable": false
                 },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DRAFT"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PurchaseRequisitionAwardStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "submittedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "subtotal": {
                   "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
@@ -35671,6 +35885,25 @@
                 },
                 {
                   "index": {
+                    "name": "purchase_requisition_awards_requisitionId_idx_ddbe18bf"
+                  },
+                  "source": {
+                    "columns": [
+                      "requisitionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisition_awards"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requisitions"
+                  }
+                },
+                {
+                  "index": {
                     "name": "purchase_requisition_awards_vendorId_idx_95bbe6fd"
                   },
                   "source": {
@@ -35690,30 +35923,7 @@
                 },
                 {
                   "index": {
-                    "unique": [
-                      "requisitionId"
-                    ]
-                  },
-                  "source": {
-                    "columns": [
-                      "requisitionId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_requisition_awards"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "purchase_requisitions"
-                  }
-                },
-                {
-                  "index": {
-                    "unique": [
-                      "vendorQuotationId"
-                    ]
+                    "name": "purchase_requisition_awards_vendorQuotationId_idx_a81b069e"
                   },
                   "source": {
                     "columns": [
@@ -35742,10 +35952,26 @@
                 },
                 {
                   "columns": [
+                    "requisitionId"
+                  ],
+                  "name": "purchase_requisition_awards_requisitionId_idx_ddbe18bf",
+                  "prefix": "purchase_requisition_awards_requisitionId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "vendorId"
                   ],
                   "name": "purchase_requisition_awards_vendorId_idx_95bbe6fd",
                   "prefix": "purchase_requisition_awards_vendorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "vendorQuotationId"
+                  ],
+                  "name": "purchase_requisition_awards_vendorQuotationId_idx_a81b069e",
+                  "prefix": "purchase_requisition_awards_vendorQuotationId_idx",
                   "unique": false
                 }
               ],
@@ -35757,12 +35983,7 @@
               "uniques": [
                 {
                   "columns": [
-                    "requisitionId"
-                  ]
-                },
-                {
-                  "columns": [
-                    "vendorQuotationId"
+                    "activeRequisitionId"
                   ]
                 }
               ]
@@ -35770,8 +35991,8 @@
             "purchase_requisition_bidding_vendors": {
               "checks": [
                 {
-                  "expression": "\"status\" IN ('INVITED', 'QUOTATION_RECEIVED', 'DECLINED', 'CANCELLED')",
-                  "name": "purchase_requisition_bidding_vendors_status_check_f9ec8696",
+                  "expression": "\"status\" IN ('INVITED', 'QUOTATION_RECEIVED', 'DECLINED', 'CANCELLED', 'INTERESTED', 'NO_RESPONSE')",
+                  "name": "purchase_requisition_bidding_vendors_status_check_518d26f2",
                   "prefix": "purchase_requisition_bidding_vendors_status_check"
                 }
               ],
@@ -36729,6 +36950,14 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": true
+                },
+                "biddingClosedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
                 "companyId": {
                   "codecId": "pg/uuid@1",
@@ -40831,7 +41060,8 @@
                 "PURCHASE_ORDER",
                 "PURCHASE_RECEIPT",
                 "PURCHASE_RETURN",
-                "PURCHASE_ORDER_AMENDMENT"
+                "PURCHASE_ORDER_AMENDMENT",
+                "PURCHASE_REQUISITION_AWARD"
               ]
             },
             "ApprovalHistoryAction": {
@@ -41086,13 +41316,25 @@
                 "CANCELLED"
               ]
             },
+            "PurchaseRequisitionAwardStatus": {
+              "kind": "valueSet",
+              "values": [
+                "DRAFT",
+                "PENDING_APPROVAL",
+                "APPROVED",
+                "REJECTED",
+                "CANCELLED"
+              ]
+            },
             "PurchaseRequisitionBiddingVendorStatus": {
               "kind": "valueSet",
               "values": [
                 "INVITED",
                 "QUOTATION_RECEIVED",
                 "DECLINED",
-                "CANCELLED"
+                "CANCELLED",
+                "INTERESTED",
+                "NO_RESPONSE"
               ]
             },
             "PurchaseRequisitionDirectPurchaseStatus": {
@@ -41255,7 +41497,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "b546a7d8564cafaa61f0275150cf3f5ee08489c37474c07a69756aa7b0c8f4fb"
+    "storageHash": "e8d29d9f129ea70e57e9f709ea0a604137061411369141d019796c6a146fbf45"
   },
   "execution": {
     "executionHash": "6912cb0e62c0a7f840994bd74136d5d4cca6766b1982be019ca572a78d6bf86b",

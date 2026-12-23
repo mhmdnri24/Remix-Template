@@ -85,7 +85,7 @@ test("banyak PR line: lokasi berbeda tidak digabung", { skip }, async () => {
   const doc = await approved([line(a), line(a), line(b)]);
   const req = await alloc.createRequisitionFromRequestLines(
     company, doc.lines.map((l) => ({ requestLineId: l.id, quantity: "1" })));
-  const lines = await p.PurchaseRequisitionLine.where({ purchaseRequisitionId: req.id }).all();
+  const lines = await p.PurchaseRequisitionLine.where({ requisitionId: req.id }).all();
   assert.equal(lines.length, 2);
   assert.deepEqual(new Set(lines.map((l) => l.warehouseId)), new Set([a.wh, b.wh]));
   await assert.doesNotReject(down.assertReceiptWarehouse(db.orm, a.wh, []));

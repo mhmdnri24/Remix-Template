@@ -53,30 +53,29 @@ export default function PurchaseRequisitionListRoute() {
     {
       field: "requisitionNumber", headerName: "Requisition Number", pinned: "left", width: 190,
       cellRenderer: (p: { data?: Row }) => p.data && (
-        <button type="button" className="fiori-link font-semibold" onClick={() => navigate(`/procurement/purchase-requisitions/${p.data.id}`)}>
-          {p.data.requisitionNumber}
+        <button type="button" className="fiori-link font-semibold" onClick={() => navigate(`/procurement/purchase-requisitions/${p.data?.id}`)}>
+          {p.data?.requisitionNumber}
         </button>
       ),
     },
     { field: "requisitionDate", headerName: "Requisition Date", width: 155, ...dateFilter },
     { field: "requiredDate", headerName: "Required Date", width: 145, ...dateFilter },
-    { field: "sourcingMethod", headerName: "Sourcing Method", width: 155 },
-    { field: "currencyCode", headerName: "Currency", width: 100 },
+    { field: "branch", headerName: "Branch", width: 160 },
     { field: "costCenter", headerName: "Cost Center", width: 160 },
     { field: "totalLines", headerName: "Lines", width: 90, type: "rightAligned", filter: "agNumberColumnFilter" },
     {
-      field: "estimatedTotalCost", headerName: "Estimated Total Cost", width: 190, type: "rightAligned",
+      field: "estimatedAmount", headerName: "Estimated Amount", width: 190, type: "rightAligned",
       valueFormatter: (p) => money(p.value),
       filter: "agNumberColumnFilter",
-      valueGetter: (p) => Number(p.data?.estimatedTotalCost ?? 0),
+      valueGetter: (p) => Number(p.data?.estimatedAmount ?? 0),
     },
     {
       field: "status", headerName: "Status", width: 155,
-      cellRenderer: (p: { data?: Row }) => p.data && <StatusBadge status={p.data.status} />,
+      cellRenderer: (p: { data?: Row }) => p.data && <StatusBadge status={p.data?.status} />,
     },
     {
       field: "approvalStatus", headerName: "Approval Cycle", width: 150,
-      cellRenderer: (p: { data?: Row }) => p.data?.approvalStatus ? <StatusBadge status={p.data.approvalStatus} /> : "—",
+      cellRenderer: (p: { data?: Row }) => p.data?.approvalStatus ? <StatusBadge status={p.data?.approvalStatus} /> : "—",
     },
     { field: "createdAt", headerName: "Created", width: 130, ...dateFilter },
     {
@@ -115,7 +114,7 @@ export default function PurchaseRequisitionListRoute() {
         <button type="button" className="fiori-grid-action-btn" onClick={() => gridRef.current?.api.setFilterModel(null)}>Clear Filters</button>
         <button type="button" className="fiori-grid-action-btn" onClick={() => gridRef.current?.api.exportDataAsExcel()}>Export</button>
       </>}
-      rowData={rows} columnDefs={cols} getRowId={(p) => p.data.id}
+      rowData={rows} columnDefs={cols} getRowId={(p) => p.data?.id}
       defaultColDef={{ filter: true, floatingFilter: true }}
       quickFilterText={search} pagination paginationPageSize={10}
       paginationPageSizeSelector={[10, 20, 50]} overlayNoRowsTemplate="No purchase requisitions found."
