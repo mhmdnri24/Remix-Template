@@ -206,39 +206,61 @@ export function PurchaseRequisitionForm({
     setSourceModalOpen(false);
   };
 
-  const edit = (key: string, field: string, raw: unknown) =>
-    setLines((prev) =>
-      prev.map((line) => {
-        if (line._key !== key) return line;
-        const value = String(raw ?? "");
-        // Location and item identity are inherited from the source PR and cannot be overridden.
-        if (
-          line.sourceRequestLineId &&
-          ["branchId", "warehouseId", "inventoryItemId"].includes(field)
-        )
-          return line;
-        if (field === "inventoryItemId") {
-          const item = options.items.find((x) => x.id === value);
-          return {
-            ...line,
-            [field]: value,
-            sourceRequestLineId: "",
-            ...(item
-              ? { description: item.description, uomId: item.uomId }
-              : {}),
-          };
-        }
-        const next = { ...line, [field]: value };
-        if (
-          field === "branchId" &&
-          !options.warehouses.some(
-            (w) => w.id === line.warehouseId && w.branchId === value,
-          )
-        )
-          next.warehouseId = "";
-        return next;
-      }),
-    );
+
+const edit = (key: string, field: string, raw: unknown) =>
+  setLines((prev) =>
+    prev.map((line) => {
+      if (line._key !== key) return line;
+
+      let value = String(raw ?? "");
+
+      // Normalize numeric input
+      if (field === "quantity" || field === "estimatedUnitCost") {
+        value = value.replace(",", ".") || "0";
+      }
+
+      // Inventory item selection
+      const item =
+        field === "inventoryItemId"
+          ? options.items.find((x) => x.id === value)
+          : undefined;
+
+      // Validate warehouse against selected branch
+      const movedBranch =
+        field === "branchId" &&
+        line.branchId !== value;
+
+      const invalidWarehouse =
+        movedBranch &&
+        !options.warehouses.some(
+          (w) =>
+            w.id === line.warehouseId &&
+            w.branchId === value,
+        );
+
+      const next = {
+        ...line,
+        [field]: value,
+        ...(invalidWarehouse ? { warehouseId: "" } : {}),
+      };
+
+      // Changing source-derived identity detaches the source PR line.
+      if (
+        line.sourceRequestLineId &&
+        ["inventoryItemId", "branchId", "warehouseId"].includes(field)
+      ) {
+        next.sourceRequestLineId = "";
+      }
+
+      // Automatically populate item description and UOM.
+      if (item) {
+        next.description = item.description;
+        next.uomId = item.uomId;
+      }
+
+      return next;
+    }),
+  );
 
   const columns: ColDef<Line>[] = [
     {
@@ -264,7 +286,7 @@ export function PurchaseRequisitionForm({
       headerName: "Inventory Item",
       width: 190,
       ...pick(options.items, "Manual Item"),
-      editable: (p) => !p.data?.sourceRequestLineId,
+      editable: true,
     },
     {
       field: "description",
@@ -277,7 +299,7 @@ export function PurchaseRequisitionForm({
       headerName: "Branch *",
       width: 160,
       ...pick(options.branches, "Select"),
-      editable: (p) => !p.data?.sourceRequestLineId,
+       editable: true,
     },
     {
       field: "warehouseId",
@@ -294,7 +316,7 @@ export function PurchaseRequisitionForm({
       }),
       valueFormatter: (p) =>
         options.warehouses.find((x) => x.id === p.value)?.label ?? "Select",
-      editable: (p) => !p.data?.sourceRequestLineId,
+       editable: true,
     },
     {
       field: "uomId",

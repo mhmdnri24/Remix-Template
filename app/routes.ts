@@ -166,7 +166,12 @@ export default [
       "routes/system/approval-settings/edit/$id.tsx",
     ),
 
-    route("system/user-rbac", "routes/system/user-rbac/index.tsx"), 
+    route("system/user-rbac", "routes/system/user-rbac/index.tsx"),
+
+    route("procurement/purchase-orders", "routes/procurement/purchase-orders/index.tsx"),
+    route("procurement/purchase-orders/new", "routes/procurement/purchase-orders/new/index.tsx"),
+    route("procurement/purchase-orders/:id", "routes/procurement/purchase-orders/$id.tsx"),
+    route("procurement/purchase-orders/:id/edit", "routes/procurement/purchase-orders/edit/$id.tsx"),
 
     route("procurement/purchase-requisitions", "routes/procurement/purchase-requisitions/index.tsx"),
 

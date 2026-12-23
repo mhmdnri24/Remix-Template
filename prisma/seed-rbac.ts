@@ -132,12 +132,12 @@ const moduleDefinitions = [
   {
     code: "procurement.purchase_orders",
     name: "Purchase Orders",
-    actions: ["view", "create", "update", "delete", "approve", "export"],
+    actions: ["view", "create", "update", "delete", "approve", "export","submit"],
   },
   {
     code: "procurement.receipts",
     name: "Purchase Receipts",
-    actions: ["view", "create", "update", "delete", "approve", "export"],
+    actions: ["view", "create", "update", "delete", "approve", "export","submit"],
   },
   {
     code: "ap.bills",
