@@ -1,0 +1,353 @@
+[
+  {
+    "id": "column.public.purchase_order_lines.shipToAddress",
+    "label": "Add column \"shipToAddress\" to \"purchase_order_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "shipToAddress",
+        "table": "purchase_order_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"shipToAddress\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "shipToAddress"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"shipToAddress\" on \"purchase_order_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"shipToAddress\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_order_lines\" ADD COLUMN \"shipToAddress\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"shipToAddress\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "shipToAddress"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"shipToAddress\" on \"purchase_order_lines\""
+        }
+      },
+      {
+        "description": "verify column \"shipToAddress\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "shipToAddress",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_orders.buyerId",
+    "label": "Add column \"buyerId\" to \"purchase_orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "buyerId",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"buyerId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "buyerId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"buyerId\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"buyerId\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" ADD COLUMN \"buyerId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"buyerId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "buyerId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"buyerId\" on \"purchase_orders\""
+        }
+      },
+      {
+        "description": "verify column \"buyerId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "buyerId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_orders.revisionNumber",
+    "label": "Add column \"revisionNumber\" to \"purchase_orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "revisionNumber",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"revisionNumber\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "revisionNumber"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"revisionNumber\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"revisionNumber\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" ADD COLUMN \"revisionNumber\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"revisionNumber\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "revisionNumber"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"revisionNumber\" on \"purchase_orders\""
+        }
+      },
+      {
+        "description": "verify column \"revisionNumber\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "revisionNumber",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"revisionNumber\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "revisionNumber",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_orders.vendorReferenceNumber",
+    "label": "Add column \"vendorReferenceNumber\" to \"purchase_orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "vendorReferenceNumber",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"vendorReferenceNumber\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "vendorReferenceNumber"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"vendorReferenceNumber\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"vendorReferenceNumber\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" ADD COLUMN \"vendorReferenceNumber\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"vendorReferenceNumber\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "vendorReferenceNumber"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"vendorReferenceNumber\" on \"purchase_orders\""
+        }
+      },
+      {
+        "description": "verify column \"vendorReferenceNumber\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "vendorReferenceNumber",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_orders.purchase_orders_buyerId_idx_80be0de9",
+    "label": "Create index \"purchase_orders_buyerId_idx_80be0de9\" on \"purchase_orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_orders_buyerId_idx_80be0de9",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_orders_buyerId_idx_80be0de9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_orders_buyerId_idx_80be0de9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_orders_buyerId_idx_80be0de9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_orders_buyerId_idx_80be0de9\"",
+        "sql": "CREATE INDEX \"purchase_orders_buyerId_idx_80be0de9\" ON \"public\".\"purchase_orders\" (\"buyerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_orders_buyerId_idx_80be0de9\" exists on \"purchase_orders\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_orders_buyerId_idx_80be0de9\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_orders\"",
+          "btree",
+          "[\"buyerId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.purchase_orders.purchase_orders_buyerId_fkey",
+    "label": "Add foreign key \"purchase_orders_buyerId_fkey\" on \"purchase_orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "purchase_orders_buyerId_fkey",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"purchase_orders_buyerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_orders_buyerId_fkey",
+          "public",
+          "\"public\".\"purchase_orders\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"purchase_orders_buyerId_fkey\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"purchase_orders_buyerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\"\nADD CONSTRAINT \"purchase_orders_buyerId_fkey\"\nFOREIGN KEY (\"buyerId\")\nREFERENCES \"public\".\"app_users\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"purchase_orders_buyerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "purchase_orders_buyerId_fkey",
+          "public",
+          "\"public\".\"purchase_orders\"",
+          "f",
+          "[\"buyerId\"]",
+          "\"public\".\"app_users\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

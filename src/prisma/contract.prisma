@@ -1303,6 +1303,7 @@ approvalTasksAssigned      ApprovalTask[] @relation("ApprovalTaskAssignedUser")
 approvalDecisions          ApprovalDecision[] @relation("ApprovalDecisionActor")
 approvalHistories           ApprovalHistory[] @relation("ApprovalHistoryActor")
 approvalCyclesReturnedTo ApprovalCycle[] @relation("ApprovalCycleReturnedTo")
+ purchaseOrdersAsBuyer PurchaseOrder[] @relation("PurchaseOrderBuyer")
   @@map("app_users")
 }
 
@@ -2654,15 +2655,22 @@ model PurchaseOrder {
 
   description         String?
 
+  buyerId Uuid?
+buyer   AppUser? @relation(
+  "PurchaseOrderBuyer",
+  fields: [buyerId],
+  references: [id]
+)
+
   status              PurchaseOrderStatus @default(DRAFT)
   submittedAt         DateTime?
 
   company             Company @relation(fields: [companyId], references: [id])
   vendor              Vendor @relation(fields: [vendorId], references: [id])
-
+  vendorReferenceNumber String?
   award               PurchaseRequisitionAward? @relation(fields: [awardId], references: [id])
   directPurchase      PurchaseRequisitionDirectPurchase? @relation(fields: [directPurchaseId], references: [id])
-
+  revisionNumber Int @default(0)
   costCenter          CostCenter? @relation(fields: [costCenterId], references: [id])
   paymentTerm         PaymentTerm? @relation(fields: [paymentTermId], references: [id])
   shippingMethod      ShippingMethod? @relation(fields: [shippingMethodId], references: [id])
@@ -2723,7 +2731,7 @@ model PurchaseOrderLine {
 
   branchId             Uuid
   warehouseId          Uuid
-
+  shipToAddress String?
   purchaseOrder        PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
 
   requisitionLine      PurchaseRequisitionLine? @relation(fields: [requisitionLineId], references: [id])

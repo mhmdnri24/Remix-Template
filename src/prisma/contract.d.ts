@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'83c2473317fcea0cc0582bafb903dab45c39a7f424b099bf3807e0f2cca7d13f'>;
+  StorageHashBase<'369a60ad41ceca8f78974179e0e55550f5b66c3178cfa81f746b92a65fc9f6e0'>;
 export type ExecutionHash =
   ExecutionHashBase<'6912cb0e62c0a7f840994bd74136d5d4cca6766b1982be019ca572a78d6bf86b'>;
 export type ProfileHash =
@@ -1878,6 +1878,7 @@ export namespace Models {
     companies: public_UserCompany[];
     createdJournalEntries: public_JournalEntry[];
     postedJournalEntries: public_JournalEntry[];
+    purchaseOrdersAsBuyer: public_PurchaseOrder[];
     sessions: public_UserSession[];
     workgroupsCreated: public_Workgroup[];
     readonly [RelationKeys]?:
@@ -1892,6 +1893,7 @@ export namespace Models {
       | 'companies'
       | 'createdJournalEntries'
       | 'postedJournalEntries'
+      | 'purchaseOrdersAsBuyer'
       | 'sessions'
       | 'workgroupsCreated';
   };
@@ -2960,6 +2962,7 @@ export namespace Models {
   };
   export type public_PurchaseOrder = {
     awardId: FieldOutputTypes['public']['PurchaseOrder']['awardId'];
+    buyerId: FieldOutputTypes['public']['PurchaseOrder']['buyerId'];
     companyId: FieldOutputTypes['public']['PurchaseOrder']['companyId'];
     costCenterId: FieldOutputTypes['public']['PurchaseOrder']['costCenterId'];
     createdAt: FieldOutputTypes['public']['PurchaseOrder']['createdAt'];
@@ -2976,6 +2979,7 @@ export namespace Models {
     orderDate: FieldOutputTypes['public']['PurchaseOrder']['orderDate'];
     orderNumber: FieldOutputTypes['public']['PurchaseOrder']['orderNumber'];
     paymentTermId: FieldOutputTypes['public']['PurchaseOrder']['paymentTermId'];
+    revisionNumber: FieldOutputTypes['public']['PurchaseOrder']['revisionNumber'];
     shippingMethodId: FieldOutputTypes['public']['PurchaseOrder']['shippingMethodId'];
     status: FieldOutputTypes['public']['PurchaseOrder']['status'];
     submittedAt: FieldOutputTypes['public']['PurchaseOrder']['submittedAt'];
@@ -2983,8 +2987,10 @@ export namespace Models {
     taxTotal: FieldOutputTypes['public']['PurchaseOrder']['taxTotal'];
     updatedAt: FieldOutputTypes['public']['PurchaseOrder']['updatedAt'];
     vendorId: FieldOutputTypes['public']['PurchaseOrder']['vendorId'];
+    vendorReferenceNumber: FieldOutputTypes['public']['PurchaseOrder']['vendorReferenceNumber'];
     amendments: public_PurchaseOrderAmendment[];
     award: public_PurchaseRequisitionAward | null;
+    buyer: public_AppUser | null;
     company: public_Company;
     costCenter: public_CostCenter | null;
     currency: public_Currency;
@@ -2998,6 +3004,7 @@ export namespace Models {
     readonly [RelationKeys]?:
       | 'amendments'
       | 'award'
+      | 'buyer'
       | 'company'
       | 'costCenter'
       | 'currency'
@@ -3065,6 +3072,7 @@ export namespace Models {
     requiredDate: FieldOutputTypes['public']['PurchaseOrderLine']['requiredDate'];
     requisitionLineId: FieldOutputTypes['public']['PurchaseOrderLine']['requisitionLineId'];
     returnedQuantity: FieldOutputTypes['public']['PurchaseOrderLine']['returnedQuantity'];
+    shipToAddress: FieldOutputTypes['public']['PurchaseOrderLine']['shipToAddress'];
     status: FieldOutputTypes['public']['PurchaseOrderLine']['status'];
     taxAmount: FieldOutputTypes['public']['PurchaseOrderLine']['taxAmount'];
     taxCodeId: FieldOutputTypes['public']['PurchaseOrderLine']['taxCodeId'];
@@ -12407,6 +12415,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly shipToAddress: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly status: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -12653,6 +12667,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly buyerId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly companyId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -12767,6 +12787,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly revisionNumber: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly shippingMethodId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -12823,6 +12853,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly vendorReferenceNumber: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
@@ -12834,6 +12870,12 @@ type ContractBase = Omit<
                   readonly name: 'purchase_orders_awardId_idx_53392477';
                   readonly prefix: 'purchase_orders_awardId_idx';
                   readonly columns: readonly ['awardId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'purchase_orders_buyerId_idx_80be0de9';
+                  readonly prefix: 'purchase_orders_buyerId_idx';
+                  readonly columns: readonly ['buyerId'];
                   readonly unique: false;
                 },
                 {
@@ -12901,6 +12943,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'purchase_requisition_awards';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_orders';
+                    readonly columns: readonly ['buyerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'app_users';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -19599,6 +19653,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['postedById'];
+                };
+              };
+              readonly purchaseOrdersAsBuyer: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrder';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['buyerId'];
                 };
               };
               readonly sessions: {
@@ -26466,6 +26531,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly buyerId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly companyId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -26546,6 +26615,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly revisionNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly shippingMethodId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -26588,6 +26661,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly vendorReferenceNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
             };
             readonly relations: {
               readonly amendments: {
@@ -26610,6 +26687,18 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['awardId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly buyer: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AppUser';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['buyerId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -26736,6 +26825,7 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly awardId: { readonly column: 'awardId' };
+                readonly buyerId: { readonly column: 'buyerId' };
                 readonly companyId: { readonly column: 'companyId' };
                 readonly costCenterId: { readonly column: 'costCenterId' };
                 readonly createdAt: { readonly column: 'createdAt' };
@@ -26752,6 +26842,7 @@ type ContractBase = Omit<
                 readonly orderDate: { readonly column: 'orderDate' };
                 readonly orderNumber: { readonly column: 'orderNumber' };
                 readonly paymentTermId: { readonly column: 'paymentTermId' };
+                readonly revisionNumber: { readonly column: 'revisionNumber' };
                 readonly shippingMethodId: { readonly column: 'shippingMethodId' };
                 readonly status: { readonly column: 'status' };
                 readonly submittedAt: { readonly column: 'submittedAt' };
@@ -26759,6 +26850,7 @@ type ContractBase = Omit<
                 readonly taxTotal: { readonly column: 'taxTotal' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly vendorId: { readonly column: 'vendorId' };
+                readonly vendorReferenceNumber: { readonly column: 'vendorReferenceNumber' };
               };
             };
           };
@@ -27105,6 +27197,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/numeric-bignumber@1';
                 };
               };
+              readonly shipToAddress: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -27320,6 +27416,7 @@ type ContractBase = Omit<
                 readonly requiredDate: { readonly column: 'requiredDate' };
                 readonly requisitionLineId: { readonly column: 'requisitionLineId' };
                 readonly returnedQuantity: { readonly column: 'returnedQuantity' };
+                readonly shipToAddress: { readonly column: 'shipToAddress' };
                 readonly status: { readonly column: 'status' };
                 readonly taxAmount: { readonly column: 'taxAmount' };
                 readonly taxCodeId: { readonly column: 'taxCodeId' };
