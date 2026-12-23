@@ -81,11 +81,20 @@ export async function listPurchaseRequisitions(companyId: string) {
       (b.requisitionDate ?? "").localeCompare(a.requisitionDate ?? ""),
     );
 }
-
+ 
 export async function getPurchaseRequisition(companyId: string, id: string) {
   const row = await p.PurchaseRequisition.where({ id, companyId }).first();
+
   if (!row) return null;
-  const [lines, branches, centers, users, cycles] = await Promise.all([
+
+  const [
+    lines,
+    branches,
+    centers,
+    users,
+    cycles,
+    currencies,
+  ] = await Promise.all([
     p.PurchaseRequisitionLine.where({ requisitionId: id }).all(),
     p.Branch.where({ companyId }).all(),
     p.CostCenter.where({ companyId }).all(),
@@ -95,84 +104,125 @@ export async function getPurchaseRequisition(companyId: string, id: string) {
       documentType: DOCUMENT_TYPE,
       documentId: id,
     }).all(),
+    p.Currency.where({}).all(),
   ]);
+
   const [items, uoms, warehouses] = await Promise.all([
     p.InventoryItem.where({}).all(),
     p.UnitOfMeasure.where({}).all(),
     p.Warehouse.where({}).all(),
   ]);
+
   const links = lines.length
     ? await p.PurchaseRequisitionRequestLine.where((link) =>
         link.requisitionLineId.in(lines.map((line) => line.id)),
       ).all()
     : [];
-  const requestLineIds = [...new Set(links.map((link) => link.requestLineId))];
+
+  const requestLineIds = [
+    ...new Set(links.map((link) => link.requestLineId)),
+  ];
+
   const requestLines = requestLineIds.length
     ? await p.PurchaseRequestLine.where((line) =>
         line.id.in(requestLineIds),
       ).all()
     : [];
+
   const requestIds = [
     ...new Set(requestLines.map((line) => line.purchaseRequestId)),
   ];
+
   const requests = requestIds.length
     ? await p.PurchaseRequest.where((request) =>
         request.id.in(requestIds),
       ).all()
     : [];
+
   const rfqLines = lines.length
     ? await p.RequestForQuotationLine.where((line) =>
         line.requisitionLineId.in(lines.map((x) => x.id)),
       ).all()
     : [];
+
   const rfqIds = [...new Set(rfqLines.map((line) => line.rfqId))];
+
   const rfqs = rfqIds.length
-    ? await p.RequestForQuotation.where((rfq) => rfq.id.in(rfqIds)).all()
+    ? await p.RequestForQuotation.where((rfq) =>
+        rfq.id.in(rfqIds),
+      ).all()
     : [];
+
   const poLines = lines.length
     ? await p.PurchaseOrderLine.where((line) =>
         line.requisitionLineId.in(lines.map((x) => x.id)),
       ).all()
     : [];
+
   const active = lines.filter((l) => l.status !== "CANCELLED");
-  const headerBranchId = active.every((l) => l.branchId === active[0]?.branchId) ? (active[0]?.branchId ?? null) : null;
-  const approvalCycles = cycles.sort((a, b) => a.cycleNumber - b.cycleNumber);
+
+  const headerBranchId = active.every(
+    (l) => l.branchId === active[0]?.branchId,
+  )
+    ? (active[0]?.branchId ?? null)
+    : null;
+
+  const approvalCycles = cycles.sort(
+    (a, b) => a.cycleNumber - b.cycleNumber,
+  );
+
+  const currency = currencies.find((x) => x.id === row.currencyId);
 
   return {
     id: row.id,
     requisitionNumber: row.requisitionNumber,
     requisitionDate: dateText(row.requisitionDate),
     requiredDate: dateText(row.requiredDate),
+sourcingMethod: row.sourcingMethod,
+    // Currency
+    currencyId: row.currencyId,
+    
+    currencyCode: currency?.currencyCode ?? "—",
+    currencyName: currency?.currencyName ?? "—",
+
     branchId: headerBranchId,
     branch: headerBranchId
       ? (branches.find((x) => x.id === headerBranchId)?.branchName ?? "—")
       : "Multiple / —",
+
     costCenterId: row.costCenterId,
     costCenter: row.costCenterId
       ? (centers.find((x) => x.id === row.costCenterId)?.costCenterName ?? "—")
       : "Multiple / —",
+
     description: row.description ?? "",
     status: row.status,
     submittedAt: row.submittedAt?.toISOString() ?? null,
     approvedAt: row.approvedAt?.toISOString() ?? null,
+
     approvedBy: row.approvedById
       ? (users.find((x) => x.id === row.approvedById)?.fullName ?? "—")
       : null,
+
     createdAt: row.createdAt.toISOString(),
     estimatedAmount: sum(active.map((line) => line.estimatedAmount)),
+
     lines: lines
       .sort((a, b) => a.lineNumber - b.lineNumber)
       .map((line) => {
         const sourceLinks = links.filter(
           (link) => link.requisitionLineId === line.id,
         );
+
         const sourceRows = sourceLinks.map((link) => {
           const sourceLine = requestLines.find(
             (x) => x.id === link.requestLineId,
           );
+
           const sourceHeader =
             sourceLine &&
             requests.find((x) => x.id === sourceLine.purchaseRequestId);
+
           return {
             id: link.id,
             requestNumber: sourceHeader?.requestNumber ?? "—",
@@ -182,29 +232,43 @@ export async function getPurchaseRequisition(companyId: string, id: string) {
             cancelReason: link.cancelReason,
           };
         });
+
         const item = items.find((x) => x.id === line.inventoryItemId);
         const branch = branches.find((x) => x.id === line.branchId);
         const warehouse = warehouses.find((x) => x.id === line.warehouseId);
+
         const lineRfq = rfqLines.filter(
           (x) =>
             x.requisitionLineId === line.id &&
             rfqs.some(
-              (rfq) => rfq.id === x.rfqId && rfq.status !== "CANCELLED",
+              (rfq) =>
+                rfq.id === x.rfqId && rfq.status !== "CANCELLED",
             ),
         );
+
         const linePo = poLines.filter(
-          (x) => x.requisitionLineId === line.id && x.status !== "CANCELLED",
+          (x) =>
+            x.requisitionLineId === line.id &&
+            x.status !== "CANCELLED",
         );
+
         const rfqQuantity = sum(lineRfq.map((x) => x.quantity));
         const poQuantity = sum(linePo.map((x) => x.quantity));
+
         return {
           id: line.id,
           sourceRequestLineId:
             links.find(
-              (link) => link.requisitionLineId === line.id && !link.cancelledAt,
+              (link) =>
+                link.requisitionLineId === line.id &&
+                !link.cancelledAt,
             )?.requestLineId ?? "",
+
           lineNumber: line.lineNumber,
-          inventoryItem: item ? `${item.itemCode} - ${item.itemName}` : "—",
+          inventoryItem: item
+            ? `${item.itemCode} - ${item.itemName}`
+            : "—",
+
           inventoryItemId: line.inventoryItemId ?? "",
           uomId: line.uomId,
           description: line.description,
@@ -220,15 +284,19 @@ export async function getPurchaseRequisition(companyId: string, id: string) {
           status: line.status,
           sources: sourceRows,
           rfqQuantity,
+
           rfqs: lineRfq.map((rfqLine) => ({
             rfqNumber:
-              rfqs.find((rfq) => rfq.id === rfqLine.rfqId)?.rfqNumber ?? "—",
+              rfqs.find((rfq) => rfq.id === rfqLine.rfqId)?.rfqNumber ??
+              "—",
             quantity: String(rfqLine.quantity),
           })),
+
           poQuantity,
           poCount: linePo.length,
         };
       }),
+
     approvalCycles: approvalCycles.map((cycle) => ({
       cycleNumber: cycle.cycleNumber,
       status: cycle.status,
@@ -560,7 +628,7 @@ function validateRequisitionInput(input: PurchaseRequisitionInput) {
   return { requisitionDate, requiredDate, lines };
 }
 
-export async function loadPurchaseRequisitionOptions(companyId: string) {
+ export async function loadPurchaseRequisitionOptions(companyId: string) {
   const [
     branches,
     costCenters,
@@ -571,6 +639,7 @@ export async function loadPurchaseRequisitionOptions(companyId: string) {
     requestLines,
     links,
     users,
+    currencies,
   ] = await Promise.all([
     p.Branch.where({ companyId, isActive: true }).all(),
     p.CostCenter.where({ companyId, isActive: true }).all(),
@@ -581,29 +650,41 @@ export async function loadPurchaseRequisitionOptions(companyId: string) {
     p.PurchaseRequestLine.where({}).all(),
     p.PurchaseRequisitionRequestLine.where({}).all(),
     p.AppUser.where({}).all(),
+    p.Currency.where({}).all(),
   ]);
+
   const approvedIds = new Set(requests.map((r) => r.id));
   const requestMap = new Map(requests.map((r) => [r.id, r]));
   const branchMap = new Map(branches.map((x) => [x.id, x]));
   const warehouseMap = new Map(warehouses.map((x) => [x.id, x]));
   const centerMap = new Map(costCenters.map((x) => [x.id, x]));
   const userMap = new Map(users.map((x) => [x.id, x]));
+
+  const itemMap = new Map(items.map((x) => [x.id, x]));
+
   return {
     branches: branches.map((x) => ({
       id: x.id,
       label: `${x.branchCode} - ${x.branchName}`,
     })),
+
     costCenters: costCenters.map((x) => ({
       id: x.id,
       label: `${x.costCenterCode} - ${x.costCenterName}`,
     })),
+
     items: items.map((x) => ({
       id: x.id,
       label: `${x.itemCode} - ${x.itemName}`,
       description: x.description ?? x.itemName,
       uomId: x.baseUomId,
     })),
-    uoms: uoms.map((x) => ({ id: x.id, label: `${x.uomCode} - ${x.uomName}` })),
+
+    uoms: uoms.map((x) => ({
+      id: x.id,
+      label: `${x.uomCode} - ${x.uomName}`,
+    })),
+
     warehouses: warehouses
       .filter((x) => branches.some((b) => b.id === x.branchId))
       .map((x) => ({
@@ -611,58 +692,98 @@ export async function loadPurchaseRequisitionOptions(companyId: string) {
         branchId: x.branchId,
         label: `${x.warehouseCode} - ${x.warehouseName}`,
       })),
+
+    // Currency options
+    currencies: currencies
+      .sort((a, b) =>
+        a.currencyCode.localeCompare(b.currencyCode),
+      )
+      .map((currency) => ({
+        id: currency.id,
+        code: currency.currencyCode,
+        label: currency.currencyName,
+      })),
+
     sourceLines: requestLines
       .filter((line) => approvedIds.has(line.purchaseRequestId))
       .map((line) => {
         const request = requestMap.get(line.purchaseRequestId)!;
+
         const allocated = links
-          .filter((link) => link.requestLineId === line.id && !link.cancelledAt)
-          .reduce((sum, link) => sum + requisitionScaled(link.quantity), 0n);
+          .filter(
+            (link) =>
+              link.requestLineId === line.id && !link.cancelledAt,
+          )
+          .reduce(
+            (sum, link) => sum + requisitionScaled(link.quantity),
+            0n,
+          );
+
         const remaining =
           requisitionScaled(line.quantity) -
           allocated -
           requisitionScaled(line.cancelledQuantity);
+
         const remainingText = requisitionFromScaled(
           remaining > 0n ? remaining : 0n,
         );
-        const branch = line.branchId ? branchMap.get(line.branchId) : null;
+
+        const branch = line.branchId
+          ? branchMap.get(line.branchId)
+          : null;
+
         const warehouse = line.warehouseId
           ? warehouseMap.get(line.warehouseId)
           : null;
+
         const requestedBy = request.requestedById
           ? userMap.get(request.requestedById)
           : null;
+
         const costCenter = request.costCenterId
           ? centerMap.get(request.costCenterId)
           : null;
+
+        const inventoryItem = line.inventoryItemId
+          ? itemMap.get(line.inventoryItemId)
+          : null;
+
         return {
           id: line.id,
           requestNumber: request.requestNumber,
           requestDate: dateText(request.requestDate),
           requestRequiredDate: dateText(request.requiredDate),
           requestDescription: request.description ?? "",
+
           requestedBy: requestedBy?.fullName ?? "—",
+
           costCenterLabel: costCenter
             ? `${costCenter.costCenterCode} - ${costCenter.costCenterName}`
             : "—",
+
           lineNumber: line.lineNumber,
+
           label: `${request.requestNumber} / Line ${line.lineNumber} — ${line.description}`,
+
           remaining: remainingText,
           requestedQuantity: String(line.quantity),
+
           branchId: line.branchId ?? "",
           branchLabel: branch
             ? `${branch.branchCode} - ${branch.branchName}`
             : "—",
+
           warehouseId: line.warehouseId ?? "",
           warehouseLabel: warehouse
             ? `${warehouse.warehouseCode} - ${warehouse.warehouseName}`
             : "—",
+
           inventoryItemId: line.inventoryItemId ?? "",
-          itemLabel:
-            line.inventoryItemId &&
-            items.find((item) => item.id === line.inventoryItemId)
-              ? `${items.find((item) => item.id === line.inventoryItemId)!.itemCode} - ${items.find((item) => item.id === line.inventoryItemId)!.itemName}`
-              : "Non-inventory item",
+
+          itemLabel: inventoryItem
+            ? `${inventoryItem.itemCode} - ${inventoryItem.itemName}`
+            : "Non-inventory item",
+
           description: line.description,
           quantity: remainingText,
           uomId: line.uomId,

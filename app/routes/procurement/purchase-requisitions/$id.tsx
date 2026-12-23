@@ -284,6 +284,7 @@ export default function PurchaseRequisitionDetailRoute() {
             )}
           </>,
           <>
+            {ro("Currency", record.currencyCode)}
             {ro("Branch", record.branch)}
             {ro("Cost Center", record.costCenter)}
             {ro("Description", record.description)}
