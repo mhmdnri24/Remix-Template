@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "~/components/horizon-ui-kit";
+import { Button, Select } from "~/components/horizon-ui-kit";
 import { Input } from "~/components/horizon-ui-kit/components/Field";
 import type { BiddingData } from "~/.server/procurement/bidding.server";
 import { amount, Table, Tag, type Send } from "./bidding-shared";
@@ -7,53 +7,276 @@ import { amount, Table, Tag, type Send } from "./bidding-shared";
 type Change = { target: { value: string } };
 const newKey = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
-function OrderForm({ data, send, busy }: { data: BiddingData; send: Send; busy: boolean }) {
-  // Kunci tetap sama selama form ini hidup, sehingga double submit tidak membuat PO ganda.
+export type OrderFormOptions = {
+  buyerId?: string;
+  buyers?: Array<{ id: string; label: string }>;
+  costCenters?: Array<{ id: string; label: string }>;
+  paymentTerms?: Array<{ id: string; label: string }>;
+  shippingMethods?: Array<{ id: string; label: string }>;
+  defaultCostCenterId?: string | null;
+  defaultPaymentTermId?: string | null;
+};
+
+function OrderForm({
+  data,
+  options,
+  send,
+  busy,
+}: {
+  data: BiddingData;
+  options?: OrderFormOptions;
+  send: Send;
+  busy: boolean;
+}) {
   const [key] = useState(newKey);
+  const activeAward = data.awards.find((a) => a.active && a.status === "APPROVED");
   const [orderDate, setOrderDate] = useState(new Date().toISOString().slice(0, 10));
   const [expectedDate, setExpectedDate] = useState("");
+  const [vendorReferenceNumber, setVendorReferenceNumber] = useState("");
+  const [buyerId, setBuyerId] = useState(options?.buyerId ?? "");
+  const [costCenterId, setCostCenterId] = useState(options?.defaultCostCenterId ?? "");
+  const [paymentTermId, setPaymentTermId] = useState(options?.defaultPaymentTermId ?? "");
+  const [shippingMethodId, setShippingMethodId] = useState("");
+  const [freightAmount, setFreightAmount] = useState("0");
+  const [description, setDescription] = useState(
+    activeAward ? `PO dari Award ${activeAward.id.slice(0, 8)}` : "",
+  );
   const [qty, setQty] = useState<Record<string, string>>({});
-  const currency = data.awards.find((a) => a.active)?.currency ?? "";
+
+  const currency = activeAward?.currency ?? "";
+
+  const submitOrder = () => {
+    if (!activeAward) return;
+    const selectedLines = data.balance
+      .map((b) => ({
+        requisitionLineId: b.requisitionLineId,
+        quotationLineId: b.quotationLineId ?? null,
+        inventoryItemId: b.inventoryItemId ?? null,
+        branchId: b.branchId,
+        warehouseId: b.warehouseId,
+        uomId: b.uomId,
+        description: b.description,
+        quantity: (qty[b.requisitionLineId] ?? "").trim(),
+        unitPrice: String(b.unitPrice),
+        discountAmount: String(b.discountAmount ?? "0"),
+        taxAmount: String(b.taxAmount ?? "0"),
+        requiredDate: b.requiredDate ?? (expectedDate || null),
+        accountId: b.accountId ?? null,
+        taxCodeId: b.taxCodeId ?? null,
+        shipToAddress: b.shipToAddress ?? null,
+      }))
+      .filter((l) => Number(l.quantity.replace(",", ".")) > 0);
+
+    send(
+      "createOrder",
+      {
+        payload: JSON.stringify({
+          awardId: activeAward.id,
+          vendorId: activeAward.vendorId,
+          currencyId: activeAward.currencyId,
+          exchangeRate: String(activeAward.exchangeRate ?? "1"),
+          buyerId: buyerId || null,
+          costCenterId: costCenterId || null,
+          paymentTermId: paymentTermId || null,
+          shippingMethodId: shippingMethodId || null,
+          vendorReferenceNumber: vendorReferenceNumber.trim() || null,
+          orderDate,
+          expectedDate: expectedDate || null,
+          freightAmount: freightAmount.trim() || "0",
+          description: description.trim() || null,
+          idempotencyKey: key,
+          lines: selectedLines,
+        }),
+      },
+      "Buat Purchase Order dari Award?",
+    );
+  };
+
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2 text-[13px]">
-        Order Date <Input type="date" value={orderDate} onChange={(e: Change) => setOrderDate(e.target.value)} />
-        Expected <Input type="date" value={expectedDate} onChange={(e: Change) => setExpectedDate(e.target.value)} />
+    <div className="space-y-3 rounded-lg border border-[#d5dce3] bg-white p-3">
+      <div className="grid gap-2 text-[13px] md:grid-cols-3">
+        <label className="grid gap-1">
+          <span>Order Date *</span>
+          <Input type="date" value={orderDate} onChange={(e: Change) => setOrderDate(e.target.value)} />
+        </label>
+        <label className="grid gap-1">
+          <span>Expected Date</span>
+          <Input type="date" value={expectedDate} onChange={(e: Change) => setExpectedDate(e.target.value)} />
+        </label>
+        <label className="grid gap-1">
+          <span>Vendor Ref. No.</span>
+          <Input
+            value={vendorReferenceNumber}
+            onChange={(e: Change) => setVendorReferenceNumber(e.target.value)}
+            placeholder="Opsional"
+          />
+        </label>
+
+        {options?.buyers?.length ? (
+          <label className="grid gap-1">
+            <span>Buyer</span>
+            <Select value={buyerId} onChange={(e: Change) => setBuyerId(e.target.value)}>
+              <option value="">Default user aktif</option>
+              {options.buyers.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.label}
+                </option>
+              ))}
+            </Select>
+          </label>
+        ) : null}
+
+        {options?.costCenters?.length ? (
+          <label className="grid gap-1">
+            <span>Cost Center</span>
+            <Select value={costCenterId} onChange={(e: Change) => setCostCenterId(e.target.value)}>
+              <option value="">—</option>
+              {options.costCenters.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </Select>
+          </label>
+        ) : null}
+
+        {options?.paymentTerms?.length ? (
+          <label className="grid gap-1">
+            <span>Payment Term</span>
+            <Select value={paymentTermId} onChange={(e: Change) => setPaymentTermId(e.target.value)}>
+              <option value="">—</option>
+              {options.paymentTerms.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </Select>
+          </label>
+        ) : null}
+
+        {options?.shippingMethods?.length ? (
+          <label className="grid gap-1">
+            <span>Shipping Method</span>
+            <Select value={shippingMethodId} onChange={(e: Change) => setShippingMethodId(e.target.value)}>
+              <option value="">—</option>
+              {options.shippingMethods.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </Select>
+          </label>
+        ) : null}
+
+        <label className="grid gap-1">
+          <span>Freight Amount</span>
+          <Input value={freightAmount} onChange={(e: Change) => setFreightAmount(e.target.value)} />
+        </label>
+
+        <label className="grid gap-1">
+          <span>Description</span>
+          <Input value={description} onChange={(e: Change) => setDescription(e.target.value)} />
+        </label>
       </div>
-      <Table head={["Item", "Award Qty", "Sudah PO", "Remaining", "Unit Price", "Qty PO ini"]}>
+
+      <Table
+        head={[
+          "Item",
+          "Award Qty",
+          "Sudah PO",
+          "Remaining",
+          "Unit Price",
+          "Disc",
+          "Tax",
+          "Qty PO ini",
+        ]}
+      >
         {data.balance.map((b) => (
           <tr key={b.requisitionLineId}>
-            <td>{b.lineNumber}. {b.description}</td><td>{b.awarded}</td><td>{b.ordered}</td><td>{b.remaining}</td>
-            <td className="text-right">{amount(b.unitPrice, currency)}</td>
             <td>
-              <Input aria-label={`Qty PO baris ${b.lineNumber}`} disabled={Number(b.remaining) <= 0}
-                value={qty[b.requisitionLineId] ?? ""} onChange={(e: Change) => setQty({ ...qty, [b.requisitionLineId]: e.target.value })} />
+              {b.lineNumber}. {b.description}
+            </td>
+            <td>{b.awarded}</td>
+            <td>{b.ordered}</td>
+            <td>{b.remaining}</td>
+            <td className="text-right">{amount(b.unitPrice, currency)}</td>
+            <td className="text-right">{amount(b.discountAmount ?? 0, currency)}</td>
+            <td className="text-right">{amount(b.taxAmount ?? 0, currency)}</td>
+            <td>
+              <Input
+                aria-label={`Qty PO baris ${b.lineNumber}`}
+                disabled={Number(b.remaining) <= 0}
+                value={qty[b.requisitionLineId] ?? ""}
+                onChange={(e: Change) =>
+                  setQty({ ...qty, [b.requisitionLineId]: e.target.value })
+                }
+              />
             </td>
           </tr>
         ))}
       </Table>
-      <Button small disabled={busy} onClick={() => setQty(Object.fromEntries(data.balance.map((b) => [b.requisitionLineId, b.remaining])))}>Isi semua sisa</Button>{" "}
-      <Button small variant="emph" disabled={busy || !Object.values(qty).some((v) => Number(v.replace(",", ".")) > 0)}
-        onClick={() => send("createOrder", {
-          payload: JSON.stringify({ orderDate, expectedDate, idempotencyKey: key, lines: data.balance.map((b) => ({ requisitionLineId: b.requisitionLineId, quantity: qty[b.requisitionLineId] ?? "" })) }),
-        }, "Buat Purchase Order dari Award?")}>
-        Create PO
-      </Button>
+
+      <div className="flex flex-wrap gap-2">
+        <Button
+          small
+          disabled={busy}
+          onClick={() =>
+            setQty(
+              Object.fromEntries(data.balance.map((b) => [b.requisitionLineId, b.remaining])),
+            )
+          }
+        >
+          Isi semua sisa
+        </Button>
+        <Button
+          small
+          variant="emph"
+          disabled={
+            busy ||
+            !activeAward ||
+            !Object.values(qty).some((v) => Number(v.replace(",", ".")) > 0)
+          }
+          onClick={submitOrder}
+        >
+          Create PO
+        </Button>
+      </div>
     </div>
   );
 }
 
-export function Orders({ data, send, busy, canCreate }: { data: BiddingData; send: Send; busy: boolean; canCreate: boolean }) {
+export function Orders({
+  data,
+  options,
+  send,
+  busy,
+  canCreate,
+}: {
+  data: BiddingData;
+  options?: OrderFormOptions;
+  send: Send;
+  busy: boolean;
+  canCreate: boolean;
+}) {
   const approved = data.awards.some((a) => a.active && a.status === "APPROVED");
   const remaining = data.balance.some((b) => Number(b.remaining) > 0);
   return (
     <div className="space-y-3">
-      {/* key: form (dan idempotency key) direset setiap jumlah PO bertambah. */}
-      {canCreate && approved && remaining && <OrderForm key={data.orders.length} data={data} send={send} busy={busy} />}
+      {canCreate && approved && remaining && (
+        <OrderForm key={data.orders.length} data={data} options={options} send={send} busy={busy} />
+      )}
       {!approved && <p className="text-sm text-[#718096]">PO dapat dibuat setelah Award disetujui.</p>}
       <Table head={["PO Number", "Tanggal", "Vendor", "Total", "Status"]} empty={!data.orders.length}>
         {data.orders.map((o) => (
-          <tr key={o.id}><td>{o.number}</td><td>{o.date}</td><td>{o.vendorName}</td><td className="text-right">{amount(o.grandTotal, o.currency)}</td><td><Tag value={o.status} /></td></tr>
+          <tr key={o.id}>
+            <td>{o.number}</td>
+            <td>{o.date}</td>
+            <td>{o.vendorName}</td>
+            <td className="text-right">{amount(o.grandTotal, o.currency)}</td>
+            <td>
+              <Tag value={o.status} />
+            </td>
+          </tr>
         ))}
       </Table>
     </div>
