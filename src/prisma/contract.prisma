@@ -2628,11 +2628,12 @@ model PurchaseOrder {
   companyId           Uuid
   vendorId            Uuid
 
+  // Sumber komersial PO: wajib salah satu.
   awardId             Uuid?
   directPurchaseId    Uuid?
 
-  // Mencegah PO ganda akibat double submit.
-  idempotencyKey      String? @unique
+  // Idempotency per perusahaan.
+  idempotencyKey      String?
 
   costCenterId        Uuid?
   paymentTermId       Uuid?
@@ -2648,28 +2649,19 @@ model PurchaseOrder {
   subtotal            Decimal(as: bigNumber) @default(0)
   discountTotal       Decimal(as: bigNumber) @default(0)
   taxTotal            Decimal(as: bigNumber) @default(0)
-  freightTotal        Decimal(as: bigNumber) @default(0)
+  freightAmount       Decimal(as: bigNumber) @default(0)
   grandTotal          Decimal(as: bigNumber) @default(0)
-freightAmount Decimal(as: bigNumber) @default(0)
-  description         String?
-  status              PurchaseOrderStatus @default(DRAFT)
 
+  description         String?
+
+  status              PurchaseOrderStatus @default(DRAFT)
   submittedAt         DateTime?
-  approvedAt          DateTime?
-  approvedById        Uuid?
 
   company             Company @relation(fields: [companyId], references: [id])
   vendor              Vendor @relation(fields: [vendorId], references: [id])
 
-  award               PurchaseRequisitionAward? @relation(
-    fields: [awardId],
-    references: [id]
-  )
-
-  directPurchase      PurchaseRequisitionDirectPurchase? @relation(
-    fields: [directPurchaseId],
-    references: [id]
-  )
+  award               PurchaseRequisitionAward? @relation(fields: [awardId], references: [id])
+  directPurchase      PurchaseRequisitionDirectPurchase? @relation(fields: [directPurchaseId], references: [id])
 
   costCenter          CostCenter? @relation(fields: [costCenterId], references: [id])
   paymentTerm         PaymentTerm? @relation(fields: [paymentTermId], references: [id])
@@ -2677,7 +2669,6 @@ freightAmount Decimal(as: bigNumber) @default(0)
   currency            Currency @relation(fields: [currencyId], references: [id])
 
   lines               PurchaseOrderLine[]
-
   receipts            PurchaseReceipt[]
   returns             PurchaseReturn[]
   amendments          PurchaseOrderAmendment[]
@@ -2686,91 +2677,83 @@ freightAmount Decimal(as: bigNumber) @default(0)
   updatedAt           temporal.UpdatedAt
 
   @@unique([companyId, orderNumber])
+  @@unique([companyId, idempotencyKey])
+
   @@index([companyId, vendorId, orderDate])
   @@index([companyId, orderDate, status])
   @@index([awardId])
   @@index([directPurchaseId])
+
   @@map("purchase_orders")
 }
 
 model PurchaseOrderLine {
-  id                  Uuid @id @onCreate(uuid())
+  id                   Uuid @id @onCreate(uuid())
 
-  purchaseOrderId     Uuid
-  lineNumber          Int
+  purchaseOrderId      Uuid
+  lineNumber           Int
 
-  requisitionLineId   Uuid?
-  quotationLineId     Uuid?
+  // Referensi sumber baris.
+  requisitionLineId    Uuid?
+  quotationLineId      Uuid?
   directPurchaseLineId Uuid?
 
-  inventoryItemId     Uuid?
-  description         String
+  inventoryItemId      Uuid?
+  description          String
 
-  quantity            Decimal(as: bigNumber)
-  receivedQuantity    Decimal(as: bigNumber) @default(0)
-  returnedQuantity    Decimal(as: bigNumber) @default(0)
+  // Kuantitas dan penerimaan.
+  quantity             Decimal(as: bigNumber)
+  receivedQuantity     Decimal(as: bigNumber) @default(0)
+  returnedQuantity     Decimal(as: bigNumber) @default(0)
 
-  uomId               Uuid
+  uomId                Uuid
 
-  unitPrice           Decimal(as: bigNumber)
-  discountAmount      Decimal(as: bigNumber) @default(0)
-  taxAmount           Decimal(as: bigNumber) @default(0)
-  lineTotal           Decimal(as: bigNumber) @default(0)
+  // Harga dan nilai transaksi.
+  unitPrice            Decimal(as: bigNumber)
+  discountAmount       Decimal(as: bigNumber) @default(0)
+  taxAmount            Decimal(as: bigNumber) @default(0)
+  lineTotal            Decimal(as: bigNumber) @default(0)
 
-  requiredDate        Date?
+  requiredDate         Date?
 
-  accountId           Uuid?
-  taxCodeId           Uuid?
+  accountId            Uuid?
+  taxCodeId            Uuid?
 
   status              ProcurementLineStatus @default(OPEN)
 
-  branchId            Uuid
-  warehouseId         Uuid
+  branchId             Uuid
+  warehouseId          Uuid
 
-  purchaseOrder       PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  purchaseOrder        PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
 
-  requisitionLine     PurchaseRequisitionLine? @relation(
-    fields: [requisitionLineId],
-    references: [id]
-  )
+  requisitionLine      PurchaseRequisitionLine? @relation(fields: [requisitionLineId], references: [id])
+  quotationLine        VendorQuotationLine? @relation(fields: [quotationLineId], references: [id])
+  directPurchaseLine   PurchaseRequisitionDirectPurchaseLine? @relation(fields: [directPurchaseLineId], references: [id])
 
-  quotationLine       VendorQuotationLine? @relation(
-    fields: [quotationLineId],
-    references: [id]
-  )
+  inventoryItem        InventoryItem? @relation(fields: [inventoryItemId], references: [id])
+  uom                  UnitOfMeasure @relation(fields: [uomId], references: [id])
 
-  directPurchaseLine  PurchaseRequisitionDirectPurchaseLine? @relation(
-    fields: [directPurchaseLineId],
-    references: [id]
-  )
+  branch               Branch @relation(fields: [branchId], references: [id])
+  warehouse            Warehouse @relation(fields: [branchId, warehouseId], references: [branchId, id])
 
-  inventoryItem       InventoryItem? @relation(fields: [inventoryItemId], references: [id])
-  uom                 UnitOfMeasure @relation(fields: [uomId], references: [id])
+  account              ChartOfAccount? @relation(fields: [accountId], references: [id])
+  taxCode              TaxCode? @relation(fields: [taxCodeId], references: [id])
 
-  branch              Branch @relation(fields: [branchId], references: [id])
+  receiptLines         PurchaseReceiptLine[]
+  returnLines          PurchaseReturnLine[]
+  amendmentLines       PurchaseOrderAmendmentLine[]
 
-  warehouse           Warehouse @relation(
-    fields: [branchId, warehouseId],
-    references: [branchId, id]
-  )
+  createdAt            DateTime @default(now()) @onCreate(now())
+  updatedAt            temporal.UpdatedAt
 
-  account             ChartOfAccount? @relation(fields: [accountId], references: [id])
-  taxCode             TaxCode? @relation(fields: [taxCodeId], references: [id])
-
-  receiptLines        PurchaseReceiptLine[]
-  returnLines         PurchaseReturnLine[]
-  amendmentLines      PurchaseOrderAmendmentLine[]
-
-  createdAt           DateTime @default(now()) @onCreate(now())
- 
-
-updatedAt temporal.UpdatedAt
   @@unique([purchaseOrderId, lineNumber])
+
   @@index([requisitionLineId])
   @@index([quotationLineId])
-  @@index([directPurchaseLineId], map:'pol_idx_order_line')
+  @@index([directPurchaseLineId], map: "pol_idx_order_line")
   @@index([inventoryItemId])
   @@index([branchId, warehouseId])
+
   @@map("purchase_order_lines")
 }
 

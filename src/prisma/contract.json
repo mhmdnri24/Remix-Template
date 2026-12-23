@@ -13714,23 +13714,6 @@
           },
           "PurchaseOrder": {
             "fields": {
-              "approvedAt": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "approvedById": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
               "awardId": {
                 "nullable": true,
                 "type": {
@@ -13805,13 +13788,6 @@
                 }
               },
               "freightAmount": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/numeric-bignumber@1",
-                  "kind": "scalar"
-                }
-              },
-              "freightTotal": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/numeric-bignumber@1",
@@ -14114,12 +14090,6 @@
             },
             "storage": {
               "fields": {
-                "approvedAt": {
-                  "column": "approvedAt"
-                },
-                "approvedById": {
-                  "column": "approvedById"
-                },
                 "awardId": {
                   "column": "awardId"
                 },
@@ -14152,9 +14122,6 @@
                 },
                 "freightAmount": {
                   "column": "freightAmount"
-                },
-                "freightTotal": {
-                  "column": "freightTotal"
                 },
                 "grandTotal": {
                   "column": "grandTotal"
@@ -34198,19 +34165,6 @@
                 }
               ],
               "columns": {
-                "approvedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": true,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "approvedById": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": true
-                },
                 "awardId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -34277,15 +34231,6 @@
                   "nullable": true
                 },
                 "freightAmount": {
-                  "codecId": "pg/numeric-bignumber@1",
-                  "dataType": "pg/numeric",
-                  "default": {
-                    "kind": "literal",
-                    "value": "0"
-                  },
-                  "nullable": false
-                },
-                "freightTotal": {
                   "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
                   "default": {
@@ -34637,12 +34582,13 @@
                 {
                   "columns": [
                     "companyId",
-                    "orderNumber"
+                    "idempotencyKey"
                   ]
                 },
                 {
                   "columns": [
-                    "idempotencyKey"
+                    "companyId",
+                    "orderNumber"
                   ]
                 }
               ]
@@ -41497,7 +41443,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "e8d29d9f129ea70e57e9f709ea0a604137061411369141d019796c6a146fbf45"
+    "storageHash": "83c2473317fcea0cc0582bafb903dab45c39a7f424b099bf3807e0f2cca7d13f"
   },
   "execution": {
     "executionHash": "6912cb0e62c0a7f840994bd74136d5d4cca6766b1982be019ca572a78d6bf86b",

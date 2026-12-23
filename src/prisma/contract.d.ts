@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e8d29d9f129ea70e57e9f709ea0a604137061411369141d019796c6a146fbf45'>;
+  StorageHashBase<'83c2473317fcea0cc0582bafb903dab45c39a7f424b099bf3807e0f2cca7d13f'>;
 export type ExecutionHash =
   ExecutionHashBase<'6912cb0e62c0a7f840994bd74136d5d4cca6766b1982be019ca572a78d6bf86b'>;
 export type ProfileHash =
@@ -2959,8 +2959,6 @@ export namespace Models {
     readonly [RelationKeys]?: 'menuPermissions' | 'roles';
   };
   export type public_PurchaseOrder = {
-    approvedAt: FieldOutputTypes['public']['PurchaseOrder']['approvedAt'];
-    approvedById: FieldOutputTypes['public']['PurchaseOrder']['approvedById'];
     awardId: FieldOutputTypes['public']['PurchaseOrder']['awardId'];
     companyId: FieldOutputTypes['public']['PurchaseOrder']['companyId'];
     costCenterId: FieldOutputTypes['public']['PurchaseOrder']['costCenterId'];
@@ -2972,7 +2970,6 @@ export namespace Models {
     exchangeRate: FieldOutputTypes['public']['PurchaseOrder']['exchangeRate'];
     expectedDate: FieldOutputTypes['public']['PurchaseOrder']['expectedDate'];
     freightAmount: FieldOutputTypes['public']['PurchaseOrder']['freightAmount'];
-    freightTotal: FieldOutputTypes['public']['PurchaseOrder']['freightTotal'];
     grandTotal: FieldOutputTypes['public']['PurchaseOrder']['grandTotal'];
     id: FieldOutputTypes['public']['PurchaseOrder']['id'];
     idempotencyKey: FieldOutputTypes['public']['PurchaseOrder']['idempotencyKey'];
@@ -12650,19 +12647,6 @@ type ContractBase = Omit<
             };
             readonly purchase_orders: {
               columns: {
-                readonly approvedAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: true;
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly approvedById: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly awardId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -12734,16 +12718,6 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly freightAmount: {
-                  readonly dataType: 'pg/numeric';
-                  readonly codecId: 'pg/numeric-bignumber@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/numeric-bignumber@1', '0'>;
-                  };
-                  readonly many: false;
-                };
-                readonly freightTotal: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric-bignumber@1';
                   readonly nullable: false;
@@ -12852,8 +12826,8 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
+                { readonly columns: readonly ['companyId', 'idempotencyKey'] },
                 { readonly columns: readonly ['companyId', 'orderNumber'] },
-                { readonly columns: readonly ['idempotencyKey'] },
               ];
               indexes: readonly [
                 {
@@ -26488,18 +26462,6 @@ type ContractBase = Omit<
           };
           readonly PurchaseOrder: {
             readonly fields: {
-              readonly approvedAt: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly approvedById: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
               readonly awardId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -26551,13 +26513,6 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
               readonly freightAmount: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/numeric-bignumber@1';
-                };
-              };
-              readonly freightTotal: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -26780,8 +26735,6 @@ type ContractBase = Omit<
               readonly table: 'purchase_orders';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly approvedAt: { readonly column: 'approvedAt' };
-                readonly approvedById: { readonly column: 'approvedById' };
                 readonly awardId: { readonly column: 'awardId' };
                 readonly companyId: { readonly column: 'companyId' };
                 readonly costCenterId: { readonly column: 'costCenterId' };
@@ -26793,7 +26746,6 @@ type ContractBase = Omit<
                 readonly exchangeRate: { readonly column: 'exchangeRate' };
                 readonly expectedDate: { readonly column: 'expectedDate' };
                 readonly freightAmount: { readonly column: 'freightAmount' };
-                readonly freightTotal: { readonly column: 'freightTotal' };
                 readonly grandTotal: { readonly column: 'grandTotal' };
                 readonly id: { readonly column: 'id' };
                 readonly idempotencyKey: { readonly column: 'idempotencyKey' };
