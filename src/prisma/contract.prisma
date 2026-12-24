@@ -516,6 +516,7 @@ model Company {
 approvalMaps               ApprovalMap[]
 approvalEntitySettings     ApprovalEntitySetting[]
 approvalCycles             ApprovalCycle[]
+purchaseRequestClasses PurchaseRequestClass[]
  
 
   @@map("companies")
@@ -2224,7 +2225,7 @@ model BankReconciliationMatch {
   companyId           Uuid
   costCenterId        Uuid?
   departmentId        Uuid?
-  requestClassId      Uuid?
+  
   currencyId          Uuid?
 
   estimatedTotalCost  Decimal(as: bigNumber) @default(0)
@@ -2246,6 +2247,13 @@ model BankReconciliationMatch {
   costCenter          CostCenter? @relation(fields: [costCenterId], references: [id])
 
   lines               PurchaseRequestLine[]
+ requestClassId Uuid?
+
+  requestClass PurchaseRequestClass? @relation(
+    fields: [requestClassId, companyId],
+    references: [id, companyId],
+    onDelete: NoAction
+  )
 
   createdAt           DateTime @default(now()) @onCreate(now())
   updatedAt           temporal.UpdatedAt
@@ -3536,4 +3544,38 @@ model PurchaseRequisitionDirectPurchaseLine {
   @@unique([directPurchaseId, lineNumber])
   @@unique([directPurchaseId, requisitionLineId])
   @@map("purchase_requisition_direct_purchase_lines")
+}
+
+
+model PurchaseRequestClass {
+  id          Uuid   @id @onCreate(uuid())
+
+  companyId   Uuid
+  code        String
+  name        String
+  description String?
+
+  // Configuration
+  isActive             Boolean @default(true)
+  allowMultipleVendors Boolean @default(false)
+  restrictRequestedItems Boolean @default(false)
+  hideVendorInformation Boolean @default(false)
+  hideInventoryItems   Boolean @default(false)
+
+  // Purchasing configuration
+  promisedLeadTime Int?
+
+  createdAt DateTime @default(now())
+  updatedAt temporal.UpdatedAt
+
+  // Relations
+  company Company @relation(fields: [companyId], references: [id], onDelete: NoAction)
+
+  purchaseRequests PurchaseRequest[]
+
+  @@unique([companyId, code])
+  @@unique([companyId, id])
+  @@index([companyId, isActive])
+
+  @@map("purchase_request_classes")
 }

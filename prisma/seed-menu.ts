@@ -208,6 +208,8 @@ const menus: MenuDefinition[] = [
     icon: "receipt",
     sortOrder: 17,
   },
+
+
   {
     menuCode: "master-tax-categories",
     menuName: "Tax Categories",
@@ -400,16 +402,30 @@ const menus: MenuDefinition[] = [
     sortOrder: 2,
     permissionCodes: ["procurement.purchase_requisitions:view"],
   },
-  {
-    menuCode: "purchase-quotations",
-    menuName: "Request for Quotation",
-    menuType: "PAGE",
-    parentCode: "procurement",
-    routePath: "/procurement/quotations",
-    icon: "file-search",
-    sortOrder: 3,
-    permissionCodes: ["procurement.quotations:view"],
-  },
+
+{
+  menuCode: "purchase-request-classes",
+  menuName: "Purchase Request Classes",
+  menuType: "PAGE",
+  parentCode: "procurement",
+  routePath: "/procurement/purchase-request-classes",
+  icon: "tags",
+  sortOrder: 3,
+  permissionCodes: [
+    "procurement.purchase_request_classes:view",
+  ],
+},
+
+  // {
+  //   menuCode: "purchase-quotations",
+  //   menuName: "Request for Quotation",
+  //   menuType: "PAGE",
+  //   parentCode: "procurement",
+  //   routePath: "/procurement/quotations",
+  //   icon: "file-search",
+  //   sortOrder: 3,
+  //   permissionCodes: ["procurement.quotations:view"],
+  // },
   {
     menuCode: "purchase-orders",
     menuName: "Purchase Orders",

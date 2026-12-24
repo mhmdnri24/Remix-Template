@@ -607,6 +607,18 @@ const moduleDefinitions = [
     name: "Approval History",
     actions: ["view", "export"],
   },
+
+{
+  code: "purchasing.purchase_request_classes",
+  name: "Purchase Request Classes",
+  actions: [
+    "view",
+    "create",
+    "update",
+    "delete",
+  ],
+},
+
 ] as const;
 
 const actionNames: Record<string, string> = {

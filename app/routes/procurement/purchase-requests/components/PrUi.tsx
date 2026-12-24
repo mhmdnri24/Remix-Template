@@ -24,24 +24,43 @@ export function Field({ label, children }: { label: ReactNode; children: ReactNo
   );
 }
 
-export function PrGrid<T>({ title, actions, gridRef, ...props }: AgGridReactProps<T> & {
-  title: string; actions?: ReactNode; gridRef?: Ref<AgGridReact<T>>;
+export function PrGrid<T>({
+  title,
+  actions,
+  gridRef,
+  height = 580,
+  bodyClassName,
+  ...props
+}: AgGridReactProps<T> & {
+  title: string;
+  actions?: ReactNode;
+  gridRef?: Ref<AgGridReact<T>>;
+  height?: number | string;
+  bodyClassName?: string;
 }) {
   return (
-    <div className="fiori-grid-shell !h-auto">
+    <div className="fiori-grid-shell flex flex-col">
       <div className="fiori-grid-toolbar">
         <h2 className="fiori-grid-title">{title}</h2>
         <div className="fiori-grid-actions">{actions}</div>
       </div>
-      <div className="fiori-grid-body w-full">
+      <div
+        className={`fiori-grid-body w-full ${bodyClassName ?? ""}`}
+        style={{ height }}
+      >
         <AgGridReact<T>
           ref={gridRef}
           theme={fioriTheme}
-          domLayout="autoHeight"
           rowHeight={34}
           headerHeight={34}
           {...props}
-          defaultColDef={{ resizable: true, sortable: true, minWidth: 110, cellDataType: false, ...props.defaultColDef }}
+          defaultColDef={{
+            resizable: true,
+            sortable: true,
+            minWidth: 110,
+            cellDataType: false,
+            ...props.defaultColDef,
+          }}
         />
       </div>
     </div>

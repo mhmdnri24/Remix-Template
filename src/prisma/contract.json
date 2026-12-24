@@ -268,6 +268,10 @@
       "model": "PurchaseReceipt",
       "namespace": "public"
     },
+    "purchase_request_classes": {
+      "model": "PurchaseRequestClass",
+      "namespace": "public"
+    },
     "purchase_request_lines": {
       "model": "PurchaseRequestLine",
       "namespace": "public"
@@ -8173,6 +8177,21 @@
                   "namespace": "public"
                 }
               },
+              "purchaseRequestClasses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequestClass",
+                  "namespace": "public"
+                }
+              },
               "purchaseRequests": {
                 "cardinality": "1:N",
                 "on": {
@@ -15827,6 +15846,24 @@
                   "model": "PurchaseRequestLine",
                   "namespace": "public"
                 }
+              },
+              "requestClass": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "requestClassId",
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequestClass",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -15888,6 +15925,187 @@
               },
               "namespaceId": "public",
               "table": "purchase_requests"
+            }
+          },
+          "PurchaseRequestClass": {
+            "fields": {
+              "allowMultipleVendors": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "hideInventoryItems": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "hideVendorInformation": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "promisedLeadTime": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "restrictRequestedItems": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "public"
+                }
+              },
+              "purchaseRequests": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "requestClassId",
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseRequest",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "allowMultipleVendors": {
+                  "column": "allowMultipleVendors"
+                },
+                "code": {
+                  "column": "code"
+                },
+                "companyId": {
+                  "column": "companyId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "hideInventoryItems": {
+                  "column": "hideInventoryItems"
+                },
+                "hideVendorInformation": {
+                  "column": "hideVendorInformation"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isActive": {
+                  "column": "isActive"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "promisedLeadTime": {
+                  "column": "promisedLeadTime"
+                },
+                "restrictRequestedItems": {
+                  "column": "restrictRequestedItems"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "purchase_request_classes"
             }
           },
           "PurchaseRequestLine": {
@@ -35240,6 +35458,164 @@
                 }
               ]
             },
+            "purchase_request_classes": {
+              "columns": {
+                "allowMultipleVendors": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "companyId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "hideInventoryItems": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "hideVendorInformation": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "isActive": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "promisedLeadTime": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "restrictRequestedItems": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "purchase_request_classes_companyId_idx_33acc5ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_request_classes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "companies"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "companyId"
+                  ],
+                  "name": "purchase_request_classes_companyId_idx_33acc5ed",
+                  "prefix": "purchase_request_classes_companyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "isActive"
+                  ],
+                  "name": "purchase_request_classes_companyId_isActive_idx_6f8da694",
+                  "prefix": "purchase_request_classes_companyId_isActive_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "companyId",
+                    "code"
+                  ]
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "id"
+                  ]
+                }
+              ]
+            },
             "purchase_request_lines": {
               "checks": [
                 {
@@ -35715,6 +36091,27 @@
                     "namespaceId": "public",
                     "tableName": "cost_centers"
                   }
+                },
+                {
+                  "index": {
+                    "name": "purchase_requests_requestClassId_companyId_idx_1e64491a"
+                  },
+                  "source": {
+                    "columns": [
+                      "requestClassId",
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_requests"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_request_classes"
+                  }
                 }
               ],
               "indexes": [
@@ -35742,6 +36139,15 @@
                   ],
                   "name": "purchase_requests_costCenterId_idx_a7546a54",
                   "prefix": "purchase_requests_costCenterId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "requestClassId",
+                    "companyId"
+                  ],
+                  "name": "purchase_requests_requestClassId_companyId_idx_1e64491a",
+                  "prefix": "purchase_requests_requestClassId_companyId_idx",
                   "unique": false
                 },
                 {
@@ -41565,10 +41971,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "369a60ad41ceca8f78974179e0e55550f5b66c3178cfa81f746b92a65fc9f6e0"
+    "storageHash": "494a38f147d508c268126a46466dce1770d0becda840159cd8b1db97a81b9595"
   },
   "execution": {
-    "executionHash": "6912cb0e62c0a7f840994bd74136d5d4cca6766b1982be019ca572a78d6bf86b",
+    "executionHash": "a072ffb0bc8a0e15817e4234929389b8661d5ed2f2a706bc559b66c9a03694a8",
     "mutations": {
       "defaults": [
         {
@@ -43665,6 +44071,38 @@
           },
           "ref": {
             "entry": "purchase_receipts",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "purchase_request_classes",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "purchase_request_classes",
             "field": "updatedAt",
             "namespace": "public"
           }
