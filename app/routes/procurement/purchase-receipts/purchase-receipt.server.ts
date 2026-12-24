@@ -3,6 +3,7 @@ import { db } from "../../../../src/prisma/db";
 import { assertLocation } from "../../../.server/procurement/location.server";
 import { PurchaseRequestError } from "../../../.server/procurement/errors";
 import type { PurchaseReceiptInput } from "./purchase-receipt.schema";
+import { postInventoryReceipt } from "../../../.server/inventory/inventory-receipt-post.server";
 
 export { PurchaseRequestError };
 
@@ -63,6 +64,188 @@ async function generateReceiptNumber(q: typeof db.orm.public, companyId: string)
     return Number.isSafeInteger(n) ? Math.max(acc, n) : acc;
   }, 0);
   return `${prefix}${String(max + 1).padStart(5, "0")}`;
+}
+
+async function generateInventoryReceiptNumber(q: typeof db.orm.public, companyId: string) {
+  const seq = await q.NumberingSequence.where({
+    companyId,
+    sequenceCode: "INV_RECEIPT",
+    isActive: true,
+  }).first();
+
+  if (seq) {
+    const next = BigInt(seq.nextNumber);
+    const numStr = String(next).padStart(seq.paddingLength, "0");
+    await q.NumberingSequence.where({ id: seq.id }).updateFirst({
+      nextNumber: next + 1n,
+    });
+    return `${seq.prefix ?? "IR-"}${numStr}${seq.suffix ?? ""}`;
+  }
+
+  const existing = await q.InventoryReceipt.where({ companyId }).all();
+  const prefix = `IR-${new Date().getUTCFullYear()}-`;
+  const max = existing.reduce((acc, r) => {
+    const n = r.receiptNumber.startsWith(prefix) ? Number(r.receiptNumber.slice(prefix.length)) : 0;
+    return Number.isSafeInteger(n) ? Math.max(acc, n) : acc;
+  }, 0);
+  return `${prefix}${String(max + 1).padStart(5, "0")}`;
+}
+
+async function resolveInventoryLocationId(
+  q: typeof db.orm.public,
+  inventoryItemId: string,
+  warehouseId: string,
+  preferredLocationId: string | null,
+) {
+  if (preferredLocationId) {
+    const loc = await q.WarehouseLocation.where({
+      id: preferredLocationId,
+      warehouseId,
+      isActive: true,
+    }).first();
+    if (loc) return loc.id;
+  }
+
+  const itemWh = await q.ItemWarehouse.where({
+    inventoryItemId,
+    warehouseId,
+    isActive: true,
+  }).first();
+  if (itemWh?.defaultLocationId) {
+    return itemWh.defaultLocationId;
+  }
+
+  const whLocations = await q.WarehouseLocation.where({
+    warehouseId,
+    isActive: true,
+  }).all();
+  const fallback =
+    whLocations.find((l) => l.isDefault) ??
+    whLocations.find((l) => l.locationType === "RECEIVING") ??
+    whLocations[0];
+
+  if (!fallback) {
+    throw new PurchaseRequestError(
+      `Tidak ada WarehouseLocation aktif untuk warehouse ${warehouseId}.`,
+    );
+  }
+  return fallback.id;
+}
+
+async function syncDraftInventoryReceiptsFromPurchaseReceipt(
+  orm: typeof db.orm,
+  companyId: string,
+  purchaseReceiptId: string,
+  opts?: {
+    receiptNumber?: string;
+    receiptDate?: Date | string;
+    description?: string | null;
+    orderNumber?: string | null;
+  },
+) {
+  const q = orm.public;
+
+  const receipt = await q.PurchaseReceipt.where({ id: purchaseReceiptId, companyId }).first();
+  if (!receipt) throw new PurchaseRequestError("Purchase Receipt tidak ditemukan.", "NOT_FOUND");
+
+  const existingLinked = (
+    await q.InventoryReceipt.where({ companyId, purchaseReceiptId }).all()
+  ).filter((r) => r.status !== "CANCELLED");
+
+  if (existingLinked.some((r) => r.status === "CONFIRMED" || r.status === "POSTED")) {
+    throw new PurchaseRequestError(
+      "Inventory Receipt terkait sudah CONFIRMED/POSTED; draft tidak dapat disinkronkan ulang.",
+    );
+  }
+
+  for (const draftIr of existingLinked) {
+    const oldLines = await q.InventoryReceiptLine.where({ inventoryReceiptId: draftIr.id }).all();
+    for (const oldLine of oldLines) {
+      await q.InventoryReceiptLine.where({ id: oldLine.id }).deleteFirst();
+    }
+    await q.InventoryReceipt.where({ id: draftIr.id, companyId }).deleteFirst();
+  }
+
+  const [lines, poLines] = await Promise.all([
+    q.PurchaseReceiptLine.where({ purchaseReceiptId }).all(),
+    q.PurchaseOrderLine.where({ purchaseOrderId: receipt.purchaseOrderId }).all(),
+  ]);
+  const poLineMap = new Map(poLines.map((l) => [l.id, l]));
+
+  const eligibleLines = lines
+    .filter((l) => {
+      const itemId = l.inventoryItemId ?? poLineMap.get(l.purchaseOrderLineId)?.inventoryItemId;
+      return Boolean(itemId) && new BigNumber(String(l.acceptedQuantity)).gt(0);
+    })
+    .sort((a, b) => a.lineNumber - b.lineNumber);
+
+  const linesByWarehouse = new Map<string, typeof eligibleLines>();
+  for (const line of eligibleLines) {
+    const bucket = linesByWarehouse.get(line.warehouseId) ?? [];
+    bucket.push(line);
+    linesByWarehouse.set(line.warehouseId, bucket);
+  }
+
+  const createdIds: string[] = [];
+
+  for (const [warehouseId, whLines] of linesByWarehouse.entries()) {
+    const receiptNumber = await generateInventoryReceiptNumber(q, companyId);
+    const irHeader = await q.InventoryReceipt.create({
+      companyId,
+      branchId: whLines[0].branchId,
+      warehouseId,
+      receiptNumber,
+      receiptDate: (opts?.receiptDate ?? receipt.receiptDate) as never,
+      sourceType: "PURCHASE_RECEIPT",
+      sourceId: receipt.id,
+      purchaseReceiptId: receipt.id,
+      description:
+        opts?.description ??
+        receipt.description ??
+        `Generated from Purchase Receipt ${opts?.receiptNumber ?? receipt.receiptNumber}${
+          opts?.orderNumber ? ` (PO ${opts.orderNumber})` : ""
+        }`,
+      status: "DRAFT",
+    });
+
+    for (const [idx, line] of whLines.entries()) {
+      const poLine = poLineMap.get(line.purchaseOrderLineId);
+      const itemId = line.inventoryItemId ?? poLine?.inventoryItemId;
+      if (!itemId) continue;
+
+      await assertLocation(
+        orm,
+        companyId,
+        { branchId: line.branchId, warehouseId },
+        `baris ${idx + 1}`,
+        itemId,
+      );
+
+      const locationId = await resolveInventoryLocationId(q, itemId, warehouseId, line.locationId);
+      const qty = new BigNumber(String(line.acceptedQuantity));
+      const unitCost = new BigNumber(String(line.unitCost ?? poLine?.unitPrice ?? 0));
+      const totalCost = qty.times(unitCost).decimalPlaces(4, BigNumber.ROUND_HALF_UP);
+
+      await q.InventoryReceiptLine.create({
+        inventoryReceiptId: irHeader.id,
+        lineNumber: idx + 1,
+        sourceLineId: line.id,
+        purchaseReceiptLineId: line.id,
+        inventoryItemId: itemId,
+        uomId: line.uomId,
+        locationId,
+        lotId: null,
+        quantity: qty,
+        unitCost,
+        totalCost,
+        description: line.description,
+      });
+    }
+
+    createdIds.push(irHeader.id);
+  }
+
+  return createdIds;
 }
 
 export async function loadPurchaseOrderOpenLines(companyId: string, purchaseOrderId: string) {
@@ -310,6 +493,13 @@ export async function createPurchaseReceipt(
       });
     }
 
+    await syncDraftInventoryReceiptsFromPurchaseReceipt(orm, companyId, header.id, {
+      receiptNumber,
+      receiptDate: input.receiptDate,
+      description: input.description || null,
+      orderNumber: po.orderNumber,
+    });
+
     return header.id;
   });
 }
@@ -375,6 +565,13 @@ export async function updatePurchaseReceipt(
       });
     }
 
+    await syncDraftInventoryReceiptsFromPurchaseReceipt(orm, companyId, id, {
+      receiptNumber: current.receiptNumber,
+      receiptDate: input.receiptDate,
+      description: input.description || null,
+      orderNumber: po.orderNumber,
+    });
+
     return id;
   });
 }
@@ -418,16 +615,44 @@ export async function confirmPurchaseReceipt(companyId: string, id: string) {
       );
     }
 
+    let linkedReceipts = (
+      await q.InventoryReceipt.where({ companyId, purchaseReceiptId: id }).all()
+    ).filter((r) => r.status !== "CANCELLED");
+
+    if (!linkedReceipts.length) {
+      const po = await q.PurchaseOrder.where({ id: receipt.purchaseOrderId, companyId }).first();
+      await syncDraftInventoryReceiptsFromPurchaseReceipt(orm, companyId, id, {
+        receiptNumber: receipt.receiptNumber,
+        receiptDate: receipt.receiptDate,
+        description: receipt.description,
+        orderNumber: po?.orderNumber ?? null,
+      });
+      linkedReceipts = (
+        await q.InventoryReceipt.where({ companyId, purchaseReceiptId: id }).all()
+      ).filter((r) => r.status !== "CANCELLED");
+    }
+
+    const confirmedAt = new Date();
+    for (const ir of linkedReceipts) {
+      if (ir.status === "DRAFT") {
+        await q.InventoryReceipt.where({ id: ir.id, companyId }).updateFirst({
+          status: "CONFIRMED",
+          confirmedAt,
+        });
+      }
+    }
+
     await q.PurchaseReceipt.where({ id, companyId }).updateFirst({
       status: "CONFIRMED",
-      confirmedAt: new Date(),
+      confirmedAt,
     });
   });
 }
 
 export async function postPurchaseReceipt(companyId: string, userId: string, id: string) {
   return db.transaction(async (tx) => {
-    const q = tx.orm.public;
+    const orm = tx.orm as unknown as typeof db.orm;
+    const q = orm.public;
 
     const receipt = await q.PurchaseReceipt.where({ id, companyId }).forUpdate().first();
     if (!receipt) throw new PurchaseRequestError("Purchase Receipt tidak ditemukan.", "NOT_FOUND");
@@ -448,17 +673,7 @@ export async function postPurchaseReceipt(companyId: string, userId: string, id:
     const lines = await q.PurchaseReceiptLine.where({ purchaseReceiptId: id }).all();
     if (!lines.length) throw new PurchaseRequestError("Receipt tidak memiliki baris.");
 
-    for (const line of lines) {
-      const existingTx = await q.InventoryCostTransaction.where({
-        companyId,
-        sourceType: "PURCHASE_RECEIPT",
-        sourceId: receipt.id,
-        sourceLineId: line.id,
-      }).first();
-      if (existingTx) {
-        throw new PurchaseRequestError("Transaksi inventory untuk baris ini sudah tercatat.");
-      }
-
+    for (const [idx, line] of lines.entries()) {
       const poLine = await q.PurchaseOrderLine.where({ id: line.purchaseOrderLineId })
         .forUpdate()
         .first();
@@ -488,56 +703,47 @@ export async function postPurchaseReceipt(companyId: string, userId: string, id:
         status: nextPoLineStatus,
       });
 
-      if (line.inventoryItemId && acceptedQty.gt(0)) {
-        const unitCost = new BigNumber(String(line.unitCost));
-        const totalCost = acceptedQty.times(unitCost).decimalPlaces(4, BigNumber.ROUND_HALF_UP);
-
-        const balance = await q.InventoryCostBalance.where({
-          inventoryItemId: line.inventoryItemId,
-          warehouseId: line.warehouseId,
-        }).first();
-
-        const prevQty = new BigNumber(String(balance?.quantityOnHand ?? 0));
-        const prevVal = new BigNumber(String(balance?.inventoryValue ?? 0));
-        const nextQty = prevQty.plus(acceptedQty);
-        const nextVal = prevVal.plus(totalCost);
-        const nextAvg = nextQty.gt(0)
-          ? nextVal.dividedBy(nextQty).decimalPlaces(8, BigNumber.ROUND_HALF_UP)
-          : new BigNumber(0);
-
-        if (balance) {
-          await q.InventoryCostBalance.where({ id: balance.id }).updateFirst({
-            quantityOnHand: nextQty,
-            inventoryValue: nextVal,
-            averageCost: nextAvg,
-          });
-        } else {
-          await q.InventoryCostBalance.create({
-            inventoryItemId: line.inventoryItemId,
-            warehouseId: line.warehouseId,
-            quantityOnHand: nextQty,
-            inventoryValue: nextVal,
-            averageCost: nextAvg,
-          });
-        }
-
-        await q.InventoryCostTransaction.create({
+      const itemId = line.inventoryItemId ?? poLine.inventoryItemId;
+      if (itemId && acceptedQty.gt(0)) {
+        await assertLocation(
+          orm,
           companyId,
-          inventoryItemId: line.inventoryItemId,
-          warehouseId: line.warehouseId,
-          transactionDate: receipt.receiptDate,
-          transactionType: "RECEIPT",
-          sourceType: "PURCHASE_RECEIPT",
-          sourceId: receipt.id,
-          sourceLineId: line.id,
-          quantityIn: acceptedQty,
-          quantityOut: new BigNumber(0),
-          unitCost,
-          totalCost,
-          balanceQuantity: nextQty,
-          balanceValue: nextVal,
-          averageCost: nextAvg,
+          { branchId: line.branchId, warehouseId: line.warehouseId },
+          `baris ${idx + 1}`,
+          itemId,
+        );
+      }
+    }
+
+    let linkedReceipts = (
+      await q.InventoryReceipt.where({ companyId, purchaseReceiptId: id }).all()
+    ).filter((r) => r.status !== "CANCELLED");
+
+    if (!linkedReceipts.length) {
+      await syncDraftInventoryReceiptsFromPurchaseReceipt(orm, companyId, id, {
+        receiptNumber: receipt.receiptNumber,
+        receiptDate: receipt.receiptDate,
+        description: receipt.description,
+        orderNumber: po.orderNumber,
+      });
+      linkedReceipts = (
+        await q.InventoryReceipt.where({ companyId, purchaseReceiptId: id }).all()
+      ).filter((r) => r.status !== "CANCELLED");
+    }
+
+    const postedInventoryReceiptIds: string[] = [];
+    for (const ir of linkedReceipts) {
+      if (ir.status === "DRAFT") {
+        await q.InventoryReceipt.where({ id: ir.id, companyId }).updateFirst({
+          status: "CONFIRMED",
+          confirmedAt: ir.confirmedAt ?? new Date(),
         });
+      }
+      if (ir.status !== "POSTED") {
+        const posted = await postInventoryReceipt(companyId, userId, ir.id, { txOrm: orm });
+        postedInventoryReceiptIds.push(posted.inventoryReceiptId);
+      } else {
+        postedInventoryReceiptIds.push(ir.id);
       }
     }
 
@@ -556,6 +762,8 @@ export async function postPurchaseReceipt(companyId: string, userId: string, id:
       postedAt: new Date(),
       postedById: userId,
     });
+
+    return { inventoryReceiptIds: postedInventoryReceiptIds };
   });
 }
 
@@ -567,6 +775,23 @@ export async function cancelPurchaseReceipt(companyId: string, id: string) {
     if (receipt.status !== "CONFIRMED") {
       throw new PurchaseRequestError("Hanya receipt CONFIRMED yang dapat dibatalkan.");
     }
+
+    const linkedReceipts = (
+      await q.InventoryReceipt.where({ companyId, purchaseReceiptId: id }).all()
+    ).filter((r) => r.status !== "CANCELLED");
+
+    if (linkedReceipts.some((r) => r.status === "POSTED")) {
+      throw new PurchaseRequestError(
+        "Purchase Receipt tidak dapat dibatalkan karena Inventory Receipt terkait sudah POSTED.",
+      );
+    }
+
+    for (const ir of linkedReceipts) {
+      await q.InventoryReceipt.where({ id: ir.id, companyId }).updateFirst({
+        status: "CANCELLED",
+      });
+    }
+
     await q.PurchaseReceipt.where({ id, companyId }).updateFirst({ status: "CANCELLED" });
   });
 }
@@ -579,6 +804,25 @@ export async function deletePurchaseReceiptDraft(companyId: string, id: string) 
     if (receipt.status !== "DRAFT") {
       throw new PurchaseRequestError("Hanya receipt DRAFT yang dapat dihapus.");
     }
+
+    const linkedReceipts = (
+      await q.InventoryReceipt.where({ companyId, purchaseReceiptId: id }).all()
+    ).filter((r) => r.status !== "CANCELLED");
+
+    if (linkedReceipts.some((r) => r.status !== "DRAFT")) {
+      throw new PurchaseRequestError(
+        "Purchase Receipt tidak dapat dihapus karena Inventory Receipt terkait sudah CONFIRMED atau POSTED.",
+      );
+    }
+
+    for (const ir of linkedReceipts) {
+      const irLines = await q.InventoryReceiptLine.where({ inventoryReceiptId: ir.id }).all();
+      for (const irLine of irLines) {
+        await q.InventoryReceiptLine.where({ id: irLine.id }).deleteFirst();
+      }
+      await q.InventoryReceipt.where({ id: ir.id, companyId }).deleteFirst();
+    }
+
     const lines = await q.PurchaseReceiptLine.where({ purchaseReceiptId: id }).all();
     for (const l of lines) {
       await q.PurchaseReceiptLine.where({ id: l.id }).deleteFirst();
@@ -627,19 +871,31 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
   const receipt = await p.PurchaseReceipt.where({ id, companyId }).first();
   if (!receipt) return null;
 
-  const [po, vendor, lines, poLines, items, uoms, branches, warehouses, locations, users] =
-    await Promise.all([
-      p.PurchaseOrder.where({ id: receipt.purchaseOrderId, companyId }).first(),
-      p.Vendor.where({ id: receipt.vendorId, companyId }).first(),
-      p.PurchaseReceiptLine.where({ purchaseReceiptId: id }).all(),
-      p.PurchaseOrderLine.where({ purchaseOrderId: receipt.purchaseOrderId }).all(),
-      p.InventoryItem.where({}).all(),
-      p.UnitOfMeasure.where({}).all(),
-      p.Branch.where({ companyId }).all(),
-      p.Warehouse.where({}).all(),
-      p.WarehouseLocation.where({}).all(),
-      p.AppUser.where({}).all(),
-    ]);
+  const [
+    po,
+    vendor,
+    lines,
+    poLines,
+    items,
+    uoms,
+    branches,
+    warehouses,
+    locations,
+    users,
+    linkedInventoryReceipts,
+  ] = await Promise.all([
+    p.PurchaseOrder.where({ id: receipt.purchaseOrderId, companyId }).first(),
+    p.Vendor.where({ id: receipt.vendorId, companyId }).first(),
+    p.PurchaseReceiptLine.where({ purchaseReceiptId: id }).all(),
+    p.PurchaseOrderLine.where({ purchaseOrderId: receipt.purchaseOrderId }).all(),
+    p.InventoryItem.where({}).all(),
+    p.UnitOfMeasure.where({}).all(),
+    p.Branch.where({ companyId }).all(),
+    p.Warehouse.where({}).all(),
+    p.WarehouseLocation.where({}).all(),
+    p.AppUser.where({}).all(),
+    p.InventoryReceipt.where({ companyId, purchaseReceiptId: id }).all(),
+  ]);
 
   const poLineMap = new Map(poLines.map((l) => [l.id, l]));
   const itemMap = new Map(items.map((i) => [i.id, i]));
@@ -716,6 +972,12 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
       rejectedQuantity: sumLines((l) => l.rejectedQuantity),
     },
     lines: mappedLines,
+    inventoryReceipts: linkedInventoryReceipts.map((ir) => ({
+      id: ir.id,
+      receiptNumber: ir.receiptNumber,
+      warehouseId: ir.warehouseId,
+      status: ir.status,
+    })),
     poLines: poLines
       .sort((a, b) => a.lineNumber - b.lineNumber)
       .map((l) => ({
