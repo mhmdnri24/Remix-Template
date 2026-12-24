@@ -628,7 +628,7 @@ model Branch {
   orderLines                PurchaseOrderLine[]
   receiptLines              PurchaseReceiptLine[]
 
-  purchaseReturns           PurchaseReturn[]
+   
   journalLines              JournalEntryLine[]
   workgroups                Workgroup[]
 
@@ -679,7 +679,7 @@ model Warehouse {
   accountDeterminationRules AccountDeterminationRule[]
   costTransactions          InventoryCostTransaction[]
 
-  purchaseReturns           PurchaseReturn[]
+   
   requestLines              PurchaseRequestLine[]
   requisitionLines          PurchaseRequisitionLine[]
   orderLines                PurchaseOrderLine[]
@@ -2759,7 +2759,7 @@ model PurchaseOrderLine {
   taxCode              TaxCode?                               @relation(fields: [taxCodeId], references: [id])
 
   receiptLines         PurchaseReceiptLine[]
-  returnLines          PurchaseReturnLine[]
+  
   amendmentLines       PurchaseOrderAmendmentLine[]
 
   createdAt            DateTime                               @default(now()) @onCreate(now())
@@ -2860,11 +2860,11 @@ model PurchaseReceiptLine {
 model PurchaseReturn {
   id              Uuid                 @id @onCreate(uuid())
   companyId       Uuid
-  branchId        Uuid?
+  
 
   purchaseOrderId Uuid?
   vendorId        Uuid
-  warehouseId     Uuid
+  
 
   returnNumber    String
   returnDate      Date
@@ -2878,10 +2878,10 @@ model PurchaseReturn {
   postedById      Uuid?
 
   company         Company              @relation(fields: [companyId], references: [id])
-  branch          Branch?              @relation(fields: [branchId], references: [id])
+   
   purchaseOrder   PurchaseOrder?       @relation(fields: [purchaseOrderId], references: [id])
   vendor          Vendor               @relation(fields: [vendorId], references: [id])
-  warehouse       Warehouse            @relation(fields: [warehouseId], references: [id])
+   
 
   lines           PurchaseReturnLine[]
 
@@ -2894,31 +2894,42 @@ model PurchaseReturn {
 }
 
 model PurchaseReturnLine {
-  id                    Uuid                   @id @onCreate(uuid())
+  id                    Uuid @id @onCreate(uuid())
   purchaseReturnId      Uuid
   lineNumber            Int
 
   purchaseReceiptLineId Uuid
-  purchaseOrderLineId   Uuid
 
   inventoryItemId       Uuid
   uomId                 Uuid
+
+  branchId              Uuid
+  warehouseId           Uuid
 
   description           String
   quantity              Decimal(as: bigNumber)
   unitCost              Decimal(as: bigNumber) @default(0)
 
-  purchaseReturn        PurchaseReturn         @relation(fields: [purchaseReturnId], references: [id])
-  receiptLine           PurchaseReceiptLine    @relation(fields: [purchaseReceiptLineId], references: [id])
-  purchaseOrderLine     PurchaseOrderLine      @relation(fields: [purchaseOrderLineId], references: [id])
+  taxAmount             Decimal(as: bigNumber) @default(0)
+  lineTotal             Decimal(as: bigNumber) @default(0)
 
-  inventoryItem         InventoryItem          @relation(fields: [inventoryItemId], references: [id])
-  uom                   UnitOfMeasure          @relation(fields: [uomId], references: [id])
+  purchaseReturn        PurchaseReturn      @relation(fields: [purchaseReturnId], references: [id])
+  receiptLine           PurchaseReceiptLine @relation(fields: [purchaseReceiptLineId], references: [id])
 
-  createdAt             DateTime               @default(now()) @onCreate(now())
+  inventoryItem         InventoryItem        @relation(fields: [inventoryItemId], references: [id])
+  uom                   UnitOfMeasure        @relation(fields: [uomId], references: [id])
+
+  branch                Branch               @relation(fields: [branchId], references: [id])
+  warehouse             Warehouse            @relation(fields: [branchId, warehouseId], references: [branchId, id])
+
+  createdAt             DateTime             @default(now()) @onCreate(now())
+  updatedAt             temporal.UpdatedAt
 
   @@unique([purchaseReturnId, lineNumber])
   @@index([purchaseReceiptLineId])
+  @@index([branchId, warehouseId])
+  @@index([inventoryItemId])
+
   @@map("purchase_return_lines")
 }
 
