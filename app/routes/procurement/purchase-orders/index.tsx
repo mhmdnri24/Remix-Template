@@ -256,13 +256,13 @@ export default function PurchaseOrderListRoute() {
         title={`Purchase Orders (${filteredRows.length})`}
         actions={
           <>
-            <Input
+            {/* <Input
               className={`${compact} !w-52`}
               placeholder="Search..."
               aria-label="Search"
               value={search}
               onChange={(e: { target: { value: string } }) => setSearch(e.target.value)}
-            />
+            /> */}
             {permissions.includes(`${base}:create`) && (
               <button
                 type="button"

@@ -403,18 +403,6 @@ const menus: MenuDefinition[] = [
     permissionCodes: ["procurement.purchase_requisitions:view"],
   },
 
-{
-  menuCode: "purchase-request-classes",
-  menuName: "Purchase Request Classes",
-  menuType: "PAGE",
-  parentCode: "procurement",
-  routePath: "/procurement/purchase-request-classes",
-  icon: "tags",
-  sortOrder: 3,
-  permissionCodes: [
-    "procurement.purchase_request_classes:view",
-  ],
-},
 
   // {
   //   menuCode: "purchase-quotations",
@@ -461,7 +449,7 @@ const menus: MenuDefinition[] = [
     parentCode: "procurement-inquiries",
     routePath: "/procurement/inquiries/purchase-orders",
     icon: "clipboard-list",
-    sortOrder: 1,
+    sortOrder: 7,
     permissionCodes: ["procurement.order_inquiry:view"],
   },
   {
@@ -471,9 +459,23 @@ const menus: MenuDefinition[] = [
     parentCode: "procurement-inquiries",
     routePath: "/procurement/inquiries/receipts",
     icon: "package-check",
-    sortOrder: 2,
+    sortOrder: 8,
     permissionCodes: ["procurement.receipt_inquiry:view"],
   },
+
+
+{
+  menuCode: "purchase-request-classes",
+  menuName: "Purchase Request Classes",
+  menuType: "PAGE",
+  parentCode: "procurement",
+  routePath: "/procurement/purchase-request-classes",
+  icon: "tags",
+  sortOrder: 9,
+  permissionCodes: [
+    "procurement.purchase_request_classes:view",
+  ],
+},
 
   // ============================================================
   // SALES

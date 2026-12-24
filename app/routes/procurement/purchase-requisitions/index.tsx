@@ -228,7 +228,7 @@ export default function PurchaseRequisitionListRoute() {
         title={`Purchase Requisitions (${rows.length})`}
         actions={
           <>
-            <Input
+            {/* <Input
               className={`${compact} !w-56`}
               placeholder="Search..."
               aria-label="Search"
@@ -236,7 +236,7 @@ export default function PurchaseRequisitionListRoute() {
               onChange={(e: { target: { value: string } }) =>
                 setSearch(e.target.value)
               }
-            />
+            /> */}
             {permissions.includes(`${base}:create`) && (
               <button
                 type="button"
