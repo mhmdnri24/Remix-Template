@@ -2,7 +2,7 @@ import { useLoaderData, useNavigate, useFetcher } from "react-router";
 import { useMemo, useState, useRef } from "react";
 import type { ColDef } from "ag-grid-community";
 import type { AgGridReact } from "ag-grid-react";
-import { Breadcrumb, Button } from "~/components/horizon-ui-kit";
+import { Breadcrumb, Button, Icon } from "~/components/horizon-ui-kit";
 import { Input } from "~/components/horizon-ui-kit/components/Field";
 import { Dialog } from "~/components/horizon-ui-kit/components/Overlay";
 import { requirePermission } from "~/.server/session";
@@ -13,6 +13,8 @@ import {
   submitPurchaseRequest,
 } from "./purchase-request.server";
 import { compact, money, PrGrid, StatusBadge } from "./components/PrUi";
+import { Eye, Pencil, Send, Ban, Trash2 } from "lucide-react";
+import type { ButtonVariant } from "~/components/horizon-ui-kit/components/Button";
 
 const base = "procurement.purchase_requests";
 
@@ -46,15 +48,23 @@ export async function action({ request }: { request: Request }) {
       const result = await submitPurchaseRequest(user.companyId, user.id, id);
       return { success: true, message: result.message };
     }
-    if (intent === "cancel") await cancelPurchaseRequest(user.companyId, user.id, id);
-    else if (intent === "delete") await deletePurchaseRequest(user.companyId, id);
+    if (intent === "cancel")
+      await cancelPurchaseRequest(user.companyId, user.id, id);
+    else if (intent === "delete")
+      await deletePurchaseRequest(user.companyId, id);
     else return { success: false, message: "Action tidak dikenal." };
     return {
       success: true,
-      message: intent === "cancel" ? "Purchase Request dibatalkan." : "Draft Purchase Request dihapus.",
+      message:
+        intent === "cancel"
+          ? "Purchase Request dibatalkan."
+          : "Draft Purchase Request dihapus.",
     };
   } catch (error) {
-    return { success: false, message: error instanceof Error ? error.message : "Operasi gagal." };
+    return {
+      success: false,
+      message: error instanceof Error ? error.message : "Operasi gagal.",
+    };
   }
 }
 
@@ -79,72 +89,154 @@ export default function PurchaseRequestListRoute() {
   const fetcher = useFetcher<typeof action>();
   const gridRef = useRef<AgGridReact<Row>>(null);
   const [search, setSearch] = useState("");
-  const [pending, setPending] = useState<{ intent: string; id: string; number: string } | null>(null);
+  const [pending, setPending] = useState<{
+    intent: string;
+    id: string;
+    number: string;
+  } | null>(null);
   const busy = fetcher.state !== "idle";
 
   const cols = useMemo<ColDef<Row>[]>(() => {
     const can = (a: string) => permissions.includes(`${base}:${a}`);
-    const view = (id: string) => navigate(`/procurement/purchase-requests/${id}`);
+    const view = (id: string) =>
+      navigate(`/procurement/purchase-requests/${id}`);
 
     return [
       {
-        field: "requestNumber", headerName: "Request Number", pinned: "left", width: 180,
-        cellRenderer: (p: { data?: Row }) => p.data && (
-          <button type="button" className="fiori-link font-semibold" onClick={() => view(p.data!.id)}>
-            {p.data.requestNumber}
-          </button>
-        ),
+        field: "requestNumber",
+        headerName: "Request Number",
+        pinned: "left",
+        width: 180,
+        cellRenderer: (p: { data?: Row }) =>
+          p.data && (
+            <button
+              type="button"
+              className="fiori-link font-semibold"
+              onClick={() => view(p.data!.id)}
+            >
+              {p.data.requestNumber}
+            </button>
+          ),
       },
-      { field: "requestDate", headerName: "Request Date", width: 150, ...dateFilter },
-      { field: "requiredDate", headerName: "Required Date", width: 150, ...dateFilter },
+      {
+        field: "requestDate",
+        headerName: "Request Date",
+        width: 200,
+        ...dateFilter,
+      },
+      {
+        field: "requiredDate",
+        headerName: "Required Date",
+        width: 200,
+        ...dateFilter,
+      },
       { field: "requester", headerName: "Requester", flex: 1, minWidth: 180 },
       { field: "branch", headerName: "Branch", width: 160 },
       { field: "costCenter", headerName: "Cost Center", width: 160 },
       { field: "department", headerName: "Department", width: 170 },
       { field: "currencyCode", headerName: "Currency", width: 110 },
-      { field: "totalItems", headerName: "Items", width: 100, type: "rightAligned", filter: "agNumberColumnFilter" },
       {
-        headerName: "Estimated Total Cost", colId: "estimatedAmount", width: 210, type: "rightAligned",
+        field: "totalItems",
+        headerName: "Items",
+        width: 100,
+        type: "rightAligned",
+        filter: "agNumberColumnFilter",
+      },
+      {
+        headerName: "Estimated Total Cost",
+        colId: "estimatedAmount",
+        width: 210,
+        type: "rightAligned",
         filter: "agNumberColumnFilter",
         valueGetter: (p) => Number(p.data?.estimatedAmount ?? 0),
-        valueFormatter: (p) => new Intl.NumberFormat("id-ID", {
-          style: p.data?.currencyCode ? "currency" : "decimal",
-          currency: p.data?.currencyCode ?? "IDR",
-          minimumFractionDigits: p.data?.currencyDecimalPlaces ?? 2,
-          maximumFractionDigits: p.data?.currencyDecimalPlaces ?? 2,
-        }).format(Number(p.value) || 0),
+        valueFormatter: (p) =>
+          new Intl.NumberFormat("id-ID", {
+            style: p.data?.currencyCode ? "currency" : "decimal",
+            currency: p.data?.currencyCode ?? "IDR",
+            minimumFractionDigits: p.data?.currencyDecimalPlaces ?? 2,
+            maximumFractionDigits: p.data?.currencyDecimalPlaces ?? 2,
+          }).format(Number(p.value) || 0),
       },
       {
-        field: "status", headerName: "Approval", width: 140,
-        cellRenderer: (p: { data?: Row }) => p.data && <StatusBadge status={p.data.status} />,
+        field: "status",
+        headerName: "Approval",
+        width: 140,
+        cellRenderer: (p: { data?: Row }) =>
+          p.data && <StatusBadge status={p.data.status} />,
       },
       {
-        field: "fulfillment", headerName: "Fulfillment", width: 190,
-        cellRenderer: (p: { data?: Row }) => p.data && <StatusBadge status={p.data.fulfillment} />,
+        field: "fulfillment",
+        headerName: "Fulfillment",
+        width: 190,
+        cellRenderer: (p: { data?: Row }) =>
+          p.data && <StatusBadge status={p.data.fulfillment} />,
       },
       { field: "createdAt", headerName: "Created", width: 140, ...dateFilter },
+
       {
-        headerName: "Actions", colId: "actions", pinned: "right", width: 250,
-        sortable: false, filter: false, resizable: false,
+        headerName: "Actions",
+        colId: "actions",
+        pinned: "right",
+        width: 230,
+        sortable: false,
+        filter: false,
+        resizable: false,
         cellRenderer: (p: { data?: Row }) => {
           const row = p.data;
           if (!row) return null;
+
           const open = ["DRAFT", "REJECTED"].includes(row.status);
           const draft = row.status === "DRAFT";
-          const ask = (intent: string) => setPending({ intent, id: row.id, number: row.requestNumber });
-          const link = (label: string, onClick: () => void, color = "text-[#0064d9]") => (
-            <button type="button" disabled={busy} onClick={onClick}
-              className={`text-[13px] font-semibold hover:underline disabled:opacity-50 ${color}`}>
-              {label}
-            </button>
+
+          const ask = (intent: string) =>
+            setPending({
+              intent,
+              id: row.id,
+              number: row.requestNumber,
+            });
+
+          const actionButton = (
+            label: string,
+            IconComponent: React.ElementType,
+            onClick: () => void,
+            variant: ButtonVariant,
+          ) => (
+            <Button
+              type="button"
+              small
+              iconOnly
+              variant={variant}
+              aria-label={label}
+              title={label}
+              disabled={busy}
+              onClick={onClick}
+            >
+              <IconComponent size={16} strokeWidth={1.8} />
+            </Button>
           );
+
           return (
-            <div className="flex h-full items-center gap-3">
-              {link("View", () => view(row.id))}
-              {can("update") && open && link("Edit", () => navigate(`/procurement/purchase-requests/${row.id}/edit`))}
-              {can("submit") && open && link("Submit", () => ask("submit"))}
-              {can("cancel") && (draft || (row.status === "APPROVED" && row.fulfillment === "OPEN")) && link("Cancel", () => ask("cancel"), "text-[#aa0808]")}
-              {can("delete") && draft && link("Delete", () => ask("delete"), "text-[#aa0808]")}
+            <div className="flex h-full items-center gap-1">
+              {actionButton("View", Eye, () => view(row.id), "default")}
+
+              {can("update") &&
+                open &&
+                actionButton("Edit", Pencil, () =>
+                  navigate(`/procurement/purchase-requests/${row.id}/edit`),"emph"
+                )}
+
+              {can("submit") &&
+                open &&
+                actionButton("Submit", Send, () => ask("submit"), "accept")}
+
+              {can("cancel") &&
+                (draft ||
+                  (row.status === "APPROVED" && row.fulfillment === "OPEN")) &&
+                actionButton("Cancel", Ban, () => ask("cancel"), "attn")}
+
+              {can("delete") &&
+                draft &&
+                actionButton("Delete", Trash2, () => ask("delete"), "reject")}
             </div>
           );
         },
@@ -155,13 +247,23 @@ export default function PurchaseRequestListRoute() {
   return (
     <div className="hz-root space-y-4">
       <div>
-        <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Procurement" }, { label: "Purchase Requests" }]} />
+        <Breadcrumb
+          items={[
+            { label: "Home", to: "/" },
+            { label: "Procurement" },
+            { label: "Purchase Requests" },
+          ]}
+        />
         <h1 className="mt-2 text-3xl font-bold">Purchase Requests</h1>
-        <p className="mt-1 text-sm text-[#556b82]">Internal demand requests before requisition and sourcing.</p>
+        <p className="mt-1 text-sm text-[#556b82]">
+          Internal demand requests before requisition and sourcing.
+        </p>
       </div>
 
       {fetcher.data && (
-        <p className={`rounded border bg-white p-2 text-sm ${fetcher.data.success ? "text-green-700" : "text-red-700"}`}>
+        <p
+          className={`rounded border bg-white p-2 text-sm ${fetcher.data.success ? "text-green-700" : "text-red-700"}`}
+        >
           {fetcher.data.message}
         </p>
       )}
@@ -169,16 +271,43 @@ export default function PurchaseRequestListRoute() {
       <PrGrid<Row>
         gridRef={gridRef}
         title={`Purchase Requests (${rows.length})`}
-        actions={<>
-          <Input className={`${compact} !w-56`} placeholder="Search..." aria-label="Search"
-            value={search} onChange={(e: { target: { value: string } }) => setSearch(e.target.value)} />
-          {permissions.includes(`${base}:create`) && (
-            <Button small variant="emph" onClick={() => navigate("/procurement/purchase-requests/new")}>+ Create</Button>
-          )}
-          <button type="button" className="fiori-grid-action-btn" onClick={() => navigate(".", { replace: true })}>Refresh</button>
-          <button type="button" className="fiori-grid-action-btn" onClick={() => gridRef.current?.api.setFilterModel(null)}>Clear Filters</button>
-          <button type="button" className="fiori-grid-action-btn" onClick={() => gridRef.current?.api.exportDataAsExcel()}>Export</button>
-        </>}
+        actions={
+          <>
+            {/* <Input className={`${compact} !w-56`} placeholder="Search..." aria-label="Search"
+            value={search} onChange={(e: { target: { value: string } }) => setSearch(e.target.value)} /> */}
+            {permissions.includes(`${base}:create`) && (
+              // <Button small variant="emph" onClick={() => navigate("/procurement/purchase-requests/new")}>+ Create</Button>
+              <button
+                type="button"
+                className="fiori-grid-action-btn"
+                onClick={() => navigate("/procurement/purchase-requests/new")}
+              >
+                + Create
+              </button>
+            )}
+            <button
+              type="button"
+              className="fiori-grid-action-btn"
+              onClick={() => navigate(".", { replace: true })}
+            >
+              Refresh
+            </button>
+            <button
+              type="button"
+              className="fiori-grid-action-btn"
+              onClick={() => gridRef.current?.api.setFilterModel(null)}
+            >
+              Clear Filters
+            </button>
+            <button
+              type="button"
+              className="fiori-grid-action-btn"
+              onClick={() => gridRef.current?.api.exportDataAsExcel()}
+            >
+              Export
+            </button>
+          </>
+        }
         rowData={rows}
         columnDefs={cols}
         getRowId={(p) => p.data.id}
@@ -196,11 +325,19 @@ export default function PurchaseRequestListRoute() {
         confirmLabel="Confirm"
         onClose={() => setPending(null)}
         onConfirm={() => {
-          if (pending) fetcher.submit({ intent: pending.intent, id: pending.id }, { method: "post" });
+          if (pending)
+            fetcher.submit(
+              { intent: pending.intent, id: pending.id },
+              { method: "post" },
+            );
           setPending(null);
         }}
       >
-        {pending && <p className="text-sm">Confirm <b>{pending.intent}</b> for <b>{pending.number}</b>?</p>}
+        {pending && (
+          <p className="text-sm">
+            Confirm <b>{pending.intent}</b> for <b>{pending.number}</b>?
+          </p>
+        )}
       </Dialog>
     </div>
   );

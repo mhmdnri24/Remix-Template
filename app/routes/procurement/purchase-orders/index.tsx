@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { useFetcher, useLoaderData, useNavigate } from "react-router";
 import type { ColDef } from "ag-grid-community";
 import type { AgGridReact } from "ag-grid-react";
-import { Breadcrumb } from "~/components/horizon-ui-kit";
+import { Breadcrumb, Button } from "~/components/horizon-ui-kit";
 import { Input, Select } from "~/components/horizon-ui-kit/components/Field";
 import { Dialog } from "~/components/horizon-ui-kit/components/Overlay";
 import { requirePermission } from "~/.server/session";
@@ -12,6 +12,9 @@ import {
   submitPurchaseOrder,
 } from "./purchase-order.server";
 import { compact, money, PrGrid, StatusBadge } from "../purchase-requests/components/PrUi";
+import { Eye, Pencil, Send, Ban, Trash2 } from "lucide-react";
+import type { ButtonVariant } from "~/components/horizon-ui-kit/components/Button";
+
 
 const base = "procurement.purchase_orders";
 
@@ -120,49 +123,68 @@ export default function PurchaseOrderListRoute() {
         cellRenderer: (p: { data?: Row }) => p.data && <StatusBadge status={p.data.status} />,
       },
       { field: "createdAt", headerName: "Created", width: 120 },
-      {
-        headerName: "Actions",
-        pinned: "right",
-        width: 185,
-        sortable: false,
-        filter: false,
-        cellRenderer: (p: { data?: Row }) => {
-          const row = p.data;
-          if (!row) return null;
-          return (
-            <div className="flex h-full items-center gap-2.5">
-              <button
-                type="button"
-                className="text-[13px] font-semibold text-[#0064d9] hover:underline"
-                onClick={() => navigate(`/procurement/purchase-orders/${row.id}`)}
-              >
-                View
-              </button>
-              {permissions.includes(`${base}:submit`) &&
-                ["DRAFT", "REJECTED"].includes(row.status) && (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    className="text-[13px] font-semibold text-[#0064d9] hover:underline disabled:opacity-50"
-                    onClick={() => setPending({ intent: "submit", row })}
-                  >
-                    Submit
-                  </button>
-                )}
-              {permissions.includes(`${base}:delete`) && row.status === "DRAFT" && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  className="text-[13px] font-semibold text-[#aa0808] hover:underline disabled:opacity-50"
-                  onClick={() => setPending({ intent: "delete", row })}
-                >
-                  Delete
-                </button>
-              )}
-            </div>
-          );
-        },
-      },
+     {
+  headerName: "Actions",
+  colId: "actions",
+  pinned: "right",
+  width: 185,
+  sortable: false,
+  filter: false,
+  resizable: false,
+  cellRenderer: (p: { data?: Row }) => {
+    const row = p.data;
+    if (!row) return null;
+
+    const actionButton = (
+      label: string,
+      IconComponent: React.ElementType,
+      onClick: () => void,
+      variant: ButtonVariant,
+    ) => (
+      <Button
+        type="button"
+        small
+        iconOnly
+        variant={variant}
+        aria-label={label}
+        title={label}
+        disabled={busy}
+        onClick={onClick}
+      >
+        <IconComponent size={16} strokeWidth={1.8} />
+      </Button>
+    );
+
+    return (
+      <div className="flex h-full items-center gap-1">
+        {actionButton(
+          "View",
+          Eye,
+          () => navigate(`/procurement/purchase-orders/${row.id}`),
+          "default",
+        )}
+
+        {permissions.includes(`${base}:submit`) &&
+          ["DRAFT", "REJECTED"].includes(row.status) &&
+          actionButton(
+            "Submit",
+            Send,
+            () => setPending({ intent: "submit", row }),
+            "accept",
+          )}
+
+        {permissions.includes(`${base}:delete`) &&
+          row.status === "DRAFT" &&
+          actionButton(
+            "Delete",
+            Trash2,
+            () => setPending({ intent: "delete", row }),
+            "reject",
+          )}
+      </div>
+    );
+  },
+},
     ],
     [navigate, permissions, busy],
   );

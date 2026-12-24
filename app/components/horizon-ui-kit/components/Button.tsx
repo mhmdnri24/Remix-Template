@@ -15,7 +15,7 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   iconOnly?: boolean;
 };
 
-const VARIANT_MAP: Record<ButtonVariant, string> = {
+export const VARIANT_MAP: Record<ButtonVariant, string> = {
   default: "",
   emph: "btn-emph",
   accept: "btn-accept",
