@@ -1,8 +1,4 @@
-import {
-  useActionData,
-  useLoaderData,
-  redirect,
-} from "react-router";
+import { useActionData, useLoaderData, redirect } from "react-router";
 import { useEffect, useState } from "react";
 import { Breadcrumb } from "~/components/horizon-ui-kit";
 import { ToastContainer } from "~/components/horizon-ui-kit/components/Overlay";
@@ -36,7 +32,7 @@ export async function action({ request }: { request: Request }) {
     );
     return redirect(`/procurement/purchase-requests/${id}`);
   } catch (error) {
-    console.log(error)
+    console.log(error);
     return {
       success: false,
       message:
@@ -84,10 +80,7 @@ export default function NewPurchaseRequestRoute() {
           {actionData.message}
         </div>
       )}
-      <PurchaseRequestForm
-        options={options}
-        submitLabel="Save Draft"
-      />
+      <PurchaseRequestForm options={options} submitLabel="Save Draft" />
       <ToastContainer messages={messages} />
     </div>
   );

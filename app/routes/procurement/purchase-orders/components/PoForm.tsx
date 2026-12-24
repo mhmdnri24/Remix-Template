@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BigNumber } from "bignumber.js";
 import { useFetcher, useNavigate } from "react-router";
 import type { ColDef } from "ag-grid-community";
@@ -12,6 +12,7 @@ type Options = Awaited<ReturnType<typeof loadPurchaseOrderOptions>>;
 type OptionItem = { id: string; label: string };
 
 export type PoFormInitial = {
+  id?: string;
   orderNumber?: string;
   status?: string;
   sourceType?: PurchaseOrderSourceType;
@@ -77,6 +78,53 @@ const blankLine = (key: string, branchId = "", uomId = ""): Line => ({
   taxCodeId: "",
 });
 
+const resolveSourceType = (initial?: PoFormInitial): PurchaseOrderSourceType =>
+  initial?.sourceType ??
+  (initial?.awardId ? "AWARD" : initial?.directPurchaseId ? "DIRECT_PURCHASE" : "STANDALONE");
+
+const buildHead = (initial: PoFormInitial | undefined, options: Options) => ({
+  vendorId: initial?.vendorId ?? "",
+  buyerId: initial?.buyerId ?? options.buyers[0]?.id ?? "",
+  awardId: initial?.awardId ?? "",
+  directPurchaseId: initial?.directPurchaseId ?? "",
+  vendorReferenceNumber: initial?.vendorReferenceNumber ?? "",
+  orderDate: initial?.orderDate ?? new Date().toISOString().slice(0, 10),
+  expectedDate: initial?.expectedDate ?? "",
+  currencyId: initial?.currencyId ?? options.currencies[0]?.id ?? "",
+  exchangeRate: initial?.exchangeRate ?? "1",
+  freightAmount: initial?.freightAmount ?? "0",
+  costCenterId: initial?.costCenterId ?? "",
+  paymentTermId: initial?.paymentTermId ?? "",
+  shippingMethodId: initial?.shippingMethodId ?? "",
+  description: initial?.description ?? "",
+});
+
+const buildLines = (initial: PoFormInitial | undefined, options: Options): Line[] =>
+  initial?.lines?.length
+    ? initial.lines.map((l, i) => ({
+        ...l,
+        id: l.id ?? "",
+        requisitionLineId: l.requisitionLineId ?? "",
+        quotationLineId: l.quotationLineId ?? "",
+        directPurchaseLineId: l.directPurchaseLineId ?? "",
+        inventoryItemId: l.inventoryItemId ?? "",
+        branchId: l.branchId ?? options.branches[0]?.id ?? "",
+        warehouseId: l.warehouseId ?? "",
+        shipToAddress: l.shipToAddress ?? "",
+        description: l.description ?? "",
+        quantity: String(l.quantity ?? "1"),
+        uomId: l.uomId ?? options.uoms[0]?.id ?? "",
+        unitPrice: String(l.unitPrice ?? "0"),
+        discountAmount: String(l.discountAmount ?? "0"),
+        taxAmount: String(l.taxAmount ?? "0"),
+        requiredDate: l.requiredDate ?? "",
+        accountId: l.accountId ?? "",
+        taxCodeId: l.taxCodeId ?? "",
+        _key: l.id ? `line-${l.id}` : `old-${i}`,
+        sourceRef: l.quotationLineId ? "Award" : l.directPurchaseLineId ? "Direct PO" : "Standalone",
+      }))
+    : [blankLine("new-0", options.branches[0]?.id ?? "", options.uoms[0]?.id ?? "")];
+
 const lineGross = (l: Line) => new BigNumber(l.quantity || "0").multipliedBy(l.unitPrice || "0");
 const lineTotal = (l: Line) =>
   lineGross(l).minus(l.discountAmount || "0").plus(l.taxAmount || "0");
@@ -105,49 +153,34 @@ export function PoForm({
   const navigate = useNavigate();
   const fetcher = useFetcher<{ success: boolean; message?: string }>();
   const submitting = fetcher.state !== "idle";
-  const [idempotencyKey] = useState(
+  const recordKey = initial?.id ?? initial?.orderNumber ?? "new";
+
+  const [idempotencyKey, setIdempotencyKey] = useState(
     () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
   );
-
-  const [sourceType, setSourceType] = useState<PurchaseOrderSourceType>(
-    initial?.sourceType ??
-      (initial?.awardId ? "AWARD" : initial?.directPurchaseId ? "DIRECT_PURCHASE" : "STANDALONE"),
+  const [sourceType, setSourceType] = useState<PurchaseOrderSourceType>(() =>
+    resolveSourceType(initial),
   );
+  const [head, setHead] = useState(() => buildHead(initial, options));
+  const [lines, setLines] = useState<Line[]>(() => buildLines(initial, options));
 
-  const [head, setHead] = useState({
-    vendorId: initial?.vendorId ?? "",
-    buyerId: initial?.buyerId ?? options.buyers[0]?.id ?? "",
-    awardId: initial?.awardId ?? "",
-    directPurchaseId: initial?.directPurchaseId ?? "",
-    vendorReferenceNumber: initial?.vendorReferenceNumber ?? "",
-    orderDate: initial?.orderDate ?? new Date().toISOString().slice(0, 10),
-    expectedDate: initial?.expectedDate ?? "",
-    currencyId: initial?.currencyId ?? options.currencies[0]?.id ?? "",
-    exchangeRate: initial?.exchangeRate ?? "1",
-    freightAmount: initial?.freightAmount ?? "0",
-    costCenterId: initial?.costCenterId ?? "",
-    paymentTermId: initial?.paymentTermId ?? "",
-    shippingMethodId: initial?.shippingMethodId ?? "",
-    description: initial?.description ?? "",
-  });
-
-  const [lines, setLines] = useState<Line[]>(() =>
-    initial?.lines?.length
-      ? initial.lines.map((l, i) => ({
-          ...l,
-          _key: `old-${i}`,
-          sourceRef: l.quotationLineId ? "Award" : l.directPurchaseLineId ? "Direct PO" : "Standalone",
-        }))
-      : [blankLine("new-0", options.branches[0]?.id ?? "", options.uoms[0]?.id ?? "")],
-  );
+  useEffect(() => {
+    setSourceType(resolveSourceType(initial));
+    setHead(buildHead(initial, options));
+    setLines(buildLines(initial, options));
+    setIdempotencyKey(`${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
+  }, [recordKey, initial, options]);
 
   const isSourced = sourceType !== "STANDALONE";
   const selectedCurrency = options.currencies.find((c) => c.id === head.currencyId);
 
   const confirmSourceChange = (nextType: PurchaseOrderSourceType) => {
     if (nextType === sourceType) return;
+    const hasMeaningfulLines = lines.some(
+      (l) => Boolean(l.description || l.inventoryItemId || l.quotationLineId || l.directPurchaseLineId),
+    );
     if (
-      lines.length > 0 &&
+      hasMeaningfulLines &&
       !window.confirm("Mengganti Source Type akan mengganti/mengosongkan baris PO. Lanjutkan?")
     ) {
       return;

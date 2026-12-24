@@ -77,7 +77,7 @@ export function calculatePurchaseOrderTotals(
     discountAmount?: string | BigNumber | null;
     taxAmount?: string | BigNumber | null;
   }>,
-  freightAmount: string | BigNumber = 0,
+  freightAmount: string | BigNumber = "0",
   decimalPlaces = 2,
 ) {
   const round = (v: BigNumber) => v.decimalPlaces(decimalPlaces, BigNumber.ROUND_HALF_UP);
@@ -820,7 +820,7 @@ export async function updatePurchaseOrder(companyId: string, id: string, input: 
 
     const oldLines = await q.PurchaseOrderLine.where({ purchaseOrderId: id }).all();
     for (const old of oldLines) {
-      await q.PurchaseOrderLine.where({ id: old.id }).delete();
+      await q.PurchaseOrderLine.where({ id: old.id }).deleteFirst();
     }
 
     for (const [idx, line] of input.lines.entries()) {
@@ -864,9 +864,9 @@ export async function deletePurchaseOrderDraft(companyId: string, id: string) {
     }
     const lines = await q.PurchaseOrderLine.where({ purchaseOrderId: id }).all();
     for (const line of lines) {
-      await q.PurchaseOrderLine.where({ id: line.id }).delete();
+      await q.PurchaseOrderLine.where({ id: line.id }).deleteFirst();
     }
-    await q.PurchaseOrder.where({ id, companyId }).delete();
+    await q.PurchaseOrder.where({ id, companyId }).deleteFirst();
   });
 }
 

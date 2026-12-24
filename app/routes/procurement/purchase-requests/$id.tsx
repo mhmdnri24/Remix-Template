@@ -178,7 +178,7 @@ export default function PurchaseRequestDetailRoute() {
              
             {ro("Cost Center", record.costCenter)}
             {ro("Department", record.department)}
-            {ro("Request Class ID", record.requestClassId)}
+            {ro("Request Class ID", record.requestClass)}
             {ro("Currency", record.currency ? `${record.currency.currencyCode} - ${record.currency.currencyName}` : "—")}
             {ro("Description", record.description)}
           </>,

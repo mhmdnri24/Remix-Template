@@ -8,6 +8,7 @@ export type PurchaseRequestOptions = {
   items: (PurchaseRequestOption & { description: string; uomId: string })[];
   uoms: PurchaseRequestOption[];
   warehouses: (PurchaseRequestOption & { branchId: string })[];
+  requestClasses: PurchaseRequestOption[];
 };
 export type PurchaseRequestLineForm = {
   id: string;

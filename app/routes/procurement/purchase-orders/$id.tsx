@@ -73,6 +73,9 @@ export async function action({
 
 type Line = NonNullable<Awaited<ReturnType<typeof getPurchaseOrder>>>["lines"][number];
 
+const fmtDateTime = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleString("id-ID") : "—";
+
 export default function PurchaseOrderDetailRoute() {
   const { record, permissions } = useLoaderData<typeof loader>();
   const navigate = useNavigate();
@@ -80,7 +83,7 @@ export default function PurchaseOrderDetailRoute() {
   const [reason, setReason] = useState("");
   const busy = fetcher.state !== "idle";
   const can = (actionName: string) => permissions.includes(`${base}:${actionName}`);
-  const isDraft = record.status === "DRAFT";
+  const isEditableStatus = ["DRAFT", "REJECTED"].includes(record.status);
   const canCancel = ["DRAFT", "PENDING_APPROVAL"].includes(record.status);
 
   const ro = (label: string, value: string | null | undefined) => (
@@ -91,6 +94,7 @@ export default function PurchaseOrderDetailRoute() {
 
   const lineCols: ColDef<Line>[] = [
     { field: "lineNumber", headerName: "#", width: 65 },
+    { field: "sourceRef", headerName: "Source Ref.", width: 145 },
     { field: "inventoryItem", headerName: "Inventory Item", width: 190 },
     { field: "description", headerName: "Description", flex: 1, minWidth: 220 },
     { field: "branch", headerName: "Branch", width: 145 },
@@ -113,6 +117,7 @@ export default function PurchaseOrderDetailRoute() {
       type: "rightAligned",
       valueFormatter: (p) => money(p.value),
     },
+    { field: "taxCode", headerName: "Tax Code", width: 115 },
     {
       field: "taxAmount",
       headerName: "Tax",
@@ -127,6 +132,9 @@ export default function PurchaseOrderDetailRoute() {
       type: "rightAligned",
       valueFormatter: (p) => money(p.value),
     },
+    { field: "account", headerName: "Account", width: 185 },
+    { field: "requiredDate", headerName: "Req. Date", width: 120 },
+    { field: "shipToAddress", headerName: "Ship To", width: 170 },
     {
       field: "status",
       headerName: "Status",
@@ -173,7 +181,7 @@ export default function PurchaseOrderDetailRoute() {
             <Button small onClick={() => navigate("/procurement/purchase-orders")}>
               Back
             </Button>
-            {can("update") && isDraft && (
+            {can("update") && isEditableStatus && (
               <Button
                 small
                 onClick={() => navigate(`/procurement/purchase-orders/${record.id}/edit`)}
@@ -181,7 +189,7 @@ export default function PurchaseOrderDetailRoute() {
                 Edit
               </Button>
             )}
-            {can("submit") && isDraft && (
+            {can("submit") && isEditableStatus && (
               <Button
                 small
                 variant="emph"
@@ -217,12 +225,16 @@ export default function PurchaseOrderDetailRoute() {
             {ro("Order Date", record.orderDate)}
             {ro("Expected Date", record.expectedDate)}
             {ro("Vendor", `${record.vendorCode} - ${record.vendorName}`)}
+            {ro("Buyer", record.buyerName)}
           </>,
           <>
+            {ro("Source", record.sourceLabel)}
+            {ro("Vendor Ref. No.", record.vendorReferenceNumber)}
             {ro("Currency", `${record.currencyCode} (Rate ${record.exchangeRate})`)}
             {ro("Cost Center", record.costCenter)}
             {ro("Payment Term", record.paymentTerm)}
             {ro("Shipping Method", record.shippingMethod)}
+            {ro("Revision", String(record.revisionNumber))}
           </>,
           <>
             {ro("Subtotal", money(record.subtotal))}
@@ -242,13 +254,47 @@ export default function PurchaseOrderDetailRoute() {
             />
           ),
           commercial: (
-            <div className="grid gap-3 md:grid-cols-3">
-              {ro("Commercial Source", record.sourceLabel)}
-              {ro("Vendor Ref. No.", record.vendorReferenceNumber)}
-              {ro("Buyer", record.buyerName)}
-              {ro("Revision", String(record.revisionNumber))}
-              {ro("Submitted At", record.submittedAt ? new Date(record.submittedAt).toLocaleString("id-ID") : null)}
+            <div className="space-y-4">
+              <div className="grid gap-3 md:grid-cols-3">
+                {ro("Source Type", record.sourceType)}
+                {ro("Award ID", record.awardId)}
+                {ro("Direct Purchase ID", record.directPurchaseId)}
+                {ro("Vendor Ref. No.", record.vendorReferenceNumber)}
+                {ro("Buyer", record.buyerName)}
+                {ro("Revision", String(record.revisionNumber))}
+                {ro("Payment Term", record.paymentTerm)}
+                {ro("Shipping Method", record.shippingMethod)}
+                {ro("Submitted At", fmtDateTime(record.submittedAt))}
+              </div>
               {ro("Description", record.description)}
+              <div className="grid gap-3 md:grid-cols-2 text-sm">
+                <div className="rounded border p-3">
+                  <div className="mb-2 font-semibold">Related Requisitions</div>
+                  {record.related.requisitions.length ? (
+                    record.related.requisitions.map((r) => (
+                      <div key={r.id} className="flex items-center justify-between py-1">
+                        <span>{r.number}</span>
+                        <StatusBadge status={r.status} />
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-[#718096]">Tidak ada PRQ terkait.</p>
+                  )}
+                </div>
+                <div className="rounded border p-3">
+                  <div className="mb-2 font-semibold">Related Quotations</div>
+                  {record.related.quotations.length ? (
+                    record.related.quotations.map((q) => (
+                      <div key={q.id} className="flex items-center justify-between py-1">
+                        <span>{q.number}</span>
+                        <StatusBadge status={q.status} />
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-[#718096]">Tidak ada Quotation terkait.</p>
+                  )}
+                </div>
+              </div>
             </div>
           ),
           receipts: (
@@ -256,9 +302,9 @@ export default function PurchaseOrderDetailRoute() {
               {record.receipts.length ? (
                 record.receipts.map((r) => (
                   <div key={r.id} className="flex items-center justify-between border-b py-2">
-                    <span>{r.receiptNumber}</span>
-                    <span>{r.receiptDate}</span>
-                    <span>{r.vendorDeliveryRef}</span>
+                    <span className="font-medium">{r.receiptNumber}</span>
+                    <span>{r.receiptDate ?? "—"}</span>
+                    <span>Ref: {r.vendorDeliveryRef}</span>
                     <StatusBadge status={r.status} />
                   </div>
                 ))
@@ -272,8 +318,10 @@ export default function PurchaseOrderDetailRoute() {
               {record.amendments.length ? (
                 record.amendments.map((a) => (
                   <div key={a.id} className="flex items-center justify-between border-b py-2">
-                    <span>{a.amendmentNumber} (Rev {a.revisionNumber})</span>
-                    <span>{a.amendmentDate}</span>
+                    <span className="font-medium">
+                      {a.amendmentNumber} (Rev {a.revisionNumber})
+                    </span>
+                    <span>{a.amendmentDate ?? "—"}</span>
                     <span>{a.reason}</span>
                     <StatusBadge status={a.status} />
                   </div>
@@ -288,10 +336,13 @@ export default function PurchaseOrderDetailRoute() {
               {record.approvalCycles.length ? (
                 record.approvalCycles.map((c) => (
                   <div key={c.cycleNumber} className="flex items-center justify-between border-b py-2">
-                    <span>Cycle {c.cycleNumber}</span>
+                    <span className="font-medium">Cycle {c.cycleNumber}</span>
                     <StatusBadge status={c.status} />
                     <span className="text-xs text-[#718096]">
-                      {new Date(c.submittedAt).toLocaleString("id-ID")}
+                      Submitted: {fmtDateTime(c.submittedAt)}
+                    </span>
+                    <span className="text-xs text-[#718096]">
+                      Completed: {fmtDateTime(c.completedAt)}
                     </span>
                   </div>
                 ))
@@ -302,6 +353,8 @@ export default function PurchaseOrderDetailRoute() {
           ),
           other: (
             <div className="max-w-xl space-y-3">
+              {ro("PO ID", record.id)}
+              {ro("Status", record.status)}
               {can("cancel") && canCancel ? (
                 <Field label="Cancellation reason *">
                   <Input
@@ -312,7 +365,7 @@ export default function PurchaseOrderDetailRoute() {
                   />
                 </Field>
               ) : (
-                <p className="text-sm text-[#718096]">Tidak ada informasi tambahan.</p>
+                <p className="text-sm text-[#718096]">Tidak ada aksi tambahan.</p>
               )}
             </div>
           ),

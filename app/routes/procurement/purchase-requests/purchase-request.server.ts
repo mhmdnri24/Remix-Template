@@ -3,7 +3,12 @@ import { submitForApproval } from "../../../.server/approval-engine/approval-eng
 import type { ApprovalDocumentAdapter } from "../../../.server/approval-engine/approval-engine.types";
 import { BigNumber } from "bignumber.js";
 import { PurchaseRequestError } from "../../../.server/procurement/errors";
-import { fromScaled, headerFulfillment, lineFulfillment, toScaled } from "../../../.server/procurement/fulfillment";
+import {
+  fromScaled,
+  headerFulfillment,
+  lineFulfillment,
+  toScaled,
+} from "../../../.server/procurement/fulfillment";
 import { assertLocation } from "../../../.server/procurement/location.server";
 
 export { PurchaseRequestError };
@@ -36,7 +41,7 @@ type NormalizedLine = {
 };
 export type PurchaseRequestInput = {
   requestDate: string;
-  requiredDate: string;  
+  requiredDate: string;
   costCenterId: string | null;
   departmentId: string | null;
   requestClassId: string | null;
@@ -145,7 +150,9 @@ function validateInput(input: PurchaseRequestInput) {
       estimatedAmount: multiplyDecimal(quantity, estimatedUnitCost),
     };
   });
-  const estimatedTotalCost = addDecimals(lines.map((line) => line.estimatedAmount));
+  const estimatedTotalCost = addDecimals(
+    lines.map((line) => line.estimatedAmount),
+  );
   return { requestDate, requiredDate, lines, estimatedTotalCost };
 }
 
@@ -153,14 +160,26 @@ async function validateRelations(
   companyId: string,
   input: PurchaseRequestInput,
 ) {
-   
   if (input.departmentId) {
-    const department = await p.Department.where({ id: input.departmentId, companyId, isActive: true }).first();
-    if (!department) throw new PurchaseRequestError("Department tidak ditemukan, tidak aktif, atau bukan milik company aktif.");
+    const department = await p.Department.where({
+      id: input.departmentId,
+      companyId,
+      isActive: true,
+    }).first();
+    if (!department)
+      throw new PurchaseRequestError(
+        "Department tidak ditemukan, tidak aktif, atau bukan milik company aktif.",
+      );
   }
   if (input.currencyId) {
-    const currency = await p.Currency.where({ id: input.currencyId, isActive: true }).first();
-    if (!currency) throw new PurchaseRequestError("Currency tidak ditemukan atau tidak aktif.");
+    const currency = await p.Currency.where({
+      id: input.currencyId,
+      isActive: true,
+    }).first();
+    if (!currency)
+      throw new PurchaseRequestError(
+        "Currency tidak ditemukan atau tidak aktif.",
+      );
   }
   // requestClassId is retained as a nullable contract scalar. This project snapshot
   // does not contain a PurchaseRequestClass model/master to validate against.
@@ -176,7 +195,13 @@ async function validateRelations(
       );
   }
   for (const [index, line] of input.lines.entries()) {
-    await assertLocation(db.orm, companyId, line, `baris ${index + 1}`, line.inventoryItemId);
+    await assertLocation(
+      db.orm,
+      companyId,
+      line,
+      `baris ${index + 1}`,
+      line.inventoryItemId,
+    );
     const uom = await p.UnitOfMeasure.where({
       id: line.uomId,
       isActive: true,
@@ -194,15 +219,30 @@ async function validateRelations(
         );
       if (
         item.baseUomId !== line.uomId &&
-        !(await p.ItemUomConversion.where({ inventoryItemId: item.id, uomId: line.uomId, isActive: true }).first())
+        !(await p.ItemUomConversion.where({
+          inventoryItemId: item.id,
+          uomId: line.uomId,
+          isActive: true,
+        }).first())
       )
-        throw new PurchaseRequestError(`UOM baris ${index + 1} tidak memiliki konversi untuk item tersebut.`);
+        throw new PurchaseRequestError(
+          `UOM baris ${index + 1} tidak memiliki konversi untuk item tersebut.`,
+        );
     }
   }
 }
 
 export async function loadPurchaseRequestOptions(companyId: string) {
-  const [branches, costCenters, departments, currencies, items, uoms, allWarehouses] = await Promise.all([
+  const [
+    branches,
+    costCenters,
+    departments,
+    currencies,
+    items,
+    uoms,
+    allWarehouses,
+    requestClasses,
+  ] = await Promise.all([
     p.Branch.where({ companyId, isActive: true }).all(),
     p.CostCenter.where({ companyId, isActive: true }).all(),
     p.Department.where({ companyId, isActive: true }).all(),
@@ -210,19 +250,43 @@ export async function loadPurchaseRequestOptions(companyId: string) {
     p.InventoryItem.where({ isActive: true }).all(),
     p.UnitOfMeasure.where({ isActive: true }).all(),
     p.Warehouse.where({ isActive: true }).all(),
+    await p.PurchaseRequestClass.where({
+      companyId,
+      isActive: true,
+    }).all(),
   ]);
   const branchIds = new Set<string>(branches.map((x) => x.id));
   return {
     warehouses: allWarehouses
       .filter((x) => branchIds.has(x.branchId))
-      .map((x) => ({ id: x.id, branchId: x.branchId, label: `${x.warehouseCode} - ${x.warehouseName}` })),
+      .map((x) => ({
+        id: x.id,
+        branchId: x.branchId,
+        label: `${x.warehouseCode} - ${x.warehouseName}`,
+      })),
+    requestClasses: requestClasses.map((item) => ({
+      id: item.id,
+      label: `${item.code} - ${item.name}`,
+    })),
     branches: branches.map((x) => ({
       id: x.id,
       label: `${x.branchCode} - ${x.branchName}`,
     })),
-    costCenters: costCenters.map((x) => ({ id: x.id, label: `${x.costCenterCode} - ${x.costCenterName}` })),
-    departments: departments.map((x) => ({ id: x.id, label: `${x.departmentCode} - ${x.departmentName}` })),
-    currencies: currencies.map((x) => ({ id: x.id, label: `${x.currencyCode} - ${x.currencyName}`, code: x.currencyCode, symbol: x.symbol ?? x.currencyCode, decimalPlaces: x.decimalPlaces })),
+    costCenters: costCenters.map((x) => ({
+      id: x.id,
+      label: `${x.costCenterCode} - ${x.costCenterName}`,
+    })),
+    departments: departments.map((x) => ({
+      id: x.id,
+      label: `${x.departmentCode} - ${x.departmentName}`,
+    })),
+    currencies: currencies.map((x) => ({
+      id: x.id,
+      label: `${x.currencyCode} - ${x.currencyName}`,
+      code: x.currencyCode,
+      symbol: x.symbol ?? x.currencyCode,
+      decimalPlaces: x.decimalPlaces,
+    })),
     items: items.map((x) => ({
       id: x.id,
       label: `${x.itemCode} - ${x.itemName}`,
@@ -234,16 +298,19 @@ export async function loadPurchaseRequestOptions(companyId: string) {
 }
 
 export async function listPurchaseRequests(companyId: string) {
-  const [requests, branches, centers, departments, currencies, users] = await Promise.all([
-    p.PurchaseRequest.where({ companyId }).all(),
-    p.Branch.where({ companyId }).all(),
-    p.CostCenter.where({ companyId }).all(),
-    p.Department.where({ companyId }).all(),
-    p.Currency.where({}).all(),
-    p.AppUser.where({}).all(),
-  ]);
+  const [requests, branches, centers, departments, currencies, users] =
+    await Promise.all([
+      p.PurchaseRequest.where({ companyId }).all(),
+      p.Branch.where({ companyId }).all(),
+      p.CostCenter.where({ companyId }).all(),
+      p.Department.where({ companyId }).all(),
+      p.Currency.where({}).all(),
+      p.AppUser.where({}).all(),
+    ]);
   const [lines, cycles] = await Promise.all([
-    p.PurchaseRequestLine.where((l) => l.purchaseRequestId.in(requests.map((r) => r.id))).all(),
+    p.PurchaseRequestLine.where((l) =>
+      l.purchaseRequestId.in(requests.map((r) => r.id)),
+    ).all(),
     p.ApprovalCycle.where({ companyId, documentType: DOCUMENT_TYPE }).all(),
   ]);
   const branchMap = new Map(branches.map((x) => [x.id, x]));
@@ -268,26 +335,37 @@ export async function listPurchaseRequests(companyId: string) {
         requester: row.requestedById
           ? (userMap.get(row.requestedById)?.fullName ?? "—")
           : "—",
-        branch: [
-  ...new Set(
-    requestLines
-      .map((line) => branchMap.get(line?.branchId ?? "")?.branchName)
-      .filter(Boolean),
-  ),
-].join(", ") || "—",
-        costCenter: row.costCenterId ? (centerMap.get(row.costCenterId)?.costCenterName ?? "—") : "—",
+        branch:
+          [
+            ...new Set(
+              requestLines
+                .map((line) => branchMap.get(line?.branchId ?? "")?.branchName)
+                .filter(Boolean),
+            ),
+          ].join(", ") || "—",
+        costCenter: row.costCenterId
+          ? (centerMap.get(row.costCenterId)?.costCenterName ?? "—")
+          : "—",
         departmentId: row.departmentId ?? null,
-        department: row.departmentId ? (departmentMap.get(row.departmentId)?.departmentName ?? "—") : "—",
+        department: row.departmentId
+          ? (departmentMap.get(row.departmentId)?.departmentName ?? "—")
+          : "—",
         requestClassId: row.requestClassId ?? null,
         currencyId: row.currencyId ?? null,
-        currencyCode: row.currencyId ? (currencyMap.get(row.currencyId)?.currencyCode ?? "—") : null,
-        currencyDecimalPlaces: row.currencyId ? (currencyMap.get(row.currencyId)?.decimalPlaces ?? 2) : 2,
+        currencyCode: row.currencyId
+          ? (currencyMap.get(row.currencyId)?.currencyCode ?? "—")
+          : null,
+        currencyDecimalPlaces: row.currencyId
+          ? (currencyMap.get(row.currencyId)?.decimalPlaces ?? 2)
+          : 2,
         description: row.description ?? "",
         estimatedTotalCost: String(row.estimatedTotalCost),
         totalItems: requestLines.length,
         estimatedAmount: total,
         status: row.status,
-        fulfillment: headerFulfillment(requestLines.map((l) => l.fulfillmentStatus)),
+        fulfillment: headerFulfillment(
+          requestLines.map((l) => l.fulfillmentStatus),
+        ),
         createdAt: row.createdAt.toISOString().slice(0, 10),
         approvalStatus: latestCycle?.status ?? null,
       };
@@ -298,29 +376,46 @@ export async function listPurchaseRequests(companyId: string) {
 export async function getPurchaseRequest(companyId: string, id: string) {
   const row = await p.PurchaseRequest.where({ id, companyId }).first();
   if (!row) return null;
-  const [lines, branches, centers, departments, currencies, users, cycles] = await Promise.all(
-    [
-      p.PurchaseRequestLine.where({ purchaseRequestId: id }).all(),
-      p.Branch.where({ companyId }).all(),
-      p.CostCenter.where({ companyId }).all(),
-      p.Department.where({ companyId }).all(),
-      p.Currency.where({}).all(),
-      p.AppUser.where({}).all(),
-      p.ApprovalCycle.where({
-        companyId,
-        documentType: DOCUMENT_TYPE,
-        documentId: id,
-      }).all(),
-    ],
-  );
+  const [
+    lines,
+    branches,
+    centers,
+    departments,
+    currencies,
+    users,
+    cycles,
+    requestClasses,
+  ] = await Promise.all([
+    p.PurchaseRequestLine.where({ purchaseRequestId: id }).all(),
+    p.Branch.where({ companyId }).all(),
+    p.CostCenter.where({ companyId }).all(),
+    p.Department.where({ companyId }).all(),
+    p.Currency.where({}).all(),
+    p.AppUser.where({}).all(),
+    p.ApprovalCycle.where({
+      companyId,
+      documentType: DOCUMENT_TYPE,
+      documentId: id,
+    }).all(),
+    // p.Warehouse.where({ isActive: true }).all(),
+    p.PurchaseRequestClass.where({
+      companyId,
+      isActive: true,
+    }).all(),
+  ]);
+  // console.log(requestClasses, "requestClasses");
   const items = await p.InventoryItem.where({}).all();
   const uoms = await p.UnitOfMeasure.where({}).all();
   const warehouses = await p.Warehouse.where({}).all();
-  const links = await p.PurchaseRequisitionRequestLine.where((l) => l.requestLineId.in(lines.map((x) => x.id))).all();
-  const reqLines = await p.PurchaseRequisitionLine.where((l) => l.id.in(links.map((x) => x.requisitionLineId))).all();
+  const links = await p.PurchaseRequisitionRequestLine.where((l) =>
+    l.requestLineId.in(lines.map((x) => x.id)),
+  ).all();
+  const reqLines = await p.PurchaseRequisitionLine.where((l) =>
+    l.id.in(links.map((x) => x.requisitionLineId)),
+  ).all();
   const reqs = await p.PurchaseRequisition.where((r) =>
-  r.id.in(reqLines.map((x) => x.requisitionId))
-).all();
+    r.id.in(reqLines.map((x) => x.requisitionId)),
+  ).all();
   const allocations = links.map((link) => {
     const reqLine = reqLines.find((x) => x.id === link.requisitionLineId)!;
     const req = reqs.find((x) => x.id === reqLine.requisitionId)!;
@@ -346,20 +441,30 @@ export async function getPurchaseRequest(companyId: string, id: string) {
     requester: row.requestedById
       ? (users.find((x) => x.id === row.requestedById)?.fullName ?? "—")
       : "—",
-    
+
     costCenterId: row.costCenterId,
-    costCenter: centers.find((x) => x.id === row.costCenterId)?.costCenterName ?? "—",
+    costCenter:
+      centers.find((x) => x.id === row.costCenterId)?.costCenterName ?? "—",
     departmentId: row.departmentId ?? null,
-    department: departments.find((x) => x.id === row.departmentId)?.departmentName ?? "—",
+    department:
+      departments.find((x) => x.id === row.departmentId)?.departmentName ?? "—",
+    requestClass:
+      requestClasses.find((x) => x.id === row.requestClassId)?.name ??
+      "—",
     requestClassId: row.requestClassId ?? null,
     currencyId: row.currencyId ?? null,
-    currency: currencies.find((x) => x.id === row.currencyId) ? {
-      id: row.currencyId,
-      currencyCode: currencies.find((x) => x.id === row.currencyId)!.currencyCode,
-      currencyName: currencies.find((x) => x.id === row.currencyId)!.currencyName,
-      symbol: currencies.find((x) => x.id === row.currencyId)!.symbol,
-      decimalPlaces: currencies.find((x) => x.id === row.currencyId)!.decimalPlaces,
-    } : null,
+    currency: currencies.find((x) => x.id === row.currencyId)
+      ? {
+          id: row.currencyId,
+          currencyCode: currencies.find((x) => x.id === row.currencyId)!
+            .currencyCode,
+          currencyName: currencies.find((x) => x.id === row.currencyId)!
+            .currencyName,
+          symbol: currencies.find((x) => x.id === row.currencyId)!.symbol,
+          decimalPlaces: currencies.find((x) => x.id === row.currencyId)!
+            .decimalPlaces,
+        }
+      : null,
     description: row.description ?? "",
     estimatedTotalCost: String(row.estimatedTotalCost),
     status: row.status,
@@ -374,8 +479,13 @@ export async function getPurchaseRequest(companyId: string, id: string) {
       .map((line) => {
         const item = items.find((x) => x.id === line.inventoryItemId);
         const uom = uoms.find((x) => x.id === line.uomId);
-        const mine = allocations.filter((a) => a.requestLineId === line.id && a.active);
-        const allocatedQty = mine.reduce((sum, a) => sum + toScaled(a.quantity), 0n);
+        const mine = allocations.filter(
+          (a) => a.requestLineId === line.id && a.active,
+        );
+        const allocatedQty = mine.reduce(
+          (sum, a) => sum + toScaled(a.quantity),
+          0n,
+        );
         const cancelledQty = toScaled(line.cancelledQuantity);
         const requestedQty = toScaled(String(line.quantity));
         return {
@@ -385,8 +495,11 @@ export async function getPurchaseRequest(companyId: string, id: string) {
           uomId: line.uomId,
           branchId: line.branchId,
           warehouseId: line.warehouseId,
-          branch: branches.find((x) => x.id === line.branchId)?.branchName ?? "—",
-          warehouse: warehouses.find((x) => x.id === line.warehouseId)?.warehouseName ?? "—",
+          branch:
+            branches.find((x) => x.id === line.branchId)?.branchName ?? "—",
+          warehouse:
+            warehouses.find((x) => x.id === line.warehouseId)?.warehouseName ??
+            "—",
           inventoryItem: item ? `${item.itemCode} - ${item.itemName}` : "—",
           description: line.description,
           quantity: String(line.quantity),
@@ -396,9 +509,17 @@ export async function getPurchaseRequest(companyId: string, id: string) {
           estimatedAmount: String(line.estimatedAmount),
           allocatedQuantity: fromScaled(allocatedQty),
           cancelledQuantity: fromScaled(cancelledQty),
-          remainingQuantity: fromScaled(requestedQty - allocatedQty - cancelledQty),
-          fulfillment: lineFulfillment(requestedQty, allocatedQty, cancelledQty),
-          requisitions: [...new Set(mine.map((a) => a.requisitionNumber))].join(", ") || "—",
+          remainingQuantity: fromScaled(
+            requestedQty - allocatedQty - cancelledQty,
+          ),
+          fulfillment: lineFulfillment(
+            requestedQty,
+            allocatedQty,
+            cancelledQty,
+          ),
+          requisitions:
+            [...new Set(mine.map((a) => a.requisitionNumber))].join(", ") ||
+            "—",
         };
       }),
     approvalCycles: cycles
@@ -440,7 +561,7 @@ export async function createPurchaseRequest(
       requestDate: normalized.requestDate,
       requiredDate: normalized.requiredDate,
       requestedById: userId,
-      
+
       costCenterId: input.costCenterId,
       departmentId: input.departmentId,
       requestClassId: input.requestClassId,
@@ -497,7 +618,7 @@ export async function updatePurchaseRequest(
     await tx.orm.public.PurchaseRequest.where({ id, companyId }).updateFirst({
       requestDate: normalized.requestDate,
       requiredDate: normalized.requiredDate,
-       
+
       costCenterId: input.costCenterId,
       departmentId: input.departmentId,
       requestClassId: input.requestClassId,
@@ -506,21 +627,44 @@ export async function updatePurchaseRequest(
       estimatedTotalCost: new BigNumber(normalized.estimatedTotalCost),
     });
 
-    await assertNoPendingCycle(tx.orm as unknown as typeof db.orm, companyId, id);
+    await assertNoPendingCycle(
+      tx.orm as unknown as typeof db.orm,
+      companyId,
+      id,
+    );
 
-    const oldLines = await tx.orm.public.PurchaseRequestLine.where({ purchaseRequestId: id }).all();
+    const oldLines = await tx.orm.public.PurchaseRequestLine.where({
+      purchaseRequestId: id,
+    }).all();
     const oldById = new Map(oldLines.map((l) => [l.id as string, l]));
     const keptIds = normalized.lines.flatMap((l) => (l.id ? [l.id] : []));
-    if (new Set(keptIds).size !== keptIds.length || keptIds.some((x) => !oldById.has(x)))
-      throw new PurchaseRequestError("Line tidak valid. Muat ulang dokumen.", "CONFLICT");
+    if (
+      new Set(keptIds).size !== keptIds.length ||
+      keptIds.some((x) => !oldById.has(x))
+    )
+      throw new PurchaseRequestError(
+        "Line tidak valid. Muat ulang dokumen.",
+        "CONFLICT",
+      );
 
     for (const line of oldLines.filter((l) => !keptIds.includes(l.id))) {
-      if (await tx.orm.public.PurchaseRequisitionRequestLine.where({ requestLineId: line.id }).first())
-        throw new PurchaseRequestError(`Baris ${line.lineNumber} memiliki riwayat alokasi dan tidak dapat dihapus.`);
-      await tx.orm.public.PurchaseRequestLine.where({ id: line.id }).deleteFirst();
+      if (
+        await tx.orm.public.PurchaseRequisitionRequestLine.where({
+          requestLineId: line.id,
+        }).first()
+      )
+        throw new PurchaseRequestError(
+          `Baris ${line.lineNumber} memiliki riwayat alokasi dan tidak dapat dihapus.`,
+        );
+      await tx.orm.public.PurchaseRequestLine.where({
+        id: line.id,
+      }).deleteFirst();
     }
 
-    let lineNumber = oldLines.reduce((max, l) => Math.max(max, l.lineNumber), 0);
+    let lineNumber = oldLines.reduce(
+      (max, l) => Math.max(max, l.lineNumber),
+      0,
+    );
     for (const line of normalized.lines) {
       const data = {
         inventoryItemId: line.inventoryItemId,
@@ -543,8 +687,12 @@ export async function updatePurchaseRequest(
         });
         continue;
       }
-      const links = await tx.orm.public.PurchaseRequisitionRequestLine.where({ requestLineId: old.id }).all();
-      const allocated = links.filter((l) => !l.cancelledAt).reduce((s, l) => s + toScaled(l.quantity), 0n);
+      const links = await tx.orm.public.PurchaseRequisitionRequestLine.where({
+        requestLineId: old.id,
+      }).all();
+      const allocated = links
+        .filter((l) => !l.cancelledAt)
+        .reduce((s, l) => s + toScaled(l.quantity), 0n);
       if (
         allocated > 0n &&
         (old.inventoryItemId !== line.inventoryItemId ||
@@ -552,27 +700,45 @@ export async function updatePurchaseRequest(
           old.branchId !== line.branchId ||
           old.warehouseId !== line.warehouseId)
       )
-        throw new PurchaseRequestError(`Baris ${old.lineNumber} sudah dialokasikan: item, UOM, dan lokasi terkunci.`);
+        throw new PurchaseRequestError(
+          `Baris ${old.lineNumber} sudah dialokasikan: item, UOM, dan lokasi terkunci.`,
+        );
       if (toScaled(line.quantity) < allocated + toScaled(old.cancelledQuantity))
-        throw new PurchaseRequestError(`Quantity baris ${old.lineNumber} lebih kecil dari yang sudah dialokasikan/dibatalkan.`);
-      await tx.orm.public.PurchaseRequestLine.where({ id: old.id }).updateFirst({
-        ...data,
-        fulfillmentStatus: lineFulfillment(toScaled(line.quantity), allocated, toScaled(old.cancelledQuantity)),
-      });
+        throw new PurchaseRequestError(
+          `Quantity baris ${old.lineNumber} lebih kecil dari yang sudah dialokasikan/dibatalkan.`,
+        );
+      await tx.orm.public.PurchaseRequestLine.where({ id: old.id }).updateFirst(
+        {
+          ...data,
+          fulfillmentStatus: lineFulfillment(
+            toScaled(line.quantity),
+            allocated,
+            toScaled(old.cancelledQuantity),
+          ),
+        },
+      );
     }
 
     return id;
   });
 }
 
-async function assertNoPendingCycle(orm: typeof db.orm, companyId: string, id: string) {
+async function assertNoPendingCycle(
+  orm: typeof db.orm,
+  companyId: string,
+  id: string,
+) {
   const pending = await orm.public.ApprovalCycle.where({
     companyId,
     documentType: DOCUMENT_TYPE,
     documentId: id,
     status: "PENDING",
   }).first();
-  if (pending) throw new PurchaseRequestError("Dokumen masih dalam proses approval.", "CONFLICT");
+  if (pending)
+    throw new PurchaseRequestError(
+      "Dokumen masih dalam proses approval.",
+      "CONFLICT",
+    );
 }
 
 export async function deletePurchaseRequest(companyId: string, id: string) {
@@ -587,14 +753,26 @@ export async function deletePurchaseRequest(companyId: string, id: string) {
       );
     if (row.status !== "DRAFT")
       throw new PurchaseRequestError("Hanya Draft yang dapat dihapus.");
-    await assertNoPendingCycle(tx.orm as unknown as typeof db.orm, companyId, id);
+    await assertNoPendingCycle(
+      tx.orm as unknown as typeof db.orm,
+      companyId,
+      id,
+    );
     const lines = await tx.orm.public.PurchaseRequestLine.where({
       purchaseRequestId: id,
     }).all();
     for (const line of lines) {
-      if (await tx.orm.public.PurchaseRequisitionRequestLine.where({ requestLineId: line.id }).first())
-        throw new PurchaseRequestError("Dokumen memiliki riwayat alokasi dan tidak dapat dihapus.");
-      await tx.orm.public.PurchaseRequestLine.where({ id: line.id }).deleteFirst();
+      if (
+        await tx.orm.public.PurchaseRequisitionRequestLine.where({
+          requestLineId: line.id,
+        }).first()
+      )
+        throw new PurchaseRequestError(
+          "Dokumen memiliki riwayat alokasi dan tidak dapat dihapus.",
+        );
+      await tx.orm.public.PurchaseRequestLine.where({
+        id: line.id,
+      }).deleteFirst();
     }
     await tx.orm.public.PurchaseRequest.where({ id, companyId }).deleteFirst();
   });
@@ -649,24 +827,38 @@ export async function submitPurchaseRequest(
   if (!lines.length)
     throw new PurchaseRequestError("Purchase Request harus memiliki item.");
   for (const line of lines)
-    await assertLocation(db.orm, companyId, line, `baris ${line.lineNumber}`, line.inventoryItemId);
+    await assertLocation(
+      db.orm,
+      companyId,
+      line,
+      `baris ${line.lineNumber}`,
+      line.inventoryItemId,
+    );
   const result = await submitForApproval({
     companyId,
     actorUserId: userId,
     documentType: DOCUMENT_TYPE,
     documentId: id,
     adapter: approvalAdapter,
-    
   });
   if (!result.success) {
     // Pulihkan dokumen bila cycle sudah dibuat tetapi update status sebelumnya gagal.
     const pending = await p.ApprovalCycle.where({
-      companyId, documentType: DOCUMENT_TYPE, documentId: id, status: "PENDING",
+      companyId,
+      documentType: DOCUMENT_TYPE,
+      documentId: id,
+      status: "PENDING",
     }).first();
     if (result.status !== "CONFLICT" || !pending)
       throw new PurchaseRequestError(result.message, result.status);
-    await p.PurchaseRequest.where({ id, companyId }).updateFirst({ status: "SUBMITTED", submittedAt: pending.submittedAt });
-    return { status: "SUBMITTED", message: "Status dokumen disinkronkan dengan approval yang berjalan." };
+    await p.PurchaseRequest.where({ id, companyId }).updateFirst({
+      status: "SUBMITTED",
+      submittedAt: pending.submittedAt,
+    });
+    return {
+      status: "SUBMITTED",
+      message: "Status dokumen disinkronkan dengan approval yang berjalan.",
+    };
   }
   const nextStatus =
     result.status === "NOT_REQUIRED" || result.status === "APPROVED"
@@ -701,7 +893,11 @@ export async function submitPurchaseRequest(
   };
 }
 
-export async function cancelPurchaseRequest(companyId: string, userId: string, id: string) {
+export async function cancelPurchaseRequest(
+  companyId: string,
+  userId: string,
+  id: string,
+) {
   await db.transaction(async (tx) => {
     // Lock company lebih dulu agar tidak berbalapan dengan proses alokasi.
     await tx.orm.public.Company.where({ id: companyId }).forUpdate().first();
@@ -709,18 +905,35 @@ export async function cancelPurchaseRequest(companyId: string, userId: string, i
       .forUpdate()
       .first();
     if (!row)
-      throw new PurchaseRequestError("Purchase Request tidak ditemukan.", "NOT_FOUND");
+      throw new PurchaseRequestError(
+        "Purchase Request tidak ditemukan.",
+        "NOT_FOUND",
+      );
     if (row.status !== "DRAFT" && row.status !== "APPROVED")
-      throw new PurchaseRequestError("Hanya Draft atau Approved tanpa alokasi yang dapat dibatalkan.");
-    await assertNoPendingCycle(tx.orm as unknown as typeof db.orm, companyId, id);
-    const lines = await tx.orm.public.PurchaseRequestLine.where({ purchaseRequestId: id }).all();
+      throw new PurchaseRequestError(
+        "Hanya Draft atau Approved tanpa alokasi yang dapat dibatalkan.",
+      );
+    await assertNoPendingCycle(
+      tx.orm as unknown as typeof db.orm,
+      companyId,
+      id,
+    );
+    const lines = await tx.orm.public.PurchaseRequestLine.where({
+      purchaseRequestId: id,
+    }).all();
     for (const line of lines) {
-      const links = await tx.orm.public.PurchaseRequisitionRequestLine.where({ requestLineId: line.id }).all();
+      const links = await tx.orm.public.PurchaseRequisitionRequestLine.where({
+        requestLineId: line.id,
+      }).all();
       if (links.some((l) => !l.cancelledAt))
-        throw new PurchaseRequestError("Batalkan alokasi requisition terlebih dahulu.");
+        throw new PurchaseRequestError(
+          "Batalkan alokasi requisition terlebih dahulu.",
+        );
     }
     for (const line of lines)
-      await tx.orm.public.PurchaseRequestLine.where({ id: line.id }).updateFirst({
+      await tx.orm.public.PurchaseRequestLine.where({
+        id: line.id,
+      }).updateFirst({
         fulfillmentStatus: "CANCELLED",
         cancelledQuantity: line.quantity,
         cancelledAt: new Date(),

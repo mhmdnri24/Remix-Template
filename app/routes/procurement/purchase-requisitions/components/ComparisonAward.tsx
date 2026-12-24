@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Button } from "~/components/horizon-ui-kit";
 import {
   Panel,
@@ -18,6 +18,7 @@ import {
 import { Icon } from "~/components/horizon-ui-kit/components/Icon";
 import type { BiddingData } from "~/.server/procurement/bidding.server";
 import { amount, Table, Tag, type Can, type Send } from "./bidding-shared";
+import { Check, CheckCircle, FileText, Scale, SendIcon, TrendingDown } from "lucide-react";
 
 type Change = { target: { value: string } };
 
@@ -63,8 +64,10 @@ function Metric({
   title: string;
   value: React.ReactNode;
   description: string;
-  icon: string;
+  icon: any;
 }) {
+
+ 
   return (
     <Panel>
       <div className="flex items-start justify-between gap-3">
@@ -76,7 +79,7 @@ function Metric({
           <p className="mt-1 text-xs text-[#718096]">{description}</p>
         </div>
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EBF8FF] text-[#0070F2]">
-          <Icon name={icon} />
+          {icon}
         </div>
       </div>
     </Panel>
@@ -190,7 +193,7 @@ function VendorCard({
               disabled={busy || !vendor.eligible || !remarks.trim()}
               onClick={onSelect}
             >
-              <Icon name="check" />
+              <Check/>
               Select as Award
             </Button>
           </div>
@@ -260,7 +263,7 @@ export function Comparison({
     return (
       <Panel title="Quotation Comparison">
         <div className="py-8 text-center">
-          <Icon name="file-text" />
+          <FileText/>
           <p className="mt-3 text-sm font-semibold text-[#1D2D3E]">
             Belum ada quotation
           </p>
@@ -308,13 +311,13 @@ export function Comparison({
           title="Total Quotations"
           value={vendors.length}
           description="Quotation tersedia"
-          icon="file-text"
+          icon={<FileText/>}
         />
         <Metric
           title="Eligible Quotations"
           value={`${eligible.length} / ${vendors.length}`}
           description="Memenuhi persyaratan PRQ"
-          icon="check-circle"
+          icon={<CheckCircle/>}
         />
         <Metric
           title="Lowest Offer"
@@ -324,7 +327,7 @@ export function Comparison({
               : "—"
           }
           description={lowest?.vendorName || "Belum ada quotation eligible"}
-          icon="trending-down"
+          icon={<TrendingDown/>}
         />
         <Metric
           title="Price Difference"
@@ -334,7 +337,7 @@ export function Comparison({
               : "—"
           }
           description="Selisih penawaran eligible"
-          icon="scale"
+          icon={<Scale/>}
         />
       </section>
 
@@ -358,6 +361,32 @@ export function Comparison({
           dan persyaratan seluruh item PRQ.
         </MessageStrip>
       )}
+
+        {/* Decision */}
+      {selectable && (
+        <Panel title="Evaluation Decision">
+          <div className="space-y-3">
+            <MessageStrip tone="info">
+              Pemilihan vendor merupakan keputusan Purchasing. Lowest Offer
+              hanya merupakan referensi evaluasi dan bukan penetapan pemenang
+              otomatis.
+            </MessageStrip>
+
+            <div>
+              <Label required>Evaluation Remarks</Label>
+              <Input
+                placeholder="Masukkan alasan pemilihan vendor..."
+                value={remarks}
+                onChange={(e: Change) => setRemarks(e.target.value)}
+              />
+              <p className="mt-1 text-xs text-[#718096]">
+                Alasan keputusan akan disimpan pada dokumen Award.
+              </p>
+            </div>
+          </div>
+        </Panel>
+      )}
+
 
       {/* Vendor Offers */}
       <section className="space-y-3">
@@ -396,31 +425,7 @@ export function Comparison({
         </div>
       </section>
 
-      {/* Decision */}
-      {selectable && (
-        <Panel title="Evaluation Decision">
-          <div className="space-y-3">
-            <MessageStrip tone="info">
-              Pemilihan vendor merupakan keputusan Purchasing. Lowest Offer
-              hanya merupakan referensi evaluasi dan bukan penetapan pemenang
-              otomatis.
-            </MessageStrip>
-
-            <div>
-              <Label required>Evaluation Remarks</Label>
-              <Input
-                placeholder="Masukkan alasan pemilihan vendor..."
-                value={remarks}
-                onChange={(e: Change) => setRemarks(e.target.value)}
-              />
-              <p className="mt-1 text-xs text-[#718096]">
-                Alasan keputusan akan disimpan pada dokumen Award.
-              </p>
-            </div>
-          </div>
-        </Panel>
-      )}
-
+    
       {data.awards.some((a) => a.active) && (
         <MessageStrip tone="info">
           PRQ telah memiliki Award aktif. Pemilihan vendor baru tidak tersedia
@@ -742,7 +747,7 @@ export function Award({
                       send("submitAward", {}, "Submit Award?")
                     }
                   >
-                    <Icon name="send" />
+                    <SendIcon />
                     Submit Award
                   </Button>
                 )}
@@ -781,7 +786,7 @@ export function Award({
       ) : (
         <Panel title="Current Award">
           <div className="py-7 text-center">
-            <Icon name="file-text" />
+            <FileText/>
             <p className="mt-3 text-sm font-semibold text-[#1D2D3E]">
               Belum ada Award aktif
             </p>

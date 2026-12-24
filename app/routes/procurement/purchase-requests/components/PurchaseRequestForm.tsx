@@ -323,13 +323,19 @@ export function PurchaseRequestForm({ options, initial, submitLabel }: Props) {
                 ))}
               </Select>
             </Field>
-            <Field label="Request Class ID">
-              <Input
-                className={compact}
-                {...bind("requestClassId")}
-                placeholder="UUID (master not present in contract)"
-              />
-            </Field>
+           <Field label="Request Class *">
+  <Select
+    className={compact}
+    {...bind("requestClassId")}
+  >
+    <option value="">Select request class</option>
+    {options.requestClasses.map((item) => (
+      <option key={item.id} value={item.id}>
+        {item.label}
+      </option>
+    ))}
+  </Select>
+</Field>
             <Field label="Description">
               <Input className={compact} {...bind("description")} />
             </Field>
