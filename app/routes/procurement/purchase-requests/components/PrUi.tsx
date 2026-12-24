@@ -8,7 +8,8 @@ import { Badge, Tabs } from "~/components/horizon-ui-kit";
 export const money = (v: string | number) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 2 }).format(Number(v) || 0);
 
-export const compact = "!h-[26px] !min-h-0 !py-0 !text-[13px]";
+// export const compact = "!h-[26px] !min-h-0 !py-0 !text-[13px]";
+export const compact = " !min-h-0 !py-0 !text-[13px]";
 
 export function StatusBadge({ status }: { status: string }) {
   const tone = ["APPROVED", "CLOSED", "COMPLETED"].includes(status) ? "ok" : ["REJECTED", "CANCELLED"].includes(status) ? "err" : ["SUBMITTED", "PARTIALLY_ALLOCATED"].includes(status) ? "warn" : "info";
