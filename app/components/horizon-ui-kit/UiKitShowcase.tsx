@@ -4,16 +4,44 @@ import { ComboBox } from "./components/ComboBox";
 import { Avatar, ListItem, Panel } from "./components/Containers";
 import { DataTable, type TableRow } from "./components/DataTable";
 import { Badge, MessageStrip, ProgressBar } from "./components/Feedback";
-import { Input, Label, SearchField, Select, Textarea } from "./components/Field";
+import {
+  Input,
+  Label,
+  SearchField,
+  Select,
+  Textarea,
+} from "./components/Field";
 import { Icon } from "./components/Icon";
 import { Breadcrumb, MenuButton, Tabs } from "./components/Navigation";
 import { Dialog, Modal, ToastContainer } from "./components/Overlay";
 import { Checkbox, Radio, Switch } from "./components/Selection";
+import { SearchSelect } from "../SearchSelect";
 
 const SAMPLE_ROWS: TableRow[] = [
-  { id: "1", docNo: "PO-2026-001", customer: "PT Maju Jaya", date: "2026-12-10", amount: "Rp 12.500.000", status: "Received" },
-  { id: "2", docNo: "PO-2026-002", customer: "CV Sinar Abadi", date: "2026-12-14", amount: "Rp 4.750.000", status: "Pending" },
-  { id: "3", docNo: "PO-2026-003", customer: "PT Nusantara Tech", date: "2026-12-01", amount: "Rp 28.000.000", status: "Overdue" },
+  {
+    id: "1",
+    docNo: "PO-2026-001",
+    customer: "PT Maju Jaya",
+    date: "2026-12-10",
+    amount: "Rp 12.500.000",
+    status: "Received",
+  },
+  {
+    id: "2",
+    docNo: "PO-2026-002",
+    customer: "CV Sinar Abadi",
+    date: "2026-12-14",
+    amount: "Rp 4.750.000",
+    status: "Pending",
+  },
+  {
+    id: "3",
+    docNo: "PO-2026-003",
+    customer: "PT Nusantara Tech",
+    date: "2026-12-01",
+    amount: "Rp 28.000.000",
+    status: "Overdue",
+  },
 ];
 
 const SWATCHES = [
@@ -32,6 +60,7 @@ export function UiKitShowcase() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [stripVisible, setStripVisible] = useState(true);
   const [toasts, setToasts] = useState<{ id: number; text: string }[]>([]);
+  const [selectedVendor, setSelectedVendor] = useState("");
 
   const pushToast = (text: string) => {
     const id = Date.now();
@@ -53,8 +82,8 @@ export function UiKitShowcase() {
         />
         <h1 className="text-3xl font-bold m-0 mt-2">UI Kit - Horizon Style</h1>
         <p className="text-[#556b82] mt-1">
-          Komponen konten standar SAP Fiori Horizon tanpa layout shell/sidebar. Primary color{" "}
-          <code className="k">#0070F2</code>.
+          Komponen konten standar SAP Fiori Horizon tanpa layout shell/sidebar.
+          Primary color <code className="k">#0070F2</code>.
         </p>
       </div>
 
@@ -82,11 +111,33 @@ export function UiKitShowcase() {
         <Panel>
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
-              <Button onClick={() => pushToast("Default ditekan")}>Default</Button>
-              <Button variant="emph" onClick={() => pushToast("Emphasized ditekan")}>Emphasized</Button>
-              <Button variant="accept" onClick={() => pushToast("Accept ditekan")}>Accept</Button>
-              <Button variant="reject" onClick={() => pushToast("Reject ditekan")}>Reject</Button>
-              <Button variant="attn" onClick={() => pushToast("Attention ditekan")}>Attention</Button>
+              <Button onClick={() => pushToast("Default ditekan")}>
+                Default
+              </Button>
+              <Button
+                variant="emph"
+                onClick={() => pushToast("Emphasized ditekan")}
+              >
+                Emphasized
+              </Button>
+              <Button
+                variant="accept"
+                onClick={() => pushToast("Accept ditekan")}
+              >
+                Accept
+              </Button>
+              <Button
+                variant="reject"
+                onClick={() => pushToast("Reject ditekan")}
+              >
+                Reject
+              </Button>
+              <Button
+                variant="attn"
+                onClick={() => pushToast("Attention ditekan")}
+              >
+                Attention
+              </Button>
               <Button variant="neutral">Neutral</Button>
               <Button variant="ghost">Transparent</Button>
               <Button disabled>Disabled</Button>
@@ -108,7 +159,9 @@ export function UiKitShowcase() {
                 <Icon name="refresh" />
               </Button>
               <Button small>Small</Button>
-              <Button small variant="emph">Small Emphasized</Button>
+              <Button small variant="emph">
+                Small Emphasized
+              </Button>
             </div>
           </div>
         </Panel>
@@ -119,6 +172,37 @@ export function UiKitShowcase() {
         <h2 className="sec-title">Input &amp; ComboBox</h2>
         <div className="grid md:grid-cols-2 gap-6">
           <Panel title="Input & Select">
+            <div>
+              <Label>Search Select - Vendor</Label>
+              <SearchSelect
+                options={[
+                  {
+                    value: "1",
+                    label: "PT Maju Jaya",
+                    description: "Jakarta Selatan",
+                  },
+                  {
+                    value: "2",
+                    label: "CV Sinar Abadi",
+                    description: "Bandung",
+                  },
+                  {
+                    value: "3",
+                    label: "PT Nusantara Tech",
+                    description: "Bekasi",
+                  },
+                  {
+                    value: "4",
+                    label: "PT Global Indonesia",
+                    description: "Surabaya",
+                  },
+                ]}
+                value={selectedVendor}
+                onChange={setSelectedVendor}
+                placeholder="Pilih vendor..."
+                searchPlaceholder="Cari vendor..."
+              />
+            </div>
             <div className="space-y-4">
               <div>
                 <Label>Input biasa</Label>
@@ -165,7 +249,13 @@ export function UiKitShowcase() {
               <div>
                 <Label>ComboBox (ketik untuk filter)</Label>
                 <ComboBox
-                  items={["Algeria", "Argentina", "Australia", "Indonesia", "Japan"]}
+                  items={[
+                    "Algeria",
+                    "Argentina",
+                    "Australia",
+                    "Indonesia",
+                    "Japan",
+                  ]}
                   value="Indonesia"
                 />
               </div>
@@ -214,7 +304,9 @@ export function UiKitShowcase() {
               </MessageStrip>
             )}
             <MessageStrip tone="ok">Berhasil menyimpan dokumen.</MessageStrip>
-            <MessageStrip tone="warn">Ada beberapa item yang menunggu persetujuan.</MessageStrip>
+            <MessageStrip tone="warn">
+              Ada beberapa item yang menunggu persetujuan.
+            </MessageStrip>
             <MessageStrip tone="err">Gagal terhubung ke server.</MessageStrip>
             <div className="flex flex-wrap gap-2">
               <Badge tone="ok">Received</Badge>
@@ -246,9 +338,19 @@ export function UiKitShowcase() {
               <MenuButton
                 label="Aksi Lainnya"
                 items={[
-                  { label: "Export PDF", onClick: () => pushToast("Export PDF") },
-                  { label: "Export Excel", onClick: () => pushToast("Export Excel") },
-                  { label: "Hapus", onClick: () => pushToast("Hapus"), separated: true },
+                  {
+                    label: "Export PDF",
+                    onClick: () => pushToast("Export PDF"),
+                  },
+                  {
+                    label: "Export Excel",
+                    onClick: () => pushToast("Export Excel"),
+                  },
+                  {
+                    label: "Hapus",
+                    onClick: () => pushToast("Hapus"),
+                    separated: true,
+                  },
                 ]}
               />
               <Button variant="emph" onClick={() => setDialogOpen(true)}>
@@ -306,25 +408,22 @@ export function UiKitShowcase() {
         Apakah Anda yakin ingin menyimpan perubahan ini?
       </Dialog>
 
-
       <Modal
-  open={open}
-  title="Detail Purchase Requisition"
-  size="lg"
-  onClose={() => setOpen(false)}
-  footer={
-    <>
-      <Button onClick={() => setOpen(false)}>Tutup</Button>
-      <Button variant="emph" onClick={()=>{}}>
-        Simpan Perubahan
-      </Button>
-    </>
-  }
->
- <div className="h-100">
-
- </div>
-</Modal>
+        open={open}
+        title="Detail Purchase Requisition"
+        size="lg"
+        onClose={() => setOpen(false)}
+        footer={
+          <>
+            <Button onClick={() => setOpen(false)}>Tutup</Button>
+            <Button variant="emph" onClick={() => {}}>
+              Simpan Perubahan
+            </Button>
+          </>
+        }
+      >
+        <div className="h-100"></div>
+      </Modal>
 
       <ToastContainer messages={toasts} />
     </div>
