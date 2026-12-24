@@ -1,0 +1,1197 @@
+[
+  {
+    "id": "dropIndex.inventory_issue_lines.inventory_issue_lines_inventoryItemId_idx_ddbb7ccf",
+    "label": "Drop index \"inventory_issue_lines_inventoryItemId_idx_ddbb7ccf\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "inventory_issue_lines_inventoryItemId_idx_ddbb7ccf",
+        "table": "inventory_issue_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"inventory_issue_lines_inventoryItemId_idx_ddbb7ccf\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inventory_issue_lines_inventoryItemId_idx_ddbb7ccf\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"inventory_issue_lines_inventoryItemId_idx_ddbb7ccf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"inventory_issue_lines_inventoryItemId_idx_ddbb7ccf\"",
+        "sql": "DROP INDEX \"public\".\"inventory_issue_lines_inventoryItemId_idx_ddbb7ccf\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"inventory_issue_lines_inventoryItemId_idx_ddbb7ccf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inventory_issue_lines_inventoryItemId_idx_ddbb7ccf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"inventory_issue_lines_inventoryItemId_idx_ddbb7ccf\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.inventory_receipt_lines.inventory_receipt_lines_inventoryItemId_idx_ddbb7ccf",
+    "label": "Drop index \"inventory_receipt_lines_inventoryItemId_idx_ddbb7ccf\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "inventory_receipt_lines_inventoryItemId_idx_ddbb7ccf",
+        "table": "inventory_receipt_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"inventory_receipt_lines_inventoryItemId_idx_ddbb7ccf\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inventory_receipt_lines_inventoryItemId_idx_ddbb7ccf\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"inventory_receipt_lines_inventoryItemId_idx_ddbb7ccf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"inventory_receipt_lines_inventoryItemId_idx_ddbb7ccf\"",
+        "sql": "DROP INDEX \"public\".\"inventory_receipt_lines_inventoryItemId_idx_ddbb7ccf\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"inventory_receipt_lines_inventoryItemId_idx_ddbb7ccf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"inventory_receipt_lines_inventoryItemId_idx_ddbb7ccf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"inventory_receipt_lines_inventoryItemId_idx_ddbb7ccf\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.inventory_issue_lines.sourceLineId",
+    "label": "Add column \"sourceLineId\" to \"inventory_issue_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sourceLineId",
+        "table": "inventory_issue_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sourceLineId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issue_lines",
+          "sourceLineId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sourceLineId\" on \"inventory_issue_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sourceLineId\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_issue_lines\" ADD COLUMN \"sourceLineId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sourceLineId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issue_lines",
+          "sourceLineId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sourceLineId\" on \"inventory_issue_lines\""
+        }
+      },
+      {
+        "description": "verify column \"sourceLineId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issue_lines",
+          "sourceLineId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.inventory_issues.salesOrderId",
+    "label": "Add column \"salesOrderId\" to \"inventory_issues\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "salesOrderId",
+        "table": "inventory_issues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"salesOrderId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issues",
+          "salesOrderId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"salesOrderId\" on \"inventory_issues\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"salesOrderId\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_issues\" ADD COLUMN \"salesOrderId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"salesOrderId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issues",
+          "salesOrderId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"salesOrderId\" on \"inventory_issues\""
+        }
+      },
+      {
+        "description": "verify column \"salesOrderId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issues",
+          "salesOrderId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.inventory_issues.sourceId",
+    "label": "Add column \"sourceId\" to \"inventory_issues\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sourceId",
+        "table": "inventory_issues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sourceId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issues",
+          "sourceId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sourceId\" on \"inventory_issues\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sourceId\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_issues\" ADD COLUMN \"sourceId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sourceId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issues",
+          "sourceId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sourceId\" on \"inventory_issues\""
+        }
+      },
+      {
+        "description": "verify column \"sourceId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issues",
+          "sourceId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.inventory_issues.sourceType",
+    "label": "Add column \"sourceType\" to \"inventory_issues\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sourceType",
+        "table": "inventory_issues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sourceType\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issues",
+          "sourceType"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sourceType\" on \"inventory_issues\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sourceType\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_issues\" ADD COLUMN \"sourceType\" text DEFAULT 'MANUAL' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sourceType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issues",
+          "sourceType"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sourceType\" on \"inventory_issues\""
+        }
+      },
+      {
+        "description": "verify column \"sourceType\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issues",
+          "sourceType",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"sourceType\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_issues",
+          "sourceType",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.inventory_receipt_lines.purchaseReceiptLineId",
+    "label": "Add column \"purchaseReceiptLineId\" to \"inventory_receipt_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "purchaseReceiptLineId",
+        "table": "inventory_receipt_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"purchaseReceiptLineId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipt_lines",
+          "purchaseReceiptLineId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"purchaseReceiptLineId\" on \"inventory_receipt_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"purchaseReceiptLineId\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_receipt_lines\" ADD COLUMN \"purchaseReceiptLineId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"purchaseReceiptLineId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipt_lines",
+          "purchaseReceiptLineId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"purchaseReceiptLineId\" on \"inventory_receipt_lines\""
+        }
+      },
+      {
+        "description": "verify column \"purchaseReceiptLineId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipt_lines",
+          "purchaseReceiptLineId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.inventory_receipt_lines.sourceLineId",
+    "label": "Add column \"sourceLineId\" to \"inventory_receipt_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sourceLineId",
+        "table": "inventory_receipt_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sourceLineId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipt_lines",
+          "sourceLineId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sourceLineId\" on \"inventory_receipt_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sourceLineId\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_receipt_lines\" ADD COLUMN \"sourceLineId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sourceLineId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipt_lines",
+          "sourceLineId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sourceLineId\" on \"inventory_receipt_lines\""
+        }
+      },
+      {
+        "description": "verify column \"sourceLineId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipt_lines",
+          "sourceLineId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.inventory_receipts.purchaseReceiptId",
+    "label": "Add column \"purchaseReceiptId\" to \"inventory_receipts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "purchaseReceiptId",
+        "table": "inventory_receipts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"purchaseReceiptId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipts",
+          "purchaseReceiptId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"purchaseReceiptId\" on \"inventory_receipts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"purchaseReceiptId\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_receipts\" ADD COLUMN \"purchaseReceiptId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"purchaseReceiptId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipts",
+          "purchaseReceiptId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"purchaseReceiptId\" on \"inventory_receipts\""
+        }
+      },
+      {
+        "description": "verify column \"purchaseReceiptId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipts",
+          "purchaseReceiptId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.inventory_receipts.sourceId",
+    "label": "Add column \"sourceId\" to \"inventory_receipts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sourceId",
+        "table": "inventory_receipts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sourceId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipts",
+          "sourceId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sourceId\" on \"inventory_receipts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sourceId\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_receipts\" ADD COLUMN \"sourceId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sourceId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipts",
+          "sourceId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sourceId\" on \"inventory_receipts\""
+        }
+      },
+      {
+        "description": "verify column \"sourceId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipts",
+          "sourceId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.inventory_receipts.sourceType",
+    "label": "Add column \"sourceType\" to \"inventory_receipts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sourceType",
+        "table": "inventory_receipts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sourceType\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipts",
+          "sourceType"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sourceType\" on \"inventory_receipts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"sourceType\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_receipts\" ADD COLUMN \"sourceType\" text DEFAULT 'MANUAL' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sourceType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipts",
+          "sourceType"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sourceType\" on \"inventory_receipts\""
+        }
+      },
+      {
+        "description": "verify column \"sourceType\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipts",
+          "sourceType",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"sourceType\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_receipts",
+          "sourceType",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.inventory_issues.inventory_issues_sourceType_check_69499fc5",
+    "label": "Add check constraint \"inventory_issues_sourceType_check_69499fc5\" on \"inventory_issues\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "inventory_issues_sourceType_check_69499fc5",
+        "table": "inventory_issues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"inventory_issues_sourceType_check_69499fc5\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inventory_issues_sourceType_check_69499fc5",
+          "public",
+          "\"public\".\"inventory_issues\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"inventory_issues_sourceType_check_69499fc5\" on \"inventory_issues\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"inventory_issues_sourceType_check_69499fc5\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_issues\" ADD CONSTRAINT \"inventory_issues_sourceType_check_69499fc5\" CHECK (\"sourceType\" IN ('MANUAL', 'SALES_ORDER', 'PRODUCTION_ORDER', 'PURCHASE_RETURN', 'INVENTORY_TRANSFER', 'STOCK_OPNAME', 'SCRAP'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"inventory_issues_sourceType_check_69499fc5\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "inventory_issues_sourceType_check_69499fc5",
+          "public",
+          "\"public\".\"inventory_issues\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.inventory_receipts.inventory_receipts_sourceType_check_dd0d382a",
+    "label": "Add check constraint \"inventory_receipts_sourceType_check_dd0d382a\" on \"inventory_receipts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "inventory_receipts_sourceType_check_dd0d382a",
+        "table": "inventory_receipts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"inventory_receipts_sourceType_check_dd0d382a\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inventory_receipts_sourceType_check_dd0d382a",
+          "public",
+          "\"public\".\"inventory_receipts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"inventory_receipts_sourceType_check_dd0d382a\" on \"inventory_receipts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"inventory_receipts_sourceType_check_dd0d382a\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_receipts\" ADD CONSTRAINT \"inventory_receipts_sourceType_check_dd0d382a\" CHECK (\"sourceType\" IN ('MANUAL', 'PURCHASE_RECEIPT', 'INVENTORY_TRANSFER', 'PRODUCTION_COMPLETION', 'STOCK_OPNAME', 'OPENING_BALANCE'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"inventory_receipts_sourceType_check_dd0d382a\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "inventory_receipts_sourceType_check_dd0d382a",
+          "public",
+          "\"public\".\"inventory_receipts\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.inventory_issue_lines.iisl_item_idx",
+    "label": "Create index \"iisl_item_idx\" on \"inventory_issue_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "iisl_item_idx",
+        "table": "inventory_issue_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"iisl_item_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"iisl_item_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"iisl_item_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"iisl_item_idx\"",
+        "sql": "CREATE INDEX \"iisl_item_idx\" ON \"public\".\"inventory_issue_lines\" (\"inventoryItemId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"iisl_item_idx\" exists on \"inventory_issue_lines\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"iisl_item_idx\"",
+          "i",
+          "I",
+          "\"public\".\"inventory_issue_lines\"",
+          "btree",
+          "[\"inventoryItemId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.inventory_issues.iiss_co_src_idx",
+    "label": "Create index \"iiss_co_src_idx\" on \"inventory_issues\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "iiss_co_src_idx",
+        "table": "inventory_issues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"iiss_co_src_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"iiss_co_src_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"iiss_co_src_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"iiss_co_src_idx\"",
+        "sql": "CREATE INDEX \"iiss_co_src_idx\" ON \"public\".\"inventory_issues\" (\"companyId\", \"sourceType\", \"sourceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"iiss_co_src_idx\" exists on \"inventory_issues\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"iiss_co_src_idx\"",
+          "i",
+          "I",
+          "\"public\".\"inventory_issues\"",
+          "btree",
+          "[\"companyId\",\"sourceType\",\"sourceId\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.inventory_issues.iiss_so_id_idx",
+    "label": "Create index \"iiss_so_id_idx\" on \"inventory_issues\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "iiss_so_id_idx",
+        "table": "inventory_issues"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"iiss_so_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"iiss_so_id_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"iiss_so_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"iiss_so_id_idx\"",
+        "sql": "CREATE INDEX \"iiss_so_id_idx\" ON \"public\".\"inventory_issues\" (\"salesOrderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"iiss_so_id_idx\" exists on \"inventory_issues\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"iiss_so_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"inventory_issues\"",
+          "btree",
+          "[\"salesOrderId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.inventory_receipt_lines.ircl_item_idx",
+    "label": "Create index \"ircl_item_idx\" on \"inventory_receipt_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ircl_item_idx",
+        "table": "inventory_receipt_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ircl_item_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ircl_item_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ircl_item_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ircl_item_idx\"",
+        "sql": "CREATE INDEX \"ircl_item_idx\" ON \"public\".\"inventory_receipt_lines\" (\"inventoryItemId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ircl_item_idx\" exists on \"inventory_receipt_lines\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ircl_item_idx\"",
+          "i",
+          "I",
+          "\"public\".\"inventory_receipt_lines\"",
+          "btree",
+          "[\"inventoryItemId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.inventory_receipt_lines.ircl_prl_id_idx",
+    "label": "Create index \"ircl_prl_id_idx\" on \"inventory_receipt_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ircl_prl_id_idx",
+        "table": "inventory_receipt_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ircl_prl_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ircl_prl_id_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ircl_prl_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ircl_prl_id_idx\"",
+        "sql": "CREATE INDEX \"ircl_prl_id_idx\" ON \"public\".\"inventory_receipt_lines\" (\"purchaseReceiptLineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ircl_prl_id_idx\" exists on \"inventory_receipt_lines\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ircl_prl_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"inventory_receipt_lines\"",
+          "btree",
+          "[\"purchaseReceiptLineId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.inventory_receipts.ircp_co_src_idx",
+    "label": "Create index \"ircp_co_src_idx\" on \"inventory_receipts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ircp_co_src_idx",
+        "table": "inventory_receipts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ircp_co_src_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ircp_co_src_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ircp_co_src_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ircp_co_src_idx\"",
+        "sql": "CREATE INDEX \"ircp_co_src_idx\" ON \"public\".\"inventory_receipts\" (\"companyId\", \"sourceType\", \"sourceId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ircp_co_src_idx\" exists on \"inventory_receipts\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ircp_co_src_idx\"",
+          "i",
+          "I",
+          "\"public\".\"inventory_receipts\"",
+          "btree",
+          "[\"companyId\",\"sourceType\",\"sourceId\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.inventory_receipts.ircp_pr_id_idx",
+    "label": "Create index \"ircp_pr_id_idx\" on \"inventory_receipts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ircp_pr_id_idx",
+        "table": "inventory_receipts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ircp_pr_id_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ircp_pr_id_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ircp_pr_id_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ircp_pr_id_idx\"",
+        "sql": "CREATE INDEX \"ircp_pr_id_idx\" ON \"public\".\"inventory_receipts\" (\"purchaseReceiptId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ircp_pr_id_idx\" exists on \"inventory_receipts\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ircp_pr_id_idx\"",
+          "i",
+          "I",
+          "\"public\".\"inventory_receipts\"",
+          "btree",
+          "[\"purchaseReceiptId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.inventory_receipt_lines.inventory_receipt_lines_purchaseReceiptLineId_fkey",
+    "label": "Add foreign key \"inventory_receipt_lines_purchaseReceiptLineId_fkey\" on \"inventory_receipt_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "inventory_receipt_lines_purchaseReceiptLineId_fkey",
+        "table": "inventory_receipt_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"inventory_receipt_lines_purchaseReceiptLineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inventory_receipt_lines_purchaseReceiptLineId_fkey",
+          "public",
+          "\"public\".\"inventory_receipt_lines\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"inventory_receipt_lines_purchaseReceiptLineId_fkey\" on \"inventory_receipt_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"inventory_receipt_lines_purchaseReceiptLineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_receipt_lines\"\nADD CONSTRAINT \"inventory_receipt_lines_purchaseReceiptLineId_fkey\"\nFOREIGN KEY (\"purchaseReceiptLineId\")\nREFERENCES \"public\".\"purchase_receipt_lines\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"inventory_receipt_lines_purchaseReceiptLineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "inventory_receipt_lines_purchaseReceiptLineId_fkey",
+          "public",
+          "\"public\".\"inventory_receipt_lines\"",
+          "f",
+          "[\"purchaseReceiptLineId\"]",
+          "\"public\".\"purchase_receipt_lines\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.inventory_receipts.inventory_receipts_purchaseReceiptId_fkey",
+    "label": "Add foreign key \"inventory_receipts_purchaseReceiptId_fkey\" on \"inventory_receipts\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "inventory_receipts_purchaseReceiptId_fkey",
+        "table": "inventory_receipts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"inventory_receipts_purchaseReceiptId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "inventory_receipts_purchaseReceiptId_fkey",
+          "public",
+          "\"public\".\"inventory_receipts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"inventory_receipts_purchaseReceiptId_fkey\" on \"inventory_receipts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"inventory_receipts_purchaseReceiptId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_receipts\"\nADD CONSTRAINT \"inventory_receipts_purchaseReceiptId_fkey\"\nFOREIGN KEY (\"purchaseReceiptId\")\nREFERENCES \"public\".\"purchase_receipts\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"inventory_receipts_purchaseReceiptId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "inventory_receipts_purchaseReceiptId_fkey",
+          "public",
+          "\"public\".\"inventory_receipts\"",
+          "f",
+          "[\"purchaseReceiptId\"]",
+          "\"public\".\"purchase_receipts\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
