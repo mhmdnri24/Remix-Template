@@ -135,9 +135,9 @@ const moduleDefinitions = [
     actions: ["view", "create", "update", "delete", "approve", "export","submit"],
   },
   {
-    code: "procurement.receipts",
+    code: "procurement.purchase_receipts",
     name: "Purchase Receipts",
-    actions: ["view", "create", "update", "delete", "approve", "export","submit"],
+    actions: ["view", "create", "update", "delete", "approve", "export","submit", "confirm", "post"],
   },
   {
     code: "ap.bills",
@@ -636,6 +636,7 @@ const actionNames: Record<string, string> = {
   import: "Import",
   submit: "Submit",
   cancel: "Cancel",
+  confirm: "Confirm",  
   view_bidding: "View Bidding",
   manage_bidding: "Manage Bidding Vendors",
   create_quotation: "Create Quotation",
@@ -728,7 +729,7 @@ const roles: RoleDefinition[] = [
       "procurement.purchase_requests",
       "procurement.purchase_requisitions",
       "procurement.purchase_orders",
-      "procurement.receipts",
+      "procurement.purchase_receipts",
       "procurement.quotations",
       "procurement.inquiries",
       "procurement.order_inquiry",
@@ -761,7 +762,7 @@ const roles: RoleDefinition[] = [
       "inventory.transactions",
       "inventory.stock_card",
 
-      "procurement.receipts",
+      "procurement.purchase_receipts",
       "sales.shipments",
       "workflow.my_approvals",
 "workflow.approval_history",

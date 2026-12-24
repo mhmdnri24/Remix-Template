@@ -1,0 +1,733 @@
+import { BigNumber } from "bignumber.js";
+import { db } from "../../../../src/prisma/db";
+import { assertLocation } from "../../../.server/procurement/location.server";
+import { PurchaseRequestError } from "../../../.server/procurement/errors";
+import type { PurchaseReceiptInput } from "./purchase-receipt.schema";
+
+export { PurchaseRequestError };
+
+const p = db.orm.public;
+const ELIGIBLE_PO_STATUSES = ["APPROVED", "PARTIALLY_RECEIVED"];
+
+const dateText = (v: Date | string | null | undefined) =>
+  v ? (v instanceof Date ? v : new Date(v)).toISOString().slice(0, 10) : null;
+
+function toBn(raw: string, label: string, opts?: { positive?: boolean; nonNegative?: boolean }) {
+  const normalized = raw.trim().replace(",", ".");
+  if (!/^\d+(?:\.\d{1,6})?$/.test(normalized)) {
+    throw new PurchaseRequestError(`${label} harus berupa angka desimal yang valid.`);
+  }
+  const bn = new BigNumber(normalized);
+  if (opts?.positive && bn.lte(0)) {
+    throw new PurchaseRequestError(`${label} harus lebih besar dari nol.`);
+  }
+  if (opts?.nonNegative && bn.lt(0)) {
+    throw new PurchaseRequestError(`${label} tidak boleh negatif.`);
+  }
+  return bn;
+}
+
+function calcOpenQty(poLine: {
+  quantity: unknown;
+  receivedQuantity: unknown;
+  returnedQuantity: unknown;
+}) {
+  return BigNumber.max(
+    0,
+    new BigNumber(String(poLine.quantity))
+      .minus(String(poLine.receivedQuantity))
+      .plus(String(poLine.returnedQuantity)),
+  );
+}
+
+async function generateReceiptNumber(q: typeof db.orm.public, companyId: string) {
+  const seq = await q.NumberingSequence.where({
+    companyId,
+    sequenceCode: "PURCHASE_RECEIPT",
+    isActive: true,
+  }).first();
+
+  if (seq) {
+    const next = BigInt(seq.nextNumber);
+    const numStr = String(next).padStart(seq.paddingLength, "0");
+    await q.NumberingSequence.where({ id: seq.id }).updateFirst({
+      nextNumber: next + 1n,
+    });
+    return `${seq.prefix ?? "PR-"}${numStr}${seq.suffix ?? ""}`;
+  }
+
+  const existing = await q.PurchaseReceipt.where({ companyId }).all();
+  const prefix = `PR-${new Date().getUTCFullYear()}-`;
+  const max = existing.reduce((acc, r) => {
+    const n = r.receiptNumber.startsWith(prefix) ? Number(r.receiptNumber.slice(prefix.length)) : 0;
+    return Number.isSafeInteger(n) ? Math.max(acc, n) : acc;
+  }, 0);
+  return `${prefix}${String(max + 1).padStart(5, "0")}`;
+}
+
+export async function loadPurchaseOrderOpenLines(companyId: string, purchaseOrderId: string) {
+  const po = await p.PurchaseOrder.where({ id: purchaseOrderId, companyId }).first();
+  if (!po) throw new PurchaseRequestError("Purchase Order tidak ditemukan.", "NOT_FOUND");
+
+  const [poLines, items, uoms, branches, warehouses, locations] = await Promise.all([
+    p.PurchaseOrderLine.where({ purchaseOrderId }).all(),
+    p.InventoryItem.where({}).all(),
+    p.UnitOfMeasure.where({}).all(),
+    p.Branch.where({ companyId }).all(),
+    p.Warehouse.where({}).all(),
+    p.WarehouseLocation.where({ isActive: true }).all(),
+  ]);
+
+  const itemMap = new Map(items.map((i) => [i.id, i]));
+  const uomMap = new Map(uoms.map((u) => [u.id, u]));
+  const branchMap = new Map(branches.map((b) => [b.id, b]));
+  const whMap = new Map(warehouses.map((w) => [w.id, w]));
+
+  return poLines
+    .sort((a, b) => a.lineNumber - b.lineNumber)
+    .map((l) => {
+      const openQty = calcOpenQty(l);
+      const item = l.inventoryItemId ? itemMap.get(l.inventoryItemId) : undefined;
+      return {
+        purchaseOrderLineId: l.id,
+        lineNumber: l.lineNumber,
+        inventoryItemId: l.inventoryItemId ?? "",
+        itemCode: item?.itemCode ?? "",
+        itemName: item?.itemName ?? "",
+        description: l.description,
+        orderedQuantity: String(l.quantity),
+        receivedQuantity: String(l.receivedQuantity),
+        returnedQuantity: String(l.returnedQuantity),
+        openQuantity: openQty.toString(),
+        uomId: l.uomId,
+        uomCode: uomMap.get(l.uomId)?.uomCode ?? "—",
+        unitCost: String(l.unitPrice),
+        branchId: l.branchId,
+        branchName: branchMap.get(l.branchId)?.branchName ?? "—",
+        warehouseId: l.warehouseId,
+        warehouseName: whMap.get(l.warehouseId)?.warehouseName ?? "—",
+        requiredDate: dateText(l.requiredDate),
+        locations: locations
+          .filter((loc) => loc.warehouseId === l.warehouseId)
+          .map((loc) => ({ id: loc.id, label: `${loc.locationCode} - ${loc.locationName}` })),
+      };
+    })
+    .filter((l) => new BigNumber(l.openQuantity).gt(0));
+}
+
+export async function loadEligiblePurchaseOrders(companyId: string) {
+  const [orders, vendors, allLines] = await Promise.all([
+    p.PurchaseOrder.where({ companyId }).all(),
+    p.Vendor.where({ companyId }).all(),
+    p.PurchaseOrderLine.where({}).all(),
+  ]);
+
+  const vendorMap = new Map(vendors.map((v) => [v.id, v]));
+  const eligible = orders.filter((o) => ELIGIBLE_PO_STATUSES.includes(o.status));
+
+  return eligible
+    .map((o) => {
+      const lines = allLines.filter((l) => l.purchaseOrderId === o.id);
+      const openLineCount = lines.filter((l) => calcOpenQty(l).gt(0)).length;
+      return {
+        id: o.id,
+        orderNumber: o.orderNumber,
+        orderDate: dateText(o.orderDate),
+        vendorId: o.vendorId,
+        vendorName: vendorMap.get(o.vendorId)?.vendorName ?? "—",
+        status: o.status,
+        openLineCount,
+      };
+    })
+    .filter((o) => o.openLineCount > 0)
+    .sort((a, b) => b.orderNumber.localeCompare(a.orderNumber));
+}
+
+export async function loadPurchaseReceiptOptions(companyId: string) {
+  const [eligibleOrders, locations] = await Promise.all([
+    loadEligiblePurchaseOrders(companyId),
+    p.WarehouseLocation.where({ isActive: true }).all(),
+  ]);
+  return {
+    purchaseOrders: eligibleOrders,
+    locations: locations.map((l) => ({
+      id: l.id,
+      warehouseId: l.warehouseId,
+      label: `${l.locationCode} - ${l.locationName}`,
+    })),
+  };
+}
+
+async function validateReceiptLines(
+  q: typeof db.orm.public,
+  companyId: string,
+  purchaseOrderId: string,
+  inputLines: PurchaseReceiptInput["lines"],
+  excludeReceiptId?: string,
+) {
+  const po = await q.PurchaseOrder.where({ id: purchaseOrderId, companyId }).first();
+  if (!po) throw new PurchaseRequestError("Purchase Order tidak ditemukan.", "NOT_FOUND");
+  if (!ELIGIBLE_PO_STATUSES.includes(po.status)) {
+    throw new PurchaseRequestError("Purchase Order belum APPROVED atau sudah tidak dapat diterima.");
+  }
+
+  const poLines = await q.PurchaseOrderLine.where({ purchaseOrderId }).all();
+  const poLineMap = new Map(poLines.map((l) => [l.id, l]));
+
+  const seenPoLineIds = new Set<string>();
+  const otherReceipts = (await q.PurchaseReceipt.where({ companyId, purchaseOrderId }).all()).filter(
+    (r) => r.id !== excludeReceiptId && r.status !== "CANCELLED",
+  );
+  const otherReceiptLines = otherReceipts.length
+    ? await q.PurchaseReceiptLine.where((rl) =>
+        rl.purchaseReceiptId.in(otherReceipts.map((r) => r.id)),
+      ).all()
+    : [];
+
+  const validated: Array<{
+    poLine: (typeof poLines)[number];
+    receivedQty: BigNumber;
+    acceptedQty: BigNumber;
+    rejectedQty: BigNumber;
+    locationId: string | null;
+  }> = [];
+
+  for (const [idx, line] of inputLines.entries()) {
+    if (seenPoLineIds.has(line.purchaseOrderLineId)) {
+      throw new PurchaseRequestError(`Duplikasi Purchase Order Line pada baris ${idx + 1}.`);
+    }
+    seenPoLineIds.add(line.purchaseOrderLineId);
+
+    const poLine = poLineMap.get(line.purchaseOrderLineId);
+    if (!poLine || poLine.status === "CANCELLED") {
+      throw new PurchaseRequestError(`PO Line pada baris ${idx + 1} tidak valid.`);
+    }
+
+    const receivedQty = toBn(line.receivedQuantity, `Received Qty baris ${idx + 1}`, {
+      nonNegative: true,
+    });
+    const acceptedQty = toBn(line.acceptedQuantity, `Accepted Qty baris ${idx + 1}`, {
+      nonNegative: true,
+    });
+    const rejectedQty = toBn(line.rejectedQuantity, `Rejected Qty baris ${idx + 1}`, {
+      nonNegative: true,
+    });
+
+    if (!acceptedQty.plus(rejectedQty).eq(receivedQty)) {
+      throw new PurchaseRequestError(
+        `Baris ${idx + 1}: Accepted + Rejected harus sama dengan Received Quantity.`,
+      );
+    }
+
+    const reservedInOtherDrafts = otherReceipts
+      .filter((r) => r.status === "DRAFT" || r.status === "CONFIRMED")
+      .reduce((sum, r) => {
+        const rl = otherReceiptLines.find(
+          (x) => x.purchaseReceiptId === r.id && x.purchaseOrderLineId === poLine.id,
+        );
+        return rl ? sum.plus(String(rl.receivedQuantity)) : sum;
+      }, new BigNumber(0));
+
+    const openQty = calcOpenQty(poLine);
+    if (receivedQty.plus(reservedInOtherDrafts).gt(openQty)) {
+      throw new PurchaseRequestError(
+        `Baris ${idx + 1}: Received Qty melebihi Open Qty PO (${openQty.toString()}).`,
+      );
+    }
+
+    let locationId: string | null = line.locationId || null;
+    if (locationId) {
+      const loc = await q.WarehouseLocation.where({
+        id: locationId,
+        warehouseId: poLine.warehouseId,
+        isActive: true,
+      }).first();
+      if (!loc) {
+        throw new PurchaseRequestError(`Location baris ${idx + 1} tidak sesuai Warehouse PO Line.`);
+      }
+    }
+
+    validated.push({ poLine, receivedQty, acceptedQty, rejectedQty, locationId });
+  }
+
+  if (!validated.some((v) => v.receivedQty.gt(0))) {
+    throw new PurchaseRequestError("Minimal satu baris harus memiliki Received Qty > 0.");
+  }
+
+  return { po, validated };
+}
+
+export async function createPurchaseReceipt(
+  companyId: string,
+  _actorUserId: string,
+  input: PurchaseReceiptInput,
+) {
+  return db.transaction(async (tx) => {
+    const orm = tx.orm as unknown as typeof db.orm;
+    const q = orm.public;
+
+    const { po, validated } = await validateReceiptLines(
+      q,
+      companyId,
+      input.purchaseOrderId,
+      input.lines,
+    );
+
+    const receiptNumber = await generateReceiptNumber(q, companyId);
+    const header = await q.PurchaseReceipt.create({
+      companyId,
+      purchaseOrderId: po.id,
+      vendorId: po.vendorId,
+      receiptNumber,
+      receiptDate: input.receiptDate as never,
+      vendorDeliveryRef: input.vendorDeliveryRef || null,
+      description: input.description || null,
+      status: "DRAFT",
+    });
+
+    for (const [idx, item] of validated.entries()) {
+      await assertLocation(
+        orm,
+        companyId,
+        { branchId: item.poLine.branchId, warehouseId: item.poLine.warehouseId },
+        `baris ${idx + 1}`,
+        item.poLine.inventoryItemId,
+      );
+      await q.PurchaseReceiptLine.create({
+        purchaseReceiptId: header.id,
+        lineNumber: idx + 1,
+        purchaseOrderLineId: item.poLine.id,
+        inventoryItemId: item.poLine.inventoryItemId,
+        description: item.poLine.description,
+        receivedQuantity: item.receivedQty,
+        acceptedQuantity: item.acceptedQty,
+        rejectedQuantity: item.rejectedQty,
+        uomId: item.poLine.uomId,
+        locationId: item.locationId,
+        branchId: item.poLine.branchId,
+        warehouseId: item.poLine.warehouseId,
+        unitCost: new BigNumber(String(item.poLine.unitPrice)),
+      });
+    }
+
+    return header.id;
+  });
+}
+
+export async function updatePurchaseReceipt(
+  companyId: string,
+  id: string,
+  input: PurchaseReceiptInput,
+) {
+  return db.transaction(async (tx) => {
+    const orm = tx.orm as unknown as typeof db.orm;
+    const q = orm.public;
+
+    const current = await q.PurchaseReceipt.where({ id, companyId }).forUpdate().first();
+    if (!current) throw new PurchaseRequestError("Purchase Receipt tidak ditemukan.", "NOT_FOUND");
+    if (current.status !== "DRAFT") {
+      throw new PurchaseRequestError("Hanya Purchase Receipt berstatus DRAFT yang dapat diedit.");
+    }
+
+    const { po, validated } = await validateReceiptLines(
+      q,
+      companyId,
+      input.purchaseOrderId,
+      input.lines,
+      id,
+    );
+
+    await q.PurchaseReceipt.where({ id, companyId }).updateFirst({
+      purchaseOrderId: po.id,
+      vendorId: po.vendorId,
+      receiptDate: input.receiptDate as never,
+      vendorDeliveryRef: input.vendorDeliveryRef || null,
+      description: input.description || null,
+    });
+
+    const oldLines = await q.PurchaseReceiptLine.where({ purchaseReceiptId: id }).all();
+    for (const old of oldLines) {
+      await q.PurchaseReceiptLine.where({ id: old.id }).deleteFirst();
+    }
+
+    for (const [idx, item] of validated.entries()) {
+      await assertLocation(
+        orm,
+        companyId,
+        { branchId: item.poLine.branchId, warehouseId: item.poLine.warehouseId },
+        `baris ${idx + 1}`,
+        item.poLine.inventoryItemId,
+      );
+      await q.PurchaseReceiptLine.create({
+        purchaseReceiptId: id,
+        lineNumber: idx + 1,
+        purchaseOrderLineId: item.poLine.id,
+        inventoryItemId: item.poLine.inventoryItemId,
+        description: item.poLine.description,
+        receivedQuantity: item.receivedQty,
+        acceptedQuantity: item.acceptedQty,
+        rejectedQuantity: item.rejectedQty,
+        uomId: item.poLine.uomId,
+        locationId: item.locationId,
+        branchId: item.poLine.branchId,
+        warehouseId: item.poLine.warehouseId,
+        unitCost: new BigNumber(String(item.poLine.unitPrice)),
+      });
+    }
+
+    return id;
+  });
+}
+
+export async function confirmPurchaseReceipt(companyId: string, id: string) {
+  return db.transaction(async (tx) => {
+    const orm = tx.orm as unknown as typeof db.orm;
+    const q = orm.public;
+
+    const receipt = await q.PurchaseReceipt.where({ id, companyId }).forUpdate().first();
+    if (!receipt) throw new PurchaseRequestError("Purchase Receipt tidak ditemukan.", "NOT_FOUND");
+    if (receipt.status !== "DRAFT") {
+      throw new PurchaseRequestError("Hanya receipt DRAFT yang dapat di-confirm.");
+    }
+
+    const lines = await q.PurchaseReceiptLine.where({ purchaseReceiptId: id }).all();
+    if (!lines.length) throw new PurchaseRequestError("Receipt harus memiliki minimal 1 baris.");
+
+    await validateReceiptLines(
+      q,
+      companyId,
+      receipt.purchaseOrderId,
+      lines.map((l) => ({
+        id: l.id,
+        purchaseOrderLineId: l.purchaseOrderLineId,
+        receivedQuantity: String(l.receivedQuantity),
+        acceptedQuantity: String(l.acceptedQuantity),
+        rejectedQuantity: String(l.rejectedQuantity),
+        locationId: l.locationId,
+      })),
+      id,
+    );
+
+    for (const [idx, l] of lines.entries()) {
+      await assertLocation(
+        orm,
+        companyId,
+        { branchId: l.branchId, warehouseId: l.warehouseId },
+        `baris ${idx + 1}`,
+        l.inventoryItemId,
+      );
+    }
+
+    await q.PurchaseReceipt.where({ id, companyId }).updateFirst({
+      status: "CONFIRMED",
+      confirmedAt: new Date(),
+    });
+  });
+}
+
+export async function postPurchaseReceipt(companyId: string, userId: string, id: string) {
+  return db.transaction(async (tx) => {
+    const q = tx.orm.public;
+
+    const receipt = await q.PurchaseReceipt.where({ id, companyId }).forUpdate().first();
+    if (!receipt) throw new PurchaseRequestError("Purchase Receipt tidak ditemukan.", "NOT_FOUND");
+    if (receipt.status === "POSTED") {
+      throw new PurchaseRequestError("Purchase Receipt sudah POSTED (double posting dicegah).");
+    }
+    if (receipt.status !== "CONFIRMED") {
+      throw new PurchaseRequestError("Hanya receipt CONFIRMED yang dapat di-post.");
+    }
+
+    const po = await q.PurchaseOrder.where({ id: receipt.purchaseOrderId, companyId })
+      .forUpdate()
+      .first();
+    if (!po || !ELIGIBLE_PO_STATUSES.includes(po.status)) {
+      throw new PurchaseRequestError("Purchase Order tidak valid untuk posting receipt.");
+    }
+
+    const lines = await q.PurchaseReceiptLine.where({ purchaseReceiptId: id }).all();
+    if (!lines.length) throw new PurchaseRequestError("Receipt tidak memiliki baris.");
+
+    for (const line of lines) {
+      const existingTx = await q.InventoryCostTransaction.where({
+        companyId,
+        sourceType: "PURCHASE_RECEIPT",
+        sourceId: receipt.id,
+        sourceLineId: line.id,
+      }).first();
+      if (existingTx) {
+        throw new PurchaseRequestError("Transaksi inventory untuk baris ini sudah tercatat.");
+      }
+
+      const poLine = await q.PurchaseOrderLine.where({ id: line.purchaseOrderLineId })
+        .forUpdate()
+        .first();
+      if (!poLine) throw new PurchaseRequestError("PO Line tidak ditemukan.");
+
+      const receivedQty = new BigNumber(String(line.receivedQuantity));
+      const acceptedQty = new BigNumber(String(line.acceptedQuantity));
+      const rejectedQty = new BigNumber(String(line.rejectedQuantity));
+      if (!acceptedQty.plus(rejectedQty).eq(receivedQty)) {
+        throw new PurchaseRequestError("Validasi Accepted + Rejected = Received gagal.");
+      }
+
+      const openQty = calcOpenQty(poLine);
+      if (receivedQty.gt(openQty)) {
+        throw new PurchaseRequestError(
+          `Received Qty melebihi Open Qty PO Line ${poLine.lineNumber}.`,
+        );
+      }
+
+      const nextPoReceived = new BigNumber(String(poLine.receivedQuantity)).plus(receivedQty);
+      const nextPoLineStatus = nextPoReceived.gte(String(poLine.quantity))
+        ? "COMPLETED"
+        : "PARTIALLY_PROCESSED";
+
+      await q.PurchaseOrderLine.where({ id: poLine.id }).updateFirst({
+        receivedQuantity: nextPoReceived,
+        status: nextPoLineStatus,
+      });
+
+      if (line.inventoryItemId && acceptedQty.gt(0)) {
+        const unitCost = new BigNumber(String(line.unitCost));
+        const totalCost = acceptedQty.times(unitCost).decimalPlaces(4, BigNumber.ROUND_HALF_UP);
+
+        const balance = await q.InventoryCostBalance.where({
+          inventoryItemId: line.inventoryItemId,
+          warehouseId: line.warehouseId,
+        }).first();
+
+        const prevQty = new BigNumber(String(balance?.quantityOnHand ?? 0));
+        const prevVal = new BigNumber(String(balance?.inventoryValue ?? 0));
+        const nextQty = prevQty.plus(acceptedQty);
+        const nextVal = prevVal.plus(totalCost);
+        const nextAvg = nextQty.gt(0)
+          ? nextVal.dividedBy(nextQty).decimalPlaces(8, BigNumber.ROUND_HALF_UP)
+          : new BigNumber(0);
+
+        if (balance) {
+          await q.InventoryCostBalance.where({ id: balance.id }).updateFirst({
+            quantityOnHand: nextQty,
+            inventoryValue: nextVal,
+            averageCost: nextAvg,
+          });
+        } else {
+          await q.InventoryCostBalance.create({
+            inventoryItemId: line.inventoryItemId,
+            warehouseId: line.warehouseId,
+            quantityOnHand: nextQty,
+            inventoryValue: nextVal,
+            averageCost: nextAvg,
+          });
+        }
+
+        await q.InventoryCostTransaction.create({
+          companyId,
+          inventoryItemId: line.inventoryItemId,
+          warehouseId: line.warehouseId,
+          transactionDate: receipt.receiptDate,
+          transactionType: "RECEIPT",
+          sourceType: "PURCHASE_RECEIPT",
+          sourceId: receipt.id,
+          sourceLineId: line.id,
+          quantityIn: acceptedQty,
+          quantityOut: new BigNumber(0),
+          unitCost,
+          totalCost,
+          balanceQuantity: nextQty,
+          balanceValue: nextVal,
+          averageCost: nextAvg,
+        });
+      }
+    }
+
+    const updatedPoLines = await q.PurchaseOrderLine.where({ purchaseOrderId: po.id }).all();
+    const activePoLines = updatedPoLines.filter((l) => l.status !== "CANCELLED");
+    const allReceived = activePoLines.every((l) =>
+      new BigNumber(String(l.receivedQuantity)).gte(String(l.quantity)),
+    );
+
+    await q.PurchaseOrder.where({ id: po.id, companyId }).updateFirst({
+      status: allReceived ? "RECEIVED" : "PARTIALLY_RECEIVED",
+    });
+
+    await q.PurchaseReceipt.where({ id, companyId }).updateFirst({
+      status: "POSTED",
+      postedAt: new Date(),
+      postedById: userId,
+    });
+  });
+}
+
+export async function cancelPurchaseReceipt(companyId: string, id: string) {
+  return db.transaction(async (tx) => {
+    const q = tx.orm.public;
+    const receipt = await q.PurchaseReceipt.where({ id, companyId }).forUpdate().first();
+    if (!receipt) throw new PurchaseRequestError("Purchase Receipt tidak ditemukan.", "NOT_FOUND");
+    if (receipt.status !== "CONFIRMED") {
+      throw new PurchaseRequestError("Hanya receipt CONFIRMED yang dapat dibatalkan.");
+    }
+    await q.PurchaseReceipt.where({ id, companyId }).updateFirst({ status: "CANCELLED" });
+  });
+}
+
+export async function deletePurchaseReceiptDraft(companyId: string, id: string) {
+  return db.transaction(async (tx) => {
+    const q = tx.orm.public;
+    const receipt = await q.PurchaseReceipt.where({ id, companyId }).forUpdate().first();
+    if (!receipt) throw new PurchaseRequestError("Purchase Receipt tidak ditemukan.", "NOT_FOUND");
+    if (receipt.status !== "DRAFT") {
+      throw new PurchaseRequestError("Hanya receipt DRAFT yang dapat dihapus.");
+    }
+    const lines = await q.PurchaseReceiptLine.where({ purchaseReceiptId: id }).all();
+    for (const l of lines) {
+      await q.PurchaseReceiptLine.where({ id: l.id }).deleteFirst();
+    }
+    await q.PurchaseReceipt.where({ id, companyId }).deleteFirst();
+  });
+}
+
+export async function loadPurchaseReceipts(companyId: string) {
+  const [receipts, orders, vendors, lines] = await Promise.all([
+    p.PurchaseReceipt.where({ companyId }).all(),
+    p.PurchaseOrder.where({ companyId }).all(),
+    p.Vendor.where({ companyId }).all(),
+    p.PurchaseReceiptLine.where({}).all(),
+  ]);
+
+  const poMap = new Map(orders.map((o) => [o.id, o]));
+  const vendorMap = new Map(vendors.map((v) => [v.id, v]));
+
+  return receipts
+    .map((r) => {
+      const ownLines = lines.filter((l) => l.purchaseReceiptId === r.id);
+      const sum = (fn: (x: (typeof ownLines)[number]) => string) =>
+        ownLines.reduce((acc, l) => acc.plus(fn(l)), new BigNumber(0)).toString();
+      return {
+        id: r.id,
+        receiptNumber: r.receiptNumber,
+        receiptDate: dateText(r.receiptDate),
+        purchaseOrderId: r.purchaseOrderId,
+        orderNumber: poMap.get(r.purchaseOrderId)?.orderNumber ?? "—",
+        vendorId: r.vendorId,
+        vendorName: vendorMap.get(r.vendorId)?.vendorName ?? "—",
+        vendorDeliveryRef: r.vendorDeliveryRef ?? "—",
+        totalLines: ownLines.length,
+        totalReceived: sum((l) => String(l.receivedQuantity)),
+        totalAccepted: sum((l) => String(l.acceptedQuantity)),
+        totalRejected: sum((l) => String(l.rejectedQuantity)),
+        status: r.status,
+        createdAt: r.createdAt.toISOString().slice(0, 10),
+      };
+    })
+    .sort((a, b) => (b.receiptDate ?? "").localeCompare(a.receiptDate ?? ""));
+}
+
+export async function loadPurchaseReceipt(companyId: string, id: string) {
+  const receipt = await p.PurchaseReceipt.where({ id, companyId }).first();
+  if (!receipt) return null;
+
+  const [po, vendor, lines, poLines, items, uoms, branches, warehouses, locations, users] =
+    await Promise.all([
+      p.PurchaseOrder.where({ id: receipt.purchaseOrderId, companyId }).first(),
+      p.Vendor.where({ id: receipt.vendorId, companyId }).first(),
+      p.PurchaseReceiptLine.where({ purchaseReceiptId: id }).all(),
+      p.PurchaseOrderLine.where({ purchaseOrderId: receipt.purchaseOrderId }).all(),
+      p.InventoryItem.where({}).all(),
+      p.UnitOfMeasure.where({}).all(),
+      p.Branch.where({ companyId }).all(),
+      p.Warehouse.where({}).all(),
+      p.WarehouseLocation.where({}).all(),
+      p.AppUser.where({}).all(),
+    ]);
+
+  const poLineMap = new Map(poLines.map((l) => [l.id, l]));
+  const itemMap = new Map(items.map((i) => [i.id, i]));
+  const uomMap = new Map(uoms.map((u) => [u.id, u]));
+  const branchMap = new Map(branches.map((b) => [b.id, b]));
+  const whMap = new Map(warehouses.map((w) => [w.id, w]));
+  const locMap = new Map(locations.map((l) => [l.id, l]));
+  const userMap = new Map(users.map((u) => [u.id, u]));
+
+  const mappedLines = lines
+    .sort((a, b) => a.lineNumber - b.lineNumber)
+    .map((l) => {
+      const poLine = poLineMap.get(l.purchaseOrderLineId);
+      const item = l.inventoryItemId ? itemMap.get(l.inventoryItemId) : undefined;
+      const orderedQty = poLine ? new BigNumber(String(poLine.quantity)) : new BigNumber(0);
+      const prevReceived = poLine ? new BigNumber(String(poLine.receivedQuantity)) : new BigNumber(0);
+      const openQty = poLine ? calcOpenQty(poLine) : new BigNumber(0);
+      const recQty = new BigNumber(String(l.receivedQuantity));
+      const unitCost = new BigNumber(String(l.unitCost));
+      return {
+        id: l.id,
+        lineNumber: l.lineNumber,
+        purchaseOrderLineId: l.purchaseOrderLineId,
+        poLineNumber: poLine?.lineNumber ?? 0,
+        inventoryItemId: l.inventoryItemId ?? "",
+        inventoryItem: item ? `${item.itemCode} - ${item.itemName}` : "Non-stock",
+        description: l.description,
+        orderedQuantity: orderedQty.toString(),
+        previouslyReceived: prevReceived.toString(),
+        openQuantity: openQty.toString(),
+        receivedQuantity: recQty.toString(),
+        acceptedQuantity: String(l.acceptedQuantity),
+        rejectedQuantity: String(l.rejectedQuantity),
+        uomId: l.uomId,
+        uom: uomMap.get(l.uomId)?.uomCode ?? "—",
+        branchId: l.branchId,
+        branch: branchMap.get(l.branchId)?.branchName ?? "—",
+        warehouseId: l.warehouseId,
+        warehouse: whMap.get(l.warehouseId)?.warehouseName ?? "—",
+        locationId: l.locationId ?? "",
+        location: l.locationId ? (locMap.get(l.locationId)?.locationCode ?? "—") : "—",
+        unitCost: unitCost.toString(),
+        total: recQty.times(unitCost).toString(),
+      };
+    });
+
+  const sumLines = (fn: (x: (typeof mappedLines)[number]) => string) =>
+    mappedLines.reduce((acc, l) => acc.plus(fn(l)), new BigNumber(0)).toString();
+
+  return {
+    id: receipt.id,
+    receiptNumber: receipt.receiptNumber,
+    receiptDate: dateText(receipt.receiptDate),
+    vendorDeliveryRef: receipt.vendorDeliveryRef ?? "",
+    description: receipt.description ?? "",
+    status: receipt.status,
+    purchaseOrderId: receipt.purchaseOrderId,
+    orderNumber: po?.orderNumber ?? "—",
+    orderDate: dateText(po?.orderDate),
+    poStatus: po?.status ?? "—",
+    vendorId: receipt.vendorId,
+    vendorCode: vendor?.vendorCode ?? "—",
+    vendorName: vendor?.vendorName ?? "—",
+    confirmedAt: receipt.confirmedAt?.toISOString() ?? null,
+    postedAt: receipt.postedAt?.toISOString() ?? null,
+    postedBy: receipt.postedById ? (userMap.get(receipt.postedById)?.fullName ?? "—") : "—",
+    createdAt: receipt.createdAt.toISOString(),
+    updatedAt: receipt.updatedAt.toISOString(),
+    summary: {
+      totalOrdered: mappedLines.reduce((a, l) => a.plus(l.orderedQuantity), new BigNumber(0)).toString(),
+      previouslyReceived: sumLines((l) => l.previouslyReceived),
+      currentReceived: sumLines((l) => l.receivedQuantity),
+      acceptedQuantity: sumLines((l) => l.acceptedQuantity),
+      rejectedQuantity: sumLines((l) => l.rejectedQuantity),
+    },
+    lines: mappedLines,
+    poLines: poLines
+      .sort((a, b) => a.lineNumber - b.lineNumber)
+      .map((l) => ({
+        id: l.id,
+        lineNumber: l.lineNumber,
+        description: l.description,
+        quantity: String(l.quantity),
+        receivedQuantity: String(l.receivedQuantity),
+        returnedQuantity: String(l.returnedQuantity),
+        openQuantity: calcOpenQty(l).toString(),
+        unitPrice: String(l.unitPrice),
+        status: l.status,
+      })),
+  };
+}
