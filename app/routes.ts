@@ -168,29 +168,61 @@ export default [
 
     route("system/user-rbac", "routes/system/user-rbac/index.tsx"),
 
-    route("procurement/purchase-orders", "routes/procurement/purchase-orders/index.tsx"),
-    route("procurement/purchase-orders/new", "routes/procurement/purchase-orders/new/index.tsx"),
-    route("procurement/purchase-orders/:id", "routes/procurement/purchase-orders/$id.tsx"),
-    route("procurement/purchase-orders/:id/edit", "routes/procurement/purchase-orders/edit/$id.tsx"),
+    route(
+      "procurement/purchase-orders",
+      "routes/procurement/purchase-orders/index.tsx",
+    ),
+    route(
+      "procurement/purchase-orders/new",
+      "routes/procurement/purchase-orders/new/index.tsx",
+    ),
+    route(
+      "procurement/purchase-orders/:id",
+      "routes/procurement/purchase-orders/$id.tsx",
+    ),
+    route(
+      "procurement/purchase-orders/:id/edit",
+      "routes/procurement/purchase-orders/edit/$id.tsx",
+    ),
 
-    route("procurement/purchase-requisitions", "routes/procurement/purchase-requisitions/index.tsx"),
+    route(
+      "procurement/purchase-requisitions",
+      "routes/procurement/purchase-requisitions/index.tsx",
+    ),
 
-route(
-  "procurement/purchase-requisitions/new",
-  "routes/procurement/purchase-requisitions/new/index.tsx"
-),
+    route(
+      "procurement/purchase-requisitions/new",
+      "routes/procurement/purchase-requisitions/new/index.tsx",
+    ),
 
-route(
-  "procurement/purchase-requisitions/:id",
-  "routes/procurement/purchase-requisitions/$id.tsx"
-),
+    route(
+      "procurement/purchase-requisitions/:id",
+      "routes/procurement/purchase-requisitions/$id.tsx",
+    ),
 
-route(
-  "procurement/purchase-requisitions/:id/edit",
-  "routes/procurement/purchase-requisitions/edit/$id.tsx"
-),
+    route(
+      "procurement/purchase-requisitions/:id/edit",
+      "routes/procurement/purchase-requisitions/edit/$id.tsx",
+    ),
+
+    // Di dalam layout procurement / app routes:
+    route(
+      "procurement/purchase-receipts",
+      "routes/procurement/purchase-receipts/index.tsx",
+    ),
+    route(
+      "procurement/purchase-receipts/new",
+      "routes/procurement/purchase-receipts/new/index.tsx",
+    ),
+    route(
+      "procurement/purchase-receipts/edit/:id",
+      "routes/procurement/purchase-receipts/edit/$id.tsx",
+    ),
+    route(
+      "procurement/purchase-receipts/:id",
+      "routes/procurement/purchase-receipts/$id.tsx",
+    ),
 
     route("ui-kit", "routes/ui-kit.tsx"),
-     
   ]),
 ] satisfies RouteConfig;
