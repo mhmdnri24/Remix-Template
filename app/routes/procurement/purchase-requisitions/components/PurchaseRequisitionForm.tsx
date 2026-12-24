@@ -5,13 +5,7 @@ import { Button, Select } from "~/components/horizon-ui-kit";
 import { Input } from "~/components/horizon-ui-kit/components/Field";
 import { MessageStrip } from "~/components/horizon-ui-kit/components/Feedback";
 import { Modal } from "~/components/horizon-ui-kit/components/Overlay";
-import {
-  compact,
-  Field,
-  money,
-  PrGrid,
-  PrScreen,
-} from "../../purchase-requests/components/PrUi";
+import { compact, Field, money, PrGrid, PrScreen, StatusBadge } from "~/components/PrUi";
 
 type Option = { id: string; label: string };
 type SourceLine = {

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "~/components/horizon-ui-kit";
 import { Input } from "~/components/horizon-ui-kit/components/Field";
 import { Dialog } from "~/components/horizon-ui-kit/components/Overlay";
-import { StatusBadge } from "./PrUi";
+import { StatusBadge } from "~/components/PrUi";
 
 type Line = {
   id: string; lineNumber: number; description: string; branch: string; warehouse: string;

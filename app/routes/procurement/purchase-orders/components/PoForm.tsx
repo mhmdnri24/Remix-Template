@@ -5,7 +5,8 @@ import type { ColDef } from "ag-grid-community";
 import { Button, Select } from "~/components/horizon-ui-kit";
 import { Input } from "~/components/horizon-ui-kit/components/Field";
 import { MessageStrip } from "~/components/horizon-ui-kit/components/Feedback";
-import { compact, Field, money, PrGrid, PrScreen } from "../../purchase-requests/components/PrUi";
+ 
+import { compact, Field, money, PrGrid, PrScreen } from "~/components/PrUi";
 import type { loadPurchaseOrderOptions, PurchaseOrderSourceType } from "../purchase-order.server";
 
 type Options = Awaited<ReturnType<typeof loadPurchaseOrderOptions>>;

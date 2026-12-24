@@ -9,14 +9,7 @@ import {
   submitPurchaseRequisition,
   syncPurchaseRequisitionApprovalOutcome,
 } from "./purchase-requisition.server";
-import {
-  compact,
-  Field,
-  money,
-  PrGrid,
-  PrScreen,
-  StatusBadge,
-} from "../purchase-requests/components/PrUi";
+import { compact, Field, money, PrGrid, PrScreen, StatusBadge } from "~/components/PrUi";
 import type { ColDef } from "ag-grid-community";
 import { getBiddingData } from "~/.server/procurement/bidding.server";
 import { biddingActions } from "./bidding.actions.server";

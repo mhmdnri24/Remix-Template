@@ -10,7 +10,7 @@ import type {
   PurchaseRequestOptions,
   PurchaseRequestLineForm,
 } from "../types/purchase-request.types";
-import { compact, Field, money, PrGrid, PrScreen } from "./PrUi";
+import { compact, Field, money, PrGrid, PrScreen } from "~/components/PrUi";
 
 type Line = PurchaseRequestLineForm & { _key: string };
 type Props = {
@@ -292,7 +292,6 @@ export function PurchaseRequestForm({ options, initial, submitLabel }: Props) {
             </Field>
           </>,
           <>
-          
             <Field label="Department">
               <Select className={compact} {...bind("departmentId")}>
                 <option value="">Select department</option>
@@ -323,19 +322,16 @@ export function PurchaseRequestForm({ options, initial, submitLabel }: Props) {
                 ))}
               </Select>
             </Field>
-           <Field label="Request Class *">
-  <Select
-    className={compact}
-    {...bind("requestClassId")}
-  >
-    <option value="">Select request class</option>
-    {options.requestClasses.map((item) => (
-      <option key={item.id} value={item.id}>
-        {item.label}
-      </option>
-    ))}
-  </Select>
-</Field>
+            <Field label="Request Class *">
+              <Select className={compact} {...bind("requestClassId")}>
+                <option value="">Select request class</option>
+                {options.requestClasses.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
             <Field label="Description">
               <Input className={compact} {...bind("description")} />
             </Field>

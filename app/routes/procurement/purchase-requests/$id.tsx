@@ -18,13 +18,8 @@ import {
 } from "./purchase-request.server";
 
 import { Input } from "~/components/horizon-ui-kit/components/Field";
-import {
-  compact,
-  Field,
-  PrGrid,
-  PrScreen,
-  StatusBadge,
-} from "./components/PrUi";
+ 
+import { compact, Field, PrGrid, PrScreen, StatusBadge } from "~/components/PrUi";
 
 const base = "procurement.purchase_requests";
 export async function loader({

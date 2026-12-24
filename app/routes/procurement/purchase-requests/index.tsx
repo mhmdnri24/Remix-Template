@@ -12,7 +12,7 @@ import {
   listPurchaseRequests,
   submitPurchaseRequest,
 } from "./purchase-request.server";
-import { compact, money, PrGrid, StatusBadge } from "./components/PrUi";
+import {  PrGrid,   StatusBadge } from "~/components/PrUi";
 import { Eye, Pencil, Send, Ban, Trash2 } from "lucide-react";
 import type { ButtonVariant } from "~/components/horizon-ui-kit/components/Button";
 

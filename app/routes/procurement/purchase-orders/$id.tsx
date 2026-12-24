@@ -10,7 +10,8 @@ import {
   submitPurchaseOrder,
   syncPurchaseOrderApprovalOutcome,
 } from "./purchase-order.server";
-import { compact, Field, money, PrGrid, PrScreen, StatusBadge } from "../purchase-requests/components/PrUi";
+ 
+import { compact, Field, money, PrGrid, PrScreen, StatusBadge } from "~/components/PrUi";
 
 const base = "procurement.purchase_orders";
 

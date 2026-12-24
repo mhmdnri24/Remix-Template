@@ -1177,6 +1177,7 @@ export async function createOrderFromAward(
 
 // ---------------------------------------------------------------- read model
 /** Data tab bidding; hanya bagian yang diizinkan permission yang dikirim ke browser. */
+
 export async function getBiddingData(
   companyId: string,
   requisitionId: string,
@@ -1187,8 +1188,11 @@ export async function getBiddingData(
   const awards = (
     await p.PurchaseRequisitionAward.where({ requisitionId }).all()
   ).sort((a, b) => b.awardedAt.getTime() - a.awardedAt.getTime());
-  for (const a of awards)
+
+  for (const a of awards) {
     if (a.activeRequisitionId) await syncAwardApprovalOutcome(companyId, a.id);
+  }
+
   const [
     prqLines,
     invites,
@@ -1222,15 +1226,18 @@ export async function getBiddingData(
     }).all(),
     activeAward(orm, requisitionId),
   ]);
+
   const quotationLines = quotations.length
     ? await p.VendorQuotationLine.where((l) =>
         l.vendorQuotationId.in(quotations.map((q) => q.id)),
       ).all()
     : [];
+
   const vendorName = (id: string) =>
     vendors.find((v) => v.id === id)?.vendorName ?? "—";
   const currencyCode = (id: string) =>
     currencies.find((c) => c.id === id)?.currencyCode ?? "—";
+
   const evaluation = access.comparison
     ? await evaluate(orm, companyId, requisitionId, prqLines)
     : [];
@@ -1362,11 +1369,18 @@ export async function getBiddingData(
           const q = quotations.find((x) => x.id === a.vendorQuotationId);
           return {
             id: a.id,
+            requisitionId: a.requisitionId,
+            vendorQuotationId: a.vendorQuotationId,
+            vendorId: a.vendorId,
+            currencyId: a.currencyId,
             vendorName: vendorName(a.vendorId),
             quotationNumber: q?.quotationNumber ?? "—",
             revision: q?.revisionNumber ?? 0,
             currency: currencyCode(a.currencyId),
             exchangeRate: num(a.exchangeRate).toString(),
+            subtotal: String(a.subtotal),
+            discountTotal: String(a.discountTotal),
+            taxTotal: String(a.taxTotal),
             grandTotal: String(a.grandTotal),
             status: String(a.status),
             awardedAt: day(a.awardedAt),
@@ -1377,15 +1391,35 @@ export async function getBiddingData(
             active: Boolean(a.activeRequisitionId),
           };
         }),
-    balance: balance.map((b) => ({
-      requisitionLineId: b.req.id,
-      lineNumber: b.req.lineNumber,
-      description: b.req.description,
-      awarded: b.awarded.toString(),
-      ordered: b.ordered.toString(),
-      remaining: b.remaining.toString(),
-      unitPrice: String(b.source.unitPrice),
-    })),
+    balance: balance.map((b) => {
+      const src = b.source as {
+        id?: string;
+        unitPrice?: unknown;
+        discountAmount?: unknown;
+        taxAmount?: unknown;
+        deliveryDate?: Date | string | null;
+      };
+      return {
+        requisitionLineId: b.req.id,
+        quotationLineId: src?.id ?? null,
+        inventoryItemId: b.req.inventoryItemId ?? null,
+        branchId: b.req.branchId,
+        warehouseId: b.req.warehouseId,
+        uomId: b.req.uomId,
+        lineNumber: b.req.lineNumber,
+        description: b.req.description,
+        awarded: b.awarded.toString(),
+        ordered: b.ordered.toString(),
+        remaining: b.remaining.toString(),
+        unitPrice: String(src?.unitPrice ?? "0"),
+        discountAmount: String(src?.discountAmount ?? "0"),
+        taxAmount: String(src?.taxAmount ?? "0"),
+        requiredDate: day(src?.deliveryDate) ?? day(b.req.requiredDate) ?? null,
+        accountId: null,
+        taxCodeId: null,
+        shipToAddress: null,
+      };
+    }),
     orders: !access.view
       ? []
       : orders.map((o) => ({

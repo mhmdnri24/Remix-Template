@@ -1,11 +1,21 @@
 import { useState } from "react";
+import { BigNumber } from "bignumber.js";
 import { Button, Select } from "~/components/horizon-ui-kit";
 import { Input } from "~/components/horizon-ui-kit/components/Field";
 import type { BiddingData } from "~/.server/procurement/bidding.server";
 import { amount, Table, Tag, type Send } from "./bidding-shared";
 
 type Change = { target: { value: string } };
+type BalanceRow = BiddingData["balance"][number];
+type ActiveAward = Extract<BiddingData["awards"][number], { active: true }>;
+
 const newKey = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+const toBn = (raw: string | number | null | undefined) => {
+  const normalized = String(raw ?? "").trim().replace(",", ".");
+  if (!normalized) return new BigNumber(0);
+  const bn = new BigNumber(normalized);
+  return bn.isNaN() ? new BigNumber(0) : bn;
+};
 
 export type OrderFormOptions = {
   buyerId?: string;
@@ -16,6 +26,7 @@ export type OrderFormOptions = {
   defaultCostCenterId?: string | null;
   defaultPaymentTermId?: string | null;
 };
+type AwardRow = BiddingData["awards"][number];
 
 function OrderForm({
   data,
@@ -29,7 +40,9 @@ function OrderForm({
   busy: boolean;
 }) {
   const [key] = useState(newKey);
-  const activeAward = data.awards.find((a) => a.active && a.status === "APPROVED");
+const activeAward = data.awards.find(
+  (a): a is AwardRow => Boolean(a.active && a.status === "APPROVED"),
+  );
   const [orderDate, setOrderDate] = useState(new Date().toISOString().slice(0, 10));
   const [expectedDate, setExpectedDate] = useState("");
   const [vendorReferenceNumber, setVendorReferenceNumber] = useState("");
@@ -47,25 +60,26 @@ function OrderForm({
 
   const submitOrder = () => {
     if (!activeAward) return;
+
     const selectedLines = data.balance
-      .map((b) => ({
-        requisitionLineId: b.requisitionLineId,
-        quotationLineId: b.quotationLineId ?? null,
-        inventoryItemId: b.inventoryItemId ?? null,
-        branchId: b.branchId,
-        warehouseId: b.warehouseId,
-        uomId: b.uomId,
-        description: b.description,
-        quantity: (qty[b.requisitionLineId] ?? "").trim(),
-        unitPrice: String(b.unitPrice),
-        discountAmount: String(b.discountAmount ?? "0"),
-        taxAmount: String(b.taxAmount ?? "0"),
-        requiredDate: b.requiredDate ?? (expectedDate || null),
-        accountId: b.accountId ?? null,
-        taxCodeId: b.taxCodeId ?? null,
-        shipToAddress: b.shipToAddress ?? null,
-      }))
-      .filter((l) => Number(l.quantity.replace(",", ".")) > 0);
+      .map((b: BalanceRow) => {
+        const rawQty = (qty[b.requisitionLineId] ?? "").trim();
+        const bnQty = toBn(rawQty);
+        if (!bnQty.gt(0)) return null;
+
+        return {
+          requisitionLineId: b.requisitionLineId,
+          description: b.description,
+          quantity: bnQty.toString(),
+          unitPrice: toBn(b.unitPrice).toString(),
+          discountAmount: "0",
+          taxAmount: "0",
+          requiredDate: expectedDate || null,
+        };
+      })
+      .filter((l): l is NonNullable<typeof l> => l !== null);
+
+    if (!selectedLines.length) return;
 
     send(
       "createOrder",
@@ -74,7 +88,7 @@ function OrderForm({
           awardId: activeAward.id,
           vendorId: activeAward.vendorId,
           currencyId: activeAward.currencyId,
-          exchangeRate: String(activeAward.exchangeRate ?? "1"),
+          exchangeRate: toBn(activeAward.exchangeRate ?? "1").toString(),
           buyerId: buyerId || null,
           costCenterId: costCenterId || null,
           paymentTermId: paymentTermId || null,
@@ -82,7 +96,7 @@ function OrderForm({
           vendorReferenceNumber: vendorReferenceNumber.trim() || null,
           orderDate,
           expectedDate: expectedDate || null,
-          freightAmount: freightAmount.trim() || "0",
+          freightAmount: toBn(freightAmount || "0").toString(),
           description: description.trim() || null,
           idempotencyKey: key,
           lines: selectedLines,
@@ -91,6 +105,8 @@ function OrderForm({
       "Buat Purchase Order dari Award?",
     );
   };
+
+  const hasValidQty = Object.values(qty).some((v) => toBn(v).gt(0));
 
   return (
     <div className="space-y-3 rounded-lg border border-[#d5dce3] bg-white p-3">
@@ -200,15 +216,15 @@ function OrderForm({
             <td>{b.ordered}</td>
             <td>{b.remaining}</td>
             <td className="text-right">{amount(b.unitPrice, currency)}</td>
-            <td className="text-right">{amount(b.discountAmount ?? 0, currency)}</td>
-            <td className="text-right">{amount(b.taxAmount ?? 0, currency)}</td>
+            <td className="text-right">{amount(0, currency)}</td>
+            <td className="text-right">{amount(0, currency)}</td>
             <td>
               <Input
                 aria-label={`Qty PO baris ${b.lineNumber}`}
-                disabled={Number(b.remaining) <= 0}
+                disabled={!toBn(b.remaining).gt(0)}
                 value={qty[b.requisitionLineId] ?? ""}
                 onChange={(e: Change) =>
-                  setQty({ ...qty, [b.requisitionLineId]: e.target.value })
+                  setQty((prev) => ({ ...prev, [b.requisitionLineId]: e.target.value }))
                 }
               />
             </td>
@@ -231,11 +247,7 @@ function OrderForm({
         <Button
           small
           variant="emph"
-          disabled={
-            busy ||
-            !activeAward ||
-            !Object.values(qty).some((v) => Number(v.replace(",", ".")) > 0)
-          }
+          disabled={busy || !activeAward || !hasValidQty}
           onClick={submitOrder}
         >
           Create PO
@@ -259,7 +271,7 @@ export function Orders({
   canCreate: boolean;
 }) {
   const approved = data.awards.some((a) => a.active && a.status === "APPROVED");
-  const remaining = data.balance.some((b) => Number(b.remaining) > 0);
+  const remaining = data.balance.some((b) => toBn(b.remaining).gt(0));
   return (
     <div className="space-y-3">
       {canCreate && approved && remaining && (

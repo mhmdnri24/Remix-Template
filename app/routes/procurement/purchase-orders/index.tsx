@@ -11,7 +11,7 @@ import {
   listPurchaseOrders,
   submitPurchaseOrder,
 } from "./purchase-order.server";
-import { compact, money, PrGrid, StatusBadge } from "../purchase-requests/components/PrUi";
+import { compact, money, PrGrid, StatusBadge } from "~/components/PrUi";
 import { Eye, Pencil, Send, Ban, Trash2 } from "lucide-react";
 import type { ButtonVariant } from "~/components/horizon-ui-kit/components/Button";
 
