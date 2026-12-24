@@ -517,6 +517,7 @@ export function PoForm({
                   + Add Row
                 </button>
               }
+              height={250}
               rowData={lines}
               columnDefs={cols}
               getRowId={(p) => p.data._key}

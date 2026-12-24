@@ -514,6 +514,7 @@ const edit = (key: string, field: string, raw: unknown) =>
                   </button>
                 </>
               }
+              height={250}
               rowData={lines}
               columnDefs={columns}
               getRowId={(p) => p.data._key}

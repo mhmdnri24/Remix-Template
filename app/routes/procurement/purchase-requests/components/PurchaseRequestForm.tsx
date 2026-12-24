@@ -376,6 +376,7 @@ export function PurchaseRequestForm({ options, initial, submitLabel }: Props) {
               columnDefs={cols}
               getRowId={(p) => p.data._key}
               defaultColDef={{ editable: true, sortable: false }}
+              height={250}
               readOnlyEdit
               singleClickEdit
               stopEditingWhenCellsLoseFocus
