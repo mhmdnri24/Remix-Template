@@ -1,0 +1,252 @@
+[
+  {
+    "id": "column.public.purchase_requests.currencyId",
+    "label": "Add column \"currencyId\" to \"purchase_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "currencyId",
+        "table": "purchase_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currencyId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "currencyId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currencyId\" on \"purchase_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currencyId\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requests\" ADD COLUMN \"currencyId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currencyId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "currencyId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currencyId\" on \"purchase_requests\""
+        }
+      },
+      {
+        "description": "verify column \"currencyId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "currencyId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requests.departmentId",
+    "label": "Add column \"departmentId\" to \"purchase_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "departmentId",
+        "table": "purchase_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"departmentId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "departmentId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"departmentId\" on \"purchase_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"departmentId\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requests\" ADD COLUMN \"departmentId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"departmentId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "departmentId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"departmentId\" on \"purchase_requests\""
+        }
+      },
+      {
+        "description": "verify column \"departmentId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "departmentId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requests.estimatedTotalCost",
+    "label": "Add column \"estimatedTotalCost\" to \"purchase_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "estimatedTotalCost",
+        "table": "purchase_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"estimatedTotalCost\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "estimatedTotalCost"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"estimatedTotalCost\" on \"purchase_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"estimatedTotalCost\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requests\" ADD COLUMN \"estimatedTotalCost\" numeric DEFAULT '0'::numeric NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"estimatedTotalCost\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "estimatedTotalCost"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"estimatedTotalCost\" on \"purchase_requests\""
+        }
+      },
+      {
+        "description": "verify column \"estimatedTotalCost\" has type \"numeric\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "estimatedTotalCost",
+          "numeric"
+        ]
+      },
+      {
+        "description": "verify column \"estimatedTotalCost\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "estimatedTotalCost",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requests.requestClassId",
+    "label": "Add column \"requestClassId\" to \"purchase_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "requestClassId",
+        "table": "purchase_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"requestClassId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "requestClassId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"requestClassId\" on \"purchase_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"requestClassId\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requests\" ADD COLUMN \"requestClassId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"requestClassId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "requestClassId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"requestClassId\" on \"purchase_requests\""
+        }
+      },
+      {
+        "description": "verify column \"requestClassId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requests",
+          "requestClassId",
+          "uuid"
+        ]
+      }
+    ]
+  }
+]

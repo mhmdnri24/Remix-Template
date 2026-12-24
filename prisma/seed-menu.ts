@@ -208,6 +208,8 @@ const menus: MenuDefinition[] = [
     icon: "receipt",
     sortOrder: 17,
   },
+
+
   {
     menuCode: "master-tax-categories",
     menuName: "Tax Categories",
@@ -390,16 +392,28 @@ const menus: MenuDefinition[] = [
     sortOrder: 1,
     permissionCodes: ["procurement.purchase_requests:view"],
   },
-  {
-    menuCode: "purchase-quotations",
-    menuName: "Request for Quotation",
+   {
+    menuCode: "purchase-requisitions",
+    menuName: "Purchase Requisitions",
     menuType: "PAGE",
     parentCode: "procurement",
-    routePath: "/procurement/quotations",
-    icon: "file-search",
+    routePath: "/procurement/purchase-requisitions",
+    icon: "file-plus",
     sortOrder: 2,
-    permissionCodes: ["procurement.quotations:view"],
+    permissionCodes: ["procurement.purchase_requisitions:view"],
   },
+
+
+  // {
+  //   menuCode: "purchase-quotations",
+  //   menuName: "Request for Quotation",
+  //   menuType: "PAGE",
+  //   parentCode: "procurement",
+  //   routePath: "/procurement/quotations",
+  //   icon: "file-search",
+  //   sortOrder: 3,
+  //   permissionCodes: ["procurement.quotations:view"],
+  // },
   {
     menuCode: "purchase-orders",
     menuName: "Purchase Orders",
@@ -407,7 +421,7 @@ const menus: MenuDefinition[] = [
     parentCode: "procurement",
     routePath: "/procurement/purchase-orders",
     icon: "clipboard-list",
-    sortOrder: 3,
+    sortOrder: 4,
     permissionCodes: ["procurement.purchase_orders:view"],
   },
   {
@@ -417,7 +431,7 @@ const menus: MenuDefinition[] = [
     parentCode: "procurement",
     routePath: "/procurement/receipts",
     icon: "package-check",
-    sortOrder: 4,
+    sortOrder: 5,
     permissionCodes: ["procurement.receipts:view"],
   },
   {
@@ -426,7 +440,7 @@ const menus: MenuDefinition[] = [
     menuType: "GROUP",
     parentCode: "procurement",
     icon: "search",
-    sortOrder: 5,
+    sortOrder: 6,
   },
   {
     menuCode: "procurement-order-inquiry",
@@ -435,7 +449,7 @@ const menus: MenuDefinition[] = [
     parentCode: "procurement-inquiries",
     routePath: "/procurement/inquiries/purchase-orders",
     icon: "clipboard-list",
-    sortOrder: 1,
+    sortOrder: 7,
     permissionCodes: ["procurement.order_inquiry:view"],
   },
   {
@@ -445,9 +459,23 @@ const menus: MenuDefinition[] = [
     parentCode: "procurement-inquiries",
     routePath: "/procurement/inquiries/receipts",
     icon: "package-check",
-    sortOrder: 2,
+    sortOrder: 8,
     permissionCodes: ["procurement.receipt_inquiry:view"],
   },
+
+
+{
+  menuCode: "purchase-request-classes",
+  menuName: "Purchase Request Classes",
+  menuType: "PAGE",
+  parentCode: "procurement",
+  routePath: "/procurement/purchase-request-classes",
+  icon: "tags",
+  sortOrder: 9,
+  permissionCodes: [
+    "procurement.purchase_request_classes:view",
+  ],
+},
 
   // ============================================================
   // SALES

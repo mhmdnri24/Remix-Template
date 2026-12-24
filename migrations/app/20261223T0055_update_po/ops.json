@@ -1,0 +1,250 @@
+[
+  {
+    "id": "dropConstraint.purchase_orders.purchase_orders_idempotencyKey_key",
+    "label": "Drop constraint \"purchase_orders_idempotencyKey_key\" on \"purchase_orders\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "purchase_orders_idempotencyKey_key",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_orders_idempotencyKey_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_orders_idempotencyKey_key",
+          "public",
+          "\"public\".\"purchase_orders\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"purchase_orders_idempotencyKey_key\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"purchase_orders_idempotencyKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" DROP CONSTRAINT \"purchase_orders_idempotencyKey_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"purchase_orders_idempotencyKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_orders_idempotencyKey_key",
+          "public",
+          "\"public\".\"purchase_orders\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_orders_idempotencyKey_key\" on \"purchase_orders\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.purchase_orders.approvedAt",
+    "label": "Drop column \"approvedAt\" from \"purchase_orders\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "approvedAt",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"approvedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "approvedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"approvedAt\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"approvedAt\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" DROP COLUMN \"approvedAt\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"approvedAt\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "approvedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"approvedAt\" on \"purchase_orders\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.purchase_orders.approvedById",
+    "label": "Drop column \"approvedById\" from \"purchase_orders\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "approvedById",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"approvedById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "approvedById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"approvedById\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"approvedById\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" DROP COLUMN \"approvedById\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"approvedById\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "approvedById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"approvedById\" on \"purchase_orders\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.purchase_orders.freightTotal",
+    "label": "Drop column \"freightTotal\" from \"purchase_orders\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "freightTotal",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"freightTotal\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "freightTotal"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"freightTotal\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"freightTotal\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" DROP COLUMN \"freightTotal\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"freightTotal\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "freightTotal"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"freightTotal\" on \"purchase_orders\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.purchase_orders.purchase_orders_companyId_idempotencyKey_key",
+    "label": "Add unique constraint on \"purchase_orders\" (companyId, idempotencyKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "purchase_orders_companyId_idempotencyKey_key",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_orders_companyId_idempotencyKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_orders_companyId_idempotencyKey_key",
+          "public",
+          "\"public\".\"purchase_orders\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_orders_companyId_idempotencyKey_key\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"purchase_orders_companyId_idempotencyKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" ADD CONSTRAINT \"purchase_orders_companyId_idempotencyKey_key\" UNIQUE (\"companyId\", \"idempotencyKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"purchase_orders_companyId_idempotencyKey_key\" exists on (companyId, idempotencyKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "purchase_orders_companyId_idempotencyKey_key",
+          "public",
+          "\"public\".\"purchase_orders\"",
+          "u",
+          "[\"companyId\",\"idempotencyKey\"]"
+        ]
+      }
+    ]
+  }
+]

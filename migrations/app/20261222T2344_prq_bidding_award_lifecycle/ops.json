@@ -1,0 +1,1281 @@
+[
+  {
+    "id": "dropConstraint.purchase_requisition_awards.purchase_requisition_awards_requisitionId_key",
+    "label": "Drop constraint \"purchase_requisition_awards_requisitionId_key\" on \"purchase_requisition_awards\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "purchase_requisition_awards_requisitionId_key",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_requisition_awards_requisitionId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requisition_awards_requisitionId_key",
+          "public",
+          "\"public\".\"purchase_requisition_awards\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"purchase_requisition_awards_requisitionId_key\" on \"purchase_requisition_awards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"purchase_requisition_awards_requisitionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_awards\" DROP CONSTRAINT \"purchase_requisition_awards_requisitionId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"purchase_requisition_awards_requisitionId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requisition_awards_requisitionId_key",
+          "public",
+          "\"public\".\"purchase_requisition_awards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_requisition_awards_requisitionId_key\" on \"purchase_requisition_awards\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.purchase_requisition_awards.purchase_requisition_awards_vendorQuotationId_key",
+    "label": "Drop constraint \"purchase_requisition_awards_vendorQuotationId_key\" on \"purchase_requisition_awards\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "purchase_requisition_awards_vendorQuotationId_key",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_requisition_awards_vendorQuotationId_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requisition_awards_vendorQuotationId_key",
+          "public",
+          "\"public\".\"purchase_requisition_awards\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"purchase_requisition_awards_vendorQuotationId_key\" on \"purchase_requisition_awards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"purchase_requisition_awards_vendorQuotationId_key\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_awards\" DROP CONSTRAINT \"purchase_requisition_awards_vendorQuotationId_key\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"purchase_requisition_awards_vendorQuotationId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requisition_awards_vendorQuotationId_key",
+          "public",
+          "\"public\".\"purchase_requisition_awards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_requisition_awards_vendorQuotationId_key\" on \"purchase_requisition_awards\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.ApprovalCycle.ApprovalCycle_documentType_check_10ef2372",
+    "label": "Drop check constraint \"ApprovalCycle_documentType_check_10ef2372\" on \"ApprovalCycle\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalCycle_documentType_check_10ef2372",
+        "table": "ApprovalCycle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalCycle_documentType_check_10ef2372\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalCycle_documentType_check_10ef2372",
+          "public",
+          "\"public\".\"ApprovalCycle\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"ApprovalCycle_documentType_check_10ef2372\" on \"ApprovalCycle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"ApprovalCycle_documentType_check_10ef2372\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalCycle\" DROP CONSTRAINT \"ApprovalCycle_documentType_check_10ef2372\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ApprovalCycle_documentType_check_10ef2372\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalCycle_documentType_check_10ef2372",
+          "public",
+          "\"public\".\"ApprovalCycle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalCycle_documentType_check_10ef2372\" on \"ApprovalCycle\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.ApprovalEntitySetting.ApprovalEntitySetting_documentType_check_10ef2372",
+    "label": "Drop check constraint \"ApprovalEntitySetting_documentType_check_10ef2372\" on \"ApprovalEntitySetting\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalEntitySetting_documentType_check_10ef2372",
+        "table": "ApprovalEntitySetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalEntitySetting_documentType_check_10ef2372\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalEntitySetting_documentType_check_10ef2372",
+          "public",
+          "\"public\".\"ApprovalEntitySetting\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"ApprovalEntitySetting_documentType_check_10ef2372\" on \"ApprovalEntitySetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"ApprovalEntitySetting_documentType_check_10ef2372\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalEntitySetting\" DROP CONSTRAINT \"ApprovalEntitySetting_documentType_check_10ef2372\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ApprovalEntitySetting_documentType_check_10ef2372\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalEntitySetting_documentType_check_10ef2372",
+          "public",
+          "\"public\".\"ApprovalEntitySetting\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalEntitySetting_documentType_check_10ef2372\" on \"ApprovalEntitySetting\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.ApprovalMap.ApprovalMap_documentType_check_10ef2372",
+    "label": "Drop check constraint \"ApprovalMap_documentType_check_10ef2372\" on \"ApprovalMap\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalMap_documentType_check_10ef2372",
+        "table": "ApprovalMap"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalMap_documentType_check_10ef2372\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalMap_documentType_check_10ef2372",
+          "public",
+          "\"public\".\"ApprovalMap\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"ApprovalMap_documentType_check_10ef2372\" on \"ApprovalMap\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"ApprovalMap_documentType_check_10ef2372\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalMap\" DROP CONSTRAINT \"ApprovalMap_documentType_check_10ef2372\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ApprovalMap_documentType_check_10ef2372\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalMap_documentType_check_10ef2372",
+          "public",
+          "\"public\".\"ApprovalMap\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalMap_documentType_check_10ef2372\" on \"ApprovalMap\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.purchase_requisition_bidding_vendors.purchase_requisition_bidding_vendors_status_check_f9ec8696",
+    "label": "Drop check constraint \"purchase_requisition_bidding_vendors_status_check_f9ec8696\" on \"purchase_requisition_bidding_vendors\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "purchase_requisition_bidding_vendors_status_check_f9ec8696",
+        "table": "purchase_requisition_bidding_vendors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_requisition_bidding_vendors_status_check_f9ec8696\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requisition_bidding_vendors_status_check_f9ec8696",
+          "public",
+          "\"public\".\"purchase_requisition_bidding_vendors\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"purchase_requisition_bidding_vendors_status_check_f9ec8696\" on \"purchase_requisition_bidding_vendors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"purchase_requisition_bidding_vendors_status_check_f9ec8696\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_bidding_vendors\" DROP CONSTRAINT \"purchase_requisition_bidding_vendors_status_check_f9ec8696\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"purchase_requisition_bidding_vendors_status_check_f9ec8696\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requisition_bidding_vendors_status_check_f9ec8696",
+          "public",
+          "\"public\".\"purchase_requisition_bidding_vendors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_requisition_bidding_vendors_status_check_f9ec8696\" on \"purchase_requisition_bidding_vendors\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_orders.idempotencyKey",
+    "label": "Add column \"idempotencyKey\" to \"purchase_orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "idempotencyKey",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"idempotencyKey\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "idempotencyKey"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"idempotencyKey\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"idempotencyKey\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" ADD COLUMN \"idempotencyKey\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"idempotencyKey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "idempotencyKey"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"idempotencyKey\" on \"purchase_orders\""
+        }
+      },
+      {
+        "description": "verify column \"idempotencyKey\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "idempotencyKey",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_awards.activeRequisitionId",
+    "label": "Add column \"activeRequisitionId\" to \"purchase_requisition_awards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "activeRequisitionId",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"activeRequisitionId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "activeRequisitionId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"activeRequisitionId\" on \"purchase_requisition_awards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"activeRequisitionId\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_awards\" ADD COLUMN \"activeRequisitionId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"activeRequisitionId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "activeRequisitionId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"activeRequisitionId\" on \"purchase_requisition_awards\""
+        }
+      },
+      {
+        "description": "verify column \"activeRequisitionId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "activeRequisitionId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_awards.approvedAt",
+    "label": "Add column \"approvedAt\" to \"purchase_requisition_awards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "approvedAt",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"approvedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "approvedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"approvedAt\" on \"purchase_requisition_awards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"approvedAt\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_awards\" ADD COLUMN \"approvedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"approvedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "approvedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"approvedAt\" on \"purchase_requisition_awards\""
+        }
+      },
+      {
+        "description": "verify column \"approvedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "approvedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_awards.cancelReason",
+    "label": "Add column \"cancelReason\" to \"purchase_requisition_awards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelReason",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "cancelReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelReason\" on \"purchase_requisition_awards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelReason\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_awards\" ADD COLUMN \"cancelReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "cancelReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelReason\" on \"purchase_requisition_awards\""
+        }
+      },
+      {
+        "description": "verify column \"cancelReason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "cancelReason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_awards.cancelledAt",
+    "label": "Add column \"cancelledAt\" to \"purchase_requisition_awards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelledAt",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelledAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "cancelledAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelledAt\" on \"purchase_requisition_awards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelledAt\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_awards\" ADD COLUMN \"cancelledAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelledAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "cancelledAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelledAt\" on \"purchase_requisition_awards\""
+        }
+      },
+      {
+        "description": "verify column \"cancelledAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "cancelledAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_awards.cancelledById",
+    "label": "Add column \"cancelledById\" to \"purchase_requisition_awards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "cancelledById",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"cancelledById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "cancelledById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"cancelledById\" on \"purchase_requisition_awards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"cancelledById\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_awards\" ADD COLUMN \"cancelledById\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"cancelledById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "cancelledById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"cancelledById\" on \"purchase_requisition_awards\""
+        }
+      },
+      {
+        "description": "verify column \"cancelledById\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "cancelledById",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_awards.status",
+    "label": "Add column \"status\" to \"purchase_requisition_awards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "status",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"status\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "status"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"status\" on \"purchase_requisition_awards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"status\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_awards\" ADD COLUMN \"status\" text DEFAULT 'DRAFT' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"status\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "status"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"status\" on \"purchase_requisition_awards\""
+        }
+      },
+      {
+        "description": "verify column \"status\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "status",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"status\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "status",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisition_awards.submittedAt",
+    "label": "Add column \"submittedAt\" to \"purchase_requisition_awards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "submittedAt",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"submittedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "submittedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"submittedAt\" on \"purchase_requisition_awards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"submittedAt\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_awards\" ADD COLUMN \"submittedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"submittedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "submittedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"submittedAt\" on \"purchase_requisition_awards\""
+        }
+      },
+      {
+        "description": "verify column \"submittedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisition_awards",
+          "submittedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_requisitions.biddingClosedAt",
+    "label": "Add column \"biddingClosedAt\" to \"purchase_requisitions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "biddingClosedAt",
+        "table": "purchase_requisitions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"biddingClosedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisitions",
+          "biddingClosedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"biddingClosedAt\" on \"purchase_requisitions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"biddingClosedAt\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisitions\" ADD COLUMN \"biddingClosedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"biddingClosedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisitions",
+          "biddingClosedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"biddingClosedAt\" on \"purchase_requisitions\""
+        }
+      },
+      {
+        "description": "verify column \"biddingClosedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_requisitions",
+          "biddingClosedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ApprovalCycle.ApprovalCycle_documentType_check_57e3b6a7",
+    "label": "Add check constraint \"ApprovalCycle_documentType_check_57e3b6a7\" on \"ApprovalCycle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalCycle_documentType_check_57e3b6a7",
+        "table": "ApprovalCycle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalCycle_documentType_check_57e3b6a7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalCycle_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalCycle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalCycle_documentType_check_57e3b6a7\" on \"ApprovalCycle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ApprovalCycle_documentType_check_57e3b6a7\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalCycle\" ADD CONSTRAINT \"ApprovalCycle_documentType_check_57e3b6a7\" CHECK (\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ApprovalCycle_documentType_check_57e3b6a7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ApprovalCycle_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalCycle\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ApprovalEntitySetting.ApprovalEntitySetting_documentType_check_57e3b6a7",
+    "label": "Add check constraint \"ApprovalEntitySetting_documentType_check_57e3b6a7\" on \"ApprovalEntitySetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalEntitySetting_documentType_check_57e3b6a7",
+        "table": "ApprovalEntitySetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalEntitySetting_documentType_check_57e3b6a7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalEntitySetting_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalEntitySetting\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalEntitySetting_documentType_check_57e3b6a7\" on \"ApprovalEntitySetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ApprovalEntitySetting_documentType_check_57e3b6a7\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalEntitySetting\" ADD CONSTRAINT \"ApprovalEntitySetting_documentType_check_57e3b6a7\" CHECK (\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ApprovalEntitySetting_documentType_check_57e3b6a7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ApprovalEntitySetting_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalEntitySetting\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ApprovalMap.ApprovalMap_documentType_check_57e3b6a7",
+    "label": "Add check constraint \"ApprovalMap_documentType_check_57e3b6a7\" on \"ApprovalMap\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalMap_documentType_check_57e3b6a7",
+        "table": "ApprovalMap"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalMap_documentType_check_57e3b6a7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalMap_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalMap\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalMap_documentType_check_57e3b6a7\" on \"ApprovalMap\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ApprovalMap_documentType_check_57e3b6a7\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalMap\" ADD CONSTRAINT \"ApprovalMap_documentType_check_57e3b6a7\" CHECK (\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ApprovalMap_documentType_check_57e3b6a7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ApprovalMap_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalMap\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.purchase_orders.purchase_orders_idempotencyKey_key",
+    "label": "Add unique constraint on \"purchase_orders\" (idempotencyKey)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "purchase_orders_idempotencyKey_key",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_orders_idempotencyKey_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_orders_idempotencyKey_key",
+          "public",
+          "\"public\".\"purchase_orders\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_orders_idempotencyKey_key\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"purchase_orders_idempotencyKey_key\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" ADD CONSTRAINT \"purchase_orders_idempotencyKey_key\" UNIQUE (\"idempotencyKey\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"purchase_orders_idempotencyKey_key\" exists on (idempotencyKey)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "purchase_orders_idempotencyKey_key",
+          "public",
+          "\"public\".\"purchase_orders\"",
+          "u",
+          "[\"idempotencyKey\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.purchase_requisition_awards.purchase_requisition_awards_status_check_b2e51141",
+    "label": "Add check constraint \"purchase_requisition_awards_status_check_b2e51141\" on \"purchase_requisition_awards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "purchase_requisition_awards_status_check_b2e51141",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_requisition_awards_status_check_b2e51141\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requisition_awards_status_check_b2e51141",
+          "public",
+          "\"public\".\"purchase_requisition_awards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_requisition_awards_status_check_b2e51141\" on \"purchase_requisition_awards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"purchase_requisition_awards_status_check_b2e51141\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_awards\" ADD CONSTRAINT \"purchase_requisition_awards_status_check_b2e51141\" CHECK (\"status\" IN ('DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'CANCELLED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"purchase_requisition_awards_status_check_b2e51141\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "purchase_requisition_awards_status_check_b2e51141",
+          "public",
+          "\"public\".\"purchase_requisition_awards\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.purchase_requisition_awards.purchase_requisition_awards_activeRequisitionId_key",
+    "label": "Add unique constraint on \"purchase_requisition_awards\" (activeRequisitionId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "purchase_requisition_awards_activeRequisitionId_key",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_requisition_awards_activeRequisitionId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requisition_awards_activeRequisitionId_key",
+          "public",
+          "\"public\".\"purchase_requisition_awards\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_requisition_awards_activeRequisitionId_key\" on \"purchase_requisition_awards\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"purchase_requisition_awards_activeRequisitionId_key\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_awards\" ADD CONSTRAINT \"purchase_requisition_awards_activeRequisitionId_key\" UNIQUE (\"activeRequisitionId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"purchase_requisition_awards_activeRequisitionId_key\" exists on (activeRequisitionId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "purchase_requisition_awards_activeRequisitionId_key",
+          "public",
+          "\"public\".\"purchase_requisition_awards\"",
+          "u",
+          "[\"activeRequisitionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.purchase_requisition_bidding_vendors.purchase_requisition_bidding_vendors_status_check_518d26f2",
+    "label": "Add check constraint \"purchase_requisition_bidding_vendors_status_check_518d26f2\" on \"purchase_requisition_bidding_vendors\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "purchase_requisition_bidding_vendors_status_check_518d26f2",
+        "table": "purchase_requisition_bidding_vendors"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_requisition_bidding_vendors_status_check_518d26f2\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requisition_bidding_vendors_status_check_518d26f2",
+          "public",
+          "\"public\".\"purchase_requisition_bidding_vendors\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_requisition_bidding_vendors_status_check_518d26f2\" on \"purchase_requisition_bidding_vendors\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"purchase_requisition_bidding_vendors_status_check_518d26f2\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requisition_bidding_vendors\" ADD CONSTRAINT \"purchase_requisition_bidding_vendors_status_check_518d26f2\" CHECK (\"status\" IN ('INVITED', 'QUOTATION_RECEIVED', 'DECLINED', 'CANCELLED', 'INTERESTED', 'NO_RESPONSE'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"purchase_requisition_bidding_vendors_status_check_518d26f2\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "purchase_requisition_bidding_vendors_status_check_518d26f2",
+          "public",
+          "\"public\".\"purchase_requisition_bidding_vendors\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_requisition_awards.purchase_requisition_awards_requisitionId_idx_ddbe18bf",
+    "label": "Create index \"purchase_requisition_awards_requisitionId_idx_ddbe18bf\" on \"purchase_requisition_awards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_requisition_awards_requisitionId_idx_ddbe18bf",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_requisition_awards_requisitionId_idx_ddbe18bf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_requisition_awards_requisitionId_idx_ddbe18bf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_requisition_awards_requisitionId_idx_ddbe18bf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_requisition_awards_requisitionId_idx_ddbe18bf\"",
+        "sql": "CREATE INDEX \"purchase_requisition_awards_requisitionId_idx_ddbe18bf\" ON \"public\".\"purchase_requisition_awards\" (\"requisitionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_requisition_awards_requisitionId_idx_ddbe18bf\" exists on \"purchase_requisition_awards\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_requisition_awards_requisitionId_idx_ddbe18bf\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_requisition_awards\"",
+          "btree",
+          "[\"requisitionId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_requisition_awards.purchase_requisition_awards_vendorQuotationId_idx_a81b069e",
+    "label": "Create index \"purchase_requisition_awards_vendorQuotationId_idx_a81b069e\" on \"purchase_requisition_awards\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_requisition_awards_vendorQuotationId_idx_a81b069e",
+        "table": "purchase_requisition_awards"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_requisition_awards_vendorQuotationId_idx_a81b069e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_requisition_awards_vendorQuotationId_idx_a81b069e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_requisition_awards_vendorQuotationId_idx_a81b069e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_requisition_awards_vendorQuotationId_idx_a81b069e\"",
+        "sql": "CREATE INDEX \"purchase_requisition_awards_vendorQuotationId_idx_a81b069e\" ON \"public\".\"purchase_requisition_awards\" (\"vendorQuotationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_requisition_awards_vendorQuotationId_idx_a81b069e\" exists on \"purchase_requisition_awards\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_requisition_awards_vendorQuotationId_idx_a81b069e\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_requisition_awards\"",
+          "btree",
+          "[\"vendorQuotationId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  }
+]

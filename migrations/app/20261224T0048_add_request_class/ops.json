@@ -1,0 +1,398 @@
+[
+  {
+    "id": "table.purchase_request_classes",
+    "label": "Create table \"purchase_request_classes\"",
+    "summary": "Creates table \"purchase_request_classes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "purchase_request_classes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"purchase_request_classes\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_request_classes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"purchase_request_classes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"purchase_request_classes\"",
+        "sql": "CREATE TABLE \"public\".\"purchase_request_classes\" (\n  \"allowMultipleVendors\" bool DEFAULT false NOT NULL,\n  \"code\" text NOT NULL,\n  \"companyId\" uuid NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"hideInventoryItems\" bool DEFAULT false NOT NULL,\n  \"hideVendorInformation\" bool DEFAULT false NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"isActive\" bool DEFAULT true NOT NULL,\n  \"name\" text NOT NULL,\n  \"promisedLeadTime\" int4,\n  \"restrictRequestedItems\" bool DEFAULT false NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"purchase_request_classes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_request_classes\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"purchase_request_classes\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.purchase_request_classes.purchase_request_classes_companyId_code_key",
+    "label": "Add unique constraint on \"purchase_request_classes\" (companyId, code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "purchase_request_classes_companyId_code_key",
+        "table": "purchase_request_classes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_request_classes_companyId_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_request_classes_companyId_code_key",
+          "public",
+          "\"public\".\"purchase_request_classes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_request_classes_companyId_code_key\" on \"purchase_request_classes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"purchase_request_classes_companyId_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_classes\" ADD CONSTRAINT \"purchase_request_classes_companyId_code_key\" UNIQUE (\"companyId\", \"code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"purchase_request_classes_companyId_code_key\" exists on (companyId, code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "purchase_request_classes_companyId_code_key",
+          "public",
+          "\"public\".\"purchase_request_classes\"",
+          "u",
+          "[\"companyId\",\"code\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.purchase_request_classes.purchase_request_classes_companyId_id_key",
+    "label": "Add unique constraint on \"purchase_request_classes\" (companyId, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "purchase_request_classes_companyId_id_key",
+        "table": "purchase_request_classes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_request_classes_companyId_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_request_classes_companyId_id_key",
+          "public",
+          "\"public\".\"purchase_request_classes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_request_classes_companyId_id_key\" on \"purchase_request_classes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"purchase_request_classes_companyId_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_classes\" ADD CONSTRAINT \"purchase_request_classes_companyId_id_key\" UNIQUE (\"companyId\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"purchase_request_classes_companyId_id_key\" exists on (companyId, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "purchase_request_classes_companyId_id_key",
+          "public",
+          "\"public\".\"purchase_request_classes\"",
+          "u",
+          "[\"companyId\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_request_classes.purchase_request_classes_companyId_idx_33acc5ed",
+    "label": "Create index \"purchase_request_classes_companyId_idx_33acc5ed\" on \"purchase_request_classes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_request_classes_companyId_idx_33acc5ed",
+        "table": "purchase_request_classes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_request_classes_companyId_idx_33acc5ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_request_classes_companyId_idx_33acc5ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_request_classes_companyId_idx_33acc5ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_request_classes_companyId_idx_33acc5ed\"",
+        "sql": "CREATE INDEX \"purchase_request_classes_companyId_idx_33acc5ed\" ON \"public\".\"purchase_request_classes\" (\"companyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_request_classes_companyId_idx_33acc5ed\" exists on \"purchase_request_classes\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_request_classes_companyId_idx_33acc5ed\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_request_classes\"",
+          "btree",
+          "[\"companyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_request_classes.purchase_request_classes_companyId_isActive_idx_6f8da694",
+    "label": "Create index \"purchase_request_classes_companyId_isActive_idx_6f8da694\" on \"purchase_request_classes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_request_classes_companyId_isActive_idx_6f8da694",
+        "table": "purchase_request_classes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_request_classes_companyId_isActive_idx_6f8da694\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_request_classes_companyId_isActive_idx_6f8da694\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_request_classes_companyId_isActive_idx_6f8da694\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_request_classes_companyId_isActive_idx_6f8da694\"",
+        "sql": "CREATE INDEX \"purchase_request_classes_companyId_isActive_idx_6f8da694\" ON \"public\".\"purchase_request_classes\" (\"companyId\", \"isActive\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_request_classes_companyId_isActive_idx_6f8da694\" exists on \"purchase_request_classes\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_request_classes_companyId_isActive_idx_6f8da694\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_request_classes\"",
+          "btree",
+          "[\"companyId\",\"isActive\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.purchase_requests.purchase_requests_requestClassId_companyId_idx_1e64491a",
+    "label": "Create index \"purchase_requests_requestClassId_companyId_idx_1e64491a\" on \"purchase_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "purchase_requests_requestClassId_companyId_idx_1e64491a",
+        "table": "purchase_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"purchase_requests_requestClassId_companyId_idx_1e64491a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_requests_requestClassId_companyId_idx_1e64491a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"purchase_requests_requestClassId_companyId_idx_1e64491a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"purchase_requests_requestClassId_companyId_idx_1e64491a\"",
+        "sql": "CREATE INDEX \"purchase_requests_requestClassId_companyId_idx_1e64491a\" ON \"public\".\"purchase_requests\" (\"requestClassId\", \"companyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"purchase_requests_requestClassId_companyId_idx_1e64491a\" exists on \"purchase_requests\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"purchase_requests_requestClassId_companyId_idx_1e64491a\"",
+          "i",
+          "I",
+          "\"public\".\"purchase_requests\"",
+          "btree",
+          "[\"requestClassId\",\"companyId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.purchase_request_classes.purchase_request_classes_companyId_fkey",
+    "label": "Add foreign key \"purchase_request_classes_companyId_fkey\" on \"purchase_request_classes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "purchase_request_classes_companyId_fkey",
+        "table": "purchase_request_classes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"purchase_request_classes_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_request_classes_companyId_fkey",
+          "public",
+          "\"public\".\"purchase_request_classes\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"purchase_request_classes_companyId_fkey\" on \"purchase_request_classes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"purchase_request_classes_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_request_classes\"\nADD CONSTRAINT \"purchase_request_classes_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"public\".\"companies\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"purchase_request_classes_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "purchase_request_classes_companyId_fkey",
+          "public",
+          "\"public\".\"purchase_request_classes\"",
+          "f",
+          "[\"companyId\"]",
+          "\"public\".\"companies\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.purchase_requests.purchase_requests_requestClassId_companyId_fkey",
+    "label": "Add foreign key \"purchase_requests_requestClassId_companyId_fkey\" on \"purchase_requests\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "purchase_requests_requestClassId_companyId_fkey",
+        "table": "purchase_requests"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"purchase_requests_requestClassId_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_requests_requestClassId_companyId_fkey",
+          "public",
+          "\"public\".\"purchase_requests\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"purchase_requests_requestClassId_companyId_fkey\" on \"purchase_requests\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"purchase_requests_requestClassId_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_requests\"\nADD CONSTRAINT \"purchase_requests_requestClassId_companyId_fkey\"\nFOREIGN KEY (\"requestClassId\", \"companyId\")\nREFERENCES \"public\".\"purchase_request_classes\" (\"id\", \"companyId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"purchase_requests_requestClassId_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "purchase_requests_requestClassId_companyId_fkey",
+          "public",
+          "\"public\".\"purchase_requests\"",
+          "f",
+          "[\"requestClassId\",\"companyId\"]",
+          "\"public\".\"purchase_request_classes\"",
+          "[\"id\",\"companyId\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

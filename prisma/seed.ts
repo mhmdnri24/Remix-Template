@@ -97,6 +97,75 @@ async function seed() {
 
   const companyId = company.id;
 
+
+    // ==========================================================
+  // PURCHASE REQUEST CLASSES
+  // ==========================================================
+
+  console.log("Seeding purchase request classes...");
+
+  const purchaseRequestClassSeeds = [
+    {
+      code: "STANDARD",
+      name: "Standard Purchase Request",
+      description: "General purpose purchase request.",
+      allowMultipleVendors: true,
+      restrictRequestedItems: false,
+      hideVendorInformation: false,
+      hideInventoryItems: false,
+    },
+    {
+      code: "INVENTORY",
+      name: "Inventory Purchase Request",
+      description: "Purchase request for inventory and stock items.",
+      allowMultipleVendors: true,
+      restrictRequestedItems: true,
+      hideVendorInformation: false,
+      hideInventoryItems: false,
+    },
+    {
+      code: "SERVICE",
+      name: "Service Purchase Request",
+      description: "Purchase request for services and non-inventory requirements.",
+      allowMultipleVendors: true,
+      restrictRequestedItems: false,
+      hideVendorInformation: false,
+      hideInventoryItems: true,
+    },
+  ];
+
+  for (const item of purchaseRequestClassSeeds) {
+    await p.PurchaseRequestClass.upsert({
+      create: {
+        companyId,
+        code: item.code,
+        name: item.name,
+        description: item.description,
+        allowMultipleVendors: item.allowMultipleVendors,
+        restrictRequestedItems: item.restrictRequestedItems,
+        hideVendorInformation: item.hideVendorInformation,
+        hideInventoryItems: item.hideInventoryItems,
+      },
+      update: {
+        name: item.name,
+        description: item.description,
+        allowMultipleVendors: item.allowMultipleVendors,
+        restrictRequestedItems: item.restrictRequestedItems,
+        hideVendorInformation: item.hideVendorInformation,
+        hideInventoryItems: item.hideInventoryItems,
+        isActive: true,
+      },
+      conflictOn: {
+        companyId,
+        code: item.code,
+      },
+    });
+  }
+
+  console.log(
+    `Purchase request classes seeded: ${purchaseRequestClassSeeds.length}`,
+  );
+  
   // ==========================================================
   // 3. EXCHANGE RATE
   // ==========================================================

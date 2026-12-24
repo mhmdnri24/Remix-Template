@@ -1,0 +1,3518 @@
+// use prisma-8
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  REVENUE
+  EXPENSE
+}
+
+enum NormalBalance {
+  DEBIT
+  CREDIT
+}
+
+enum ItemType {
+  STOCK
+  NON_STOCK
+  SERVICE
+}
+
+enum ValuationMethod {
+  AVERAGE
+  FIFO
+  STANDARD
+  SPECIFIC
+}
+
+enum TrackingMethod {
+  NONE
+  LOT
+  SERIAL
+}
+
+enum WarehouseType {
+  GENERAL
+  RAW_MATERIAL
+  FINISHED_GOODS
+  TRANSIT
+  CONSIGNMENT
+}
+
+enum AccountRole {
+  INVENTORY_ASSET
+  PURCHASE_EXPENSE
+  COGS
+  INVENTORY_ADJUSTMENT
+  PURCHASE_PRICE_VARIANCE
+  ACCRUED_RECEIPT
+  SALES_REVENUE
+  FREIGHT_EXPENSE
+
+  // General Ledger & Subledger
+  WIP
+  FINISHED_GOODS
+  AP_CONTROL
+  AR_CONTROL
+  CASH
+  BANK
+  INPUT_TAX
+  OUTPUT_TAX
+  INVENTORY_CLEARING
+  RETAINED_EARNINGS
+  EXCHANGE_GAIN_LOSS
+}
+
+enum LocationType {
+  STORAGE
+  RECEIVING
+  SHIPPING
+  QC
+  DAMAGED
+  TRANSIT
+}
+
+enum TaxType {
+  PURCHASE
+  SALES
+  BOTH
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  LOCKED
+}
+
+enum UserRoleScope {
+  COMPANY
+  BRANCH
+  WAREHOUSE
+}
+
+enum SessionStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum MenuType {
+  GROUP
+  PAGE
+  EXTERNAL
+}
+
+enum MenuPermissionMode {
+  ANY
+  ALL
+}
+
+enum FiscalYearStatus {
+  OPEN
+  CLOSED
+}
+
+enum AccountingPeriodStatus {
+  FUTURE
+  OPEN
+  CLOSED
+  LOCKED
+}
+
+enum JournalStatus {
+  DRAFT
+  POSTED
+  REVERSED
+}
+
+enum JournalSourceModule {
+  GENERAL_LEDGER
+  PURCHASING
+  INVENTORY
+  PRODUCTION
+  SALES
+  ACCOUNTS_PAYABLE
+  ACCOUNTS_RECEIVABLE
+  CASH_MANAGEMENT
+}
+
+enum AccountDeterminationEvent {
+  GOODS_RECEIPT
+  AP_INVOICE
+  INVENTORY_ISSUE
+  INVENTORY_RECEIPT
+  INVENTORY_ADJUSTMENT
+  INVENTORY_TRANSFER
+  PRODUCTION_ISSUE
+  PRODUCTION_COMPLETION
+  SALES_INVOICE
+  SALES_SHIPMENT
+  VENDOR_PAYMENT
+  CUSTOMER_RECEIPT
+  BANK_CHARGE
+  BANK_INTEREST
+  EXCHANGE_DIFFERENCE
+}
+
+enum ApBillStatus {
+  DRAFT
+  POSTED
+  PARTIALLY_PAID
+  PAID
+  VOIDED
+}
+
+enum VendorPaymentStatus {
+  DRAFT
+  POSTED
+  VOIDED
+}
+
+enum ArInvoiceStatus {
+  DRAFT
+  POSTED
+  PARTIALLY_PAID
+  PAID
+  VOIDED
+}
+
+enum CustomerReceiptStatus {
+  DRAFT
+  POSTED
+  VOIDED
+}
+
+enum CashTransactionType {
+  BANK_DEPOSIT
+  BANK_WITHDRAWAL
+  BANK_TRANSFER
+  BANK_CHARGE
+  BANK_INTEREST
+  OTHER_RECEIPT
+  OTHER_PAYMENT
+}
+
+enum BankReconciliationStatus {
+  DRAFT
+  RECONCILED
+  CANCELLED
+}
+
+enum PurchaseRequestStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CONVERTED
+  CANCELLED
+}
+
+enum PurchaseRequisitionStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  PARTIALLY_CONVERTED
+  CONVERTED
+  CANCELLED
+}
+
+enum RfqStatus {
+  DRAFT
+  SENT
+  PARTIALLY_RESPONDED
+  RESPONDED
+  CLOSED
+  CANCELLED
+}
+
+enum VendorQuotationStatus {
+  DRAFT
+  SUBMITTED
+  ACCEPTED
+  REJECTED
+  EXPIRED
+  CANCELLED
+}
+
+enum QuotationComparisonStatus {
+  DRAFT
+  COMPLETED
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum PurchaseOrderStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CLOSED
+  CANCELLED
+}
+
+enum PurchaseReceiptStatus {
+  DRAFT
+  CONFIRMED
+  POSTED
+  CANCELLED
+}
+
+enum PurchaseReturnStatus {
+  DRAFT
+  CONFIRMED
+  POSTED
+  CANCELLED
+}
+
+enum PoAmendmentStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  APPLIED
+  CANCELLED
+}
+
+enum PurchaseRequestLineFulfillmentStatus {
+  OPEN
+  PARTIALLY_ALLOCATED
+  CLOSED
+  CANCELLED
+}
+enum ProcurementLineStatus {
+  OPEN
+  PARTIALLY_PROCESSED
+  COMPLETED
+  CANCELLED
+}
+
+enum ProcurementDocumentType {
+  PURCHASE_REQUEST
+  PURCHASE_REQUISITION
+  RFQ
+  VENDOR_QUOTATION
+  PURCHASE_ORDER
+  PURCHASE_RECEIPT
+  PURCHASE_RETURN
+}
+
+enum RfqVendorStatus {
+  INVITED
+  SENT
+  VIEWED
+  RESPONDED
+  DECLINED
+  EXPIRED
+  CANCELLED
+}
+
+enum InventoryCostTransactionType {
+  RECEIPT
+  ISSUE
+  ADJUSTMENT
+  TRANSFER_IN
+  TRANSFER_OUT
+  PRODUCTION_ISSUE
+  PRODUCTION_COMPLETION
+  PURCHASE_RETURN
+}
+
+enum InventoryCostSourceType {
+  PURCHASE_RECEIPT
+  PURCHASE_RETURN
+  INVENTORY_ISSUE
+  INVENTORY_RECEIPT
+  INVENTORY_ADJUSTMENT
+  INVENTORY_TRANSFER
+  STOCK_OPNAME
+  PRODUCTION_ORDER
+}
+
+enum ApprovalDocumentType {
+  PURCHASE_REQUEST
+  PURCHASE_REQUISITION
+  REQUEST_FOR_QUOTATION
+  VENDOR_QUOTATION
+  QUOTATION_COMPARISON
+  PURCHASE_ORDER
+  PURCHASE_RECEIPT
+  PURCHASE_RETURN
+  PURCHASE_ORDER_AMENDMENT
+}
+
+enum ApprovalCycleStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RETURNED
+  CANCELLED
+}
+
+enum ApprovalStepMode {
+  ANY
+  ALL
+}
+
+enum ApprovalApproverType {
+  USER
+  WORKGROUP
+}
+
+enum WorkgroupApprovalMode {
+  ANY_MEMBER
+  ALL_MEMBERS
+}
+
+enum ApprovalConditionLogic {
+  AND
+  OR
+}
+
+enum ApprovalConditionOperator {
+  EQUALS
+  NOT_EQUALS
+  GREATER_THAN
+  GREATER_THAN_OR_EQUAL
+  LESS_THAN
+  LESS_THAN_OR_EQUAL
+  IN
+  NOT_IN
+  CONTAINS
+  IS_EMPTY
+  IS_NOT_EMPTY
+  BETWEEN
+}
+
+enum ApprovalTaskStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RETURNED
+  CANCELLED
+}
+
+enum ApprovalDecisionType {
+  APPROVE
+  REJECT
+  RETURN
+}
+
+enum ApprovalHistoryAction {
+  SUBMITTED
+  TASK_ASSIGNED
+  STEP_STARTED
+  STEP_COMPLETED
+  TASK_COMPLETED
+  APPROVED
+  REJECTED
+  RETURNED
+  CANCELLED
+}
+
+enum ApprovalReturnTarget {
+  SUBMITTER
+  PREVIOUS_STEP_APPROVER
+}
+
+enum PurchaseRequestPriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
+enum PurchaseRequisitionSourcingMethod {
+  BIDDING
+  DIRECT_PURCHASE
+}
+
+enum PurchaseRequisitionBiddingVendorStatus {
+  INVITED
+  QUOTATION_RECEIVED
+  DECLINED
+  CANCELLED
+}
+
+enum PurchaseRequisitionDirectPurchaseStatus {
+  DRAFT
+  CONFIRMED
+  CANCELLED
+}
+
+// ============================================================
+// COMPANY & ORGANIZATION
+// ============================================================
+model Company {
+  id                        Uuid                                   @id @onCreate(uuid())
+  companyCode               String(storage: varchar, length: 30)   @unique
+  companyName               String(storage: varchar, length: 150)
+  legalName                 String(storage: varchar, length: 200)?
+  taxNumber                 String(storage: varchar, length: 50)?
+  baseCurrencyId            Uuid?
+  isActive                  Boolean                                @default(true)
+
+  createdAt                 DateTime                               @default(now()) @onCreate(now())
+  updatedAt                 temporal.UpdatedAt
+
+  baseCurrency              Currency?                              @relation(fields: [baseCurrencyId], references: [id])
+  branches                  Branch[]
+  departments               Department[]
+  chartOfAccounts           ChartOfAccount[]
+  costCenters               CostCenter[]
+  vendors                   Vendor[]
+  customers                 Customer[]
+  paymentTerms              PaymentTerm[]
+  taxCategories             TaxCategory[]
+  bankAccounts              BankAccount[]
+  paymentMethods            PaymentMethod[]
+  shippingMethods           ShippingMethod[]
+  userCompanies             UserCompany[]
+  roles                     Role[]
+  numberingSequences        NumberingSequence[]
+  fiscalYears               FiscalYear[]
+  accountDeterminationRules AccountDeterminationRule[]
+  journalEntries            JournalEntry[]
+  glAccountPeriodBalances   GlAccountPeriodBalance[]
+  apBills                   ApBill[]
+  vendorPayments            VendorPayment[]
+  arInvoices                ArInvoice[]
+  customerReceipts          CustomerReceipt[]
+  cashTransactions          CashTransaction[]
+  bankStatements            BankStatement[]
+  bankReconciliations       BankReconciliation[]
+  itemClassAccountMappings  ItemClassAccountMapping[]
+
+  purchaseRequests          PurchaseRequest[]
+  purchaseRequisitions      PurchaseRequisition[]
+   
+  vendorQuotations          VendorQuotation[]
+  quotationComparisons      QuotationComparison[]
+  purchaseOrders            PurchaseOrder[]
+  purchaseReceipts          PurchaseReceipt[]
+  purchaseReturns           PurchaseReturn[]
+  poAmendments              PurchaseOrderAmendment[]
+  workgroups                 Workgroup[]
+approvalMaps               ApprovalMap[]
+approvalEntitySettings     ApprovalEntitySetting[]
+approvalCycles             ApprovalCycle[]
+ 
+
+  @@map("companies")
+}
+
+model Branch {
+  id                        Uuid                                   @id @onCreate(uuid())
+  companyId                 Uuid
+  branchCode                String(storage: varchar, length: 30)
+  branchName                String(storage: varchar, length: 150)
+  address                   String?
+  phone                     String(storage: varchar, length: 30)?
+  email                     String(storage: varchar, length: 150)?
+  isActive                  Boolean                                @default(true)
+
+  createdAt                 DateTime                               @default(now()) @onCreate(now())
+  updatedAt                 temporal.UpdatedAt
+
+  company                   Company                                @relation(fields: [companyId], references: [id])
+  departments               Department[]
+  warehouses                Warehouse[]
+  costCenters               CostCenter[]
+  userRoles                 UserRole[]
+  fiscalYears               FiscalYear[]
+  accountDeterminationRules AccountDeterminationRule[]
+  journalEntries            JournalEntry[]
+  
+  
+  requestLines     PurchaseRequestLine[]
+requisitionLines PurchaseRequisitionLine[]
+orderLines       PurchaseOrderLine[]
+receiptLines     PurchaseReceiptLine[]
+
+  purchaseReturns           PurchaseReturn[]
+journalLines JournalEntryLine[]
+workgroups Workgroup[]
+ 
+ 
+
+
+  @@unique([companyId, branchCode])
+  @@unique([companyId, id])
+  @@map("branches")
+}
+
+model Department {
+  id             Uuid                                  @id @onCreate(uuid())
+  companyId      Uuid
+  branchId       Uuid?
+  departmentCode String(storage: varchar, length: 30)
+  departmentName String(storage: varchar, length: 150)
+  isActive       Boolean                               @default(true)
+
+  createdAt      DateTime                              @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  company        Company                               @relation(fields: [companyId], references: [id])
+  branch         Branch?                               @relation(fields: [branchId], references: [id])
+  workgroups Workgroup[]
+
+  @@unique([companyId, departmentCode])
+
+  @@index([companyId, branchId])
+
+  @@map("departments")
+}
+
+model Warehouse {
+  id                        Uuid                                  @id @onCreate(uuid())
+  branchId                  Uuid
+  warehouseCode             String(storage: varchar, length: 30)
+  warehouseName             String(storage: varchar, length: 150)
+  warehouseType             WarehouseType                         @default(GENERAL)
+  description               String?
+  isActive                  Boolean                               @default(true)
+
+  createdAt                 DateTime                              @default(now()) @onCreate(now())
+  updatedAt                 temporal.UpdatedAt
+
+  branch                    Branch                                @relation(fields: [branchId], references: [id])
+  locations                 WarehouseLocation[]
+  itemWarehouses            ItemWarehouse[]
+  costBalances              InventoryCostBalance[]
+  userRoles                 UserRole[]
+  accountDeterminationRules AccountDeterminationRule[]
+  costTransactions          InventoryCostTransaction[]
+
+   
+  purchaseReturns           PurchaseReturn[]
+  requestLines      PurchaseRequestLine[]
+  requisitionLines  PurchaseRequisitionLine[]
+  orderLines        PurchaseOrderLine[]
+
+  
+
+
+  @@unique([branchId, warehouseCode])
+  @@unique([branchId, id])
+  @@map("warehouses")
+}
+
+model WarehouseLocation {
+  id                   Uuid                                  @id @onCreate(uuid())
+  warehouseId          Uuid
+  locationCode         String(storage: varchar, length: 40)
+  locationName         String(storage: varchar, length: 150)
+  locationType         LocationType                          @default(STORAGE)
+  isDefault            Boolean                               @default(false)
+  isActive             Boolean                               @default(true)
+
+  createdAt            DateTime                              @default(now()) @onCreate(now())
+  updatedAt            temporal.UpdatedAt
+
+  warehouse            Warehouse                             @relation(fields: [warehouseId], references: [id])
+
+  itemWarehouses       ItemWarehouse[]
+  purchaseReceiptLines PurchaseReceiptLine[]
+
+  @@unique([warehouseId, locationCode])
+  @@unique([warehouseId, id])
+  @@map("warehouse_locations")
+}
+
+// ============================================================
+// CURRENCY & UNIT OF MEASURE
+// ============================================================
+model Currency {
+  id                Uuid                                  @id @onCreate(uuid())
+  currencyCode      String(storage: varchar, length: 3)   @unique
+  currencyName      String(storage: varchar, length: 100)
+  symbol            String(storage: varchar, length: 10)?
+  decimalPlaces     Int                                   @default(2)
+  isActive          Boolean                               @default(true)
+
+  createdAt         DateTime                              @default(now()) @onCreate(now())
+
+  companies         Company[]
+  exchangeRatesFrom ExchangeRate[]                        @relation("ExchangeRateFrom")
+  exchangeRatesTo   ExchangeRate[]                        @relation("ExchangeRateTo")
+  vendors           Vendor[]
+  customers         Customer[]
+  bankAccounts      BankAccount[]
+  vendorQuotations  VendorQuotation[]
+  purchaseOrders    PurchaseOrder[]
+  journalLines JournalEntryLine[]
+
+  purchaseRequisitions PurchaseRequisition[]
+ 
+purchaseAwards       PurchaseRequisitionAward[]
+directPurchases      PurchaseRequisitionDirectPurchase[]
+
+  @@map("currencies")
+}
+
+model ExchangeRate {
+  id             Uuid                             @id @onCreate(uuid())
+  fromCurrencyId Uuid
+  toCurrencyId   Uuid
+  effectiveDate  Date
+  exchangeRate   Decimal(precision: 20, scale: 8)
+
+  createdAt      DateTime                         @default(now()) @onCreate(now())
+
+  fromCurrency   Currency                         @relation("ExchangeRateFrom", fields: [fromCurrencyId], references: [id])
+  toCurrency     Currency                         @relation("ExchangeRateTo", fields: [toCurrencyId], references: [id])
+
+  @@unique([fromCurrencyId, toCurrencyId, effectiveDate])
+  @@map("exchange_rates")
+}
+
+model UnitOfMeasure {
+  id                       Uuid                                  @id @onCreate(uuid())
+  uomCode                  String(storage: varchar, length: 20)  @unique
+  uomName                  String(storage: varchar, length: 100)
+  description              String?
+  decimalPlaces            Int                                   @default(2)
+  isActive                 Boolean                               @default(true)
+
+  createdAt                DateTime                              @default(now()) @onCreate(now())
+
+  baseItems                InventoryItem[]                       @relation("ItemBaseUom")
+  conversions              ItemUomConversion[]
+
+  purchaseRequestLines     PurchaseRequestLine[]
+  purchaseRequisitionLines PurchaseRequisitionLine[]
+  rfqLines                 RequestForQuotationLine[]
+  vendorQuotationLines     VendorQuotationLine[]
+  purchaseOrderLines       PurchaseOrderLine[]
+  purchaseReceiptLines     PurchaseReceiptLine[]
+  purchaseReturnLines      PurchaseReturnLine[]
+ 
+directPurchaseLines      PurchaseRequisitionDirectPurchaseLine[]
+
+  @@map("units_of_measure")
+}
+
+// ============================================================
+// INVENTORY MASTER DATA
+// ============================================================
+model ItemCategory {
+  id           Uuid                                  @id @onCreate(uuid())
+  parentId     Uuid?
+  categoryCode String(storage: varchar, length: 40)  @unique
+  categoryName String(storage: varchar, length: 150)
+  description  String?
+  isActive     Boolean                               @default(true)
+
+  createdAt    DateTime                              @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+
+  parent       ItemCategory?                         @relation("ItemCategoryTree", fields: [parentId], references: [id])
+  children     ItemCategory[]                        @relation("ItemCategoryTree")
+  items        InventoryItem[]
+
+  @@map("item_categories")
+}
+
+model ItemClass {
+  id                        Uuid                                  @id @onCreate(uuid())
+  classCode                 String(storage: varchar, length: 40)  @unique
+  className                 String(storage: varchar, length: 150)
+  itemType                  ItemType                              @default(STOCK)
+  valuationMethod           ValuationMethod                       @default(AVERAGE)
+  trackingMethod            TrackingMethod                        @default(NONE)
+  isPurchasable             Boolean                               @default(true)
+  isSellable                Boolean                               @default(false)
+  description               String?
+  isActive                  Boolean                               @default(true)
+
+  createdAt                 DateTime                              @default(now()) @onCreate(now())
+  updatedAt                 temporal.UpdatedAt
+
+  items                     InventoryItem[]
+  accountMappings           ItemClassAccountMapping[]
+  accountDeterminationRules AccountDeterminationRule[]
+
+  @@map("item_classes")
+}
+
+model InventoryItem {
+  id                        Uuid                                   @id @onCreate(uuid())
+  itemCode                  String(storage: varchar, length: 60)   @unique
+  itemName                  String(storage: varchar, length: 200)
+  description               String?
+
+  itemClassId               Uuid
+  categoryId                Uuid?
+  baseUomId                 Uuid
+
+  // NULL berarti menggunakan konfigurasi dari Item Class.
+  valuationMethodOverride   ValuationMethod?
+  trackingMethodOverride    TrackingMethod?
+  itemTypeOverride          ItemType?
+  isPurchasableOverride     Boolean?
+  isSellableOverride        Boolean?
+
+  manufacturer              String(storage: varchar, length: 150)?
+  brand                     String(storage: varchar, length: 100)?
+  barcode                   String(storage: varchar, length: 100)?
+
+  isActive                  Boolean                                @default(true)
+
+  createdAt                 DateTime                               @default(now()) @onCreate(now())
+  updatedAt                 temporal.UpdatedAt
+
+  itemClass                 ItemClass                              @relation(fields: [itemClassId], references: [id])
+  category                  ItemCategory?                          @relation(fields: [categoryId], references: [id])
+  baseUom                   UnitOfMeasure                          @relation("ItemBaseUom", fields: [baseUomId], references: [id])
+
+  conversions               ItemUomConversion[]
+  itemWarehouses            ItemWarehouse[]
+  costBalances              InventoryCostBalance[]
+  accountOverrides          ItemAccountOverride[]
+  accountDeterminationRules AccountDeterminationRule[]
+  costTransactions          InventoryCostTransaction[]
+
+   purchaseRequestLines      PurchaseRequestLine[]
+  purchaseRequisitionLines  PurchaseRequisitionLine[]
+   
+  vendorQuotationLines      VendorQuotationLine[]
+  purchaseOrderLines        PurchaseOrderLine[]
+  purchaseReceiptLines      PurchaseReceiptLine[]
+  purchaseReturnLines       PurchaseReturnLine[]
+
+  
+
+  @@index([itemClassId])
+  @@index([categoryId])
+  @@map("inventory_items")
+}
+
+model ItemUomConversion {
+  id              Uuid                             @id @onCreate(uuid())
+  inventoryItemId Uuid
+  uomId           Uuid
+  conversionRate  Decimal(precision: 20, scale: 8)
+  isPurchaseUom   Boolean                          @default(false)
+  isSalesUom      Boolean                          @default(false)
+  isActive        Boolean                          @default(true)
+
+  inventoryItem   InventoryItem                    @relation(fields: [inventoryItemId], references: [id])
+  uom             UnitOfMeasure                    @relation(fields: [uomId], references: [id])
+
+  @@unique([inventoryItemId, uomId])
+  @@map("item_uom_conversions")
+}
+
+model ItemWarehouse {
+  id                Uuid                              @id @onCreate(uuid())
+  inventoryItemId   Uuid
+  warehouseId       Uuid
+  defaultLocationId Uuid
+
+  safetyStock       Decimal(precision: 20, scale: 6)  @default(0)
+  reorderPoint      Decimal(precision: 20, scale: 6)  @default(0)
+  maximumStock      Decimal(precision: 20, scale: 6)?
+  isActive          Boolean                           @default(true)
+
+  createdAt         DateTime                          @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+
+  inventoryItem     InventoryItem                     @relation(fields: [inventoryItemId], references: [id])
+  warehouse         Warehouse                         @relation(fields: [warehouseId], references: [id])
+  defaultLocation   WarehouseLocation                 @relation(fields: [defaultLocationId], references: [id])
+
+  @@unique([inventoryItemId, warehouseId])
+  @@index([warehouseId])
+  @@map("item_warehouses")
+}
+
+model InventoryCostBalance {
+  id              Uuid                             @id @onCreate(uuid())
+  inventoryItemId Uuid
+  warehouseId     Uuid
+
+  quantityOnHand  Decimal(precision: 20, scale: 6) @default(0)
+  inventoryValue  Decimal(precision: 20, scale: 4) @default(0)
+  averageCost     Decimal(precision: 20, scale: 8) @default(0)
+
+  updatedAt       temporal.UpdatedAt
+
+  inventoryItem   InventoryItem                    @relation(fields: [inventoryItemId], references: [id])
+  warehouse       Warehouse                        @relation(fields: [warehouseId], references: [id])
+
+  @@unique([inventoryItemId, warehouseId])
+  @@map("inventory_cost_balances")
+}
+
+// ============================================================
+// ACCOUNTING MASTER DATA
+// ============================================================
+model ChartOfAccount {
+  id                        Uuid                                  @id @onCreate(uuid())
+  companyId                 Uuid
+  parentAccountId           Uuid?
+
+  accountCode               String(storage: varchar, length: 40)
+  accountName               String(storage: varchar, length: 150)
+  accountType               AccountType
+  normalBalance             NormalBalance
+
+  isHeader                  Boolean                               @default(false)
+  isPosting                 Boolean                               @default(true)
+  isActive                  Boolean                               @default(true)
+  description               String?
+
+  createdAt                 DateTime                              @default(now()) @onCreate(now())
+  updatedAt                 temporal.UpdatedAt
+
+  company                   Company                               @relation(fields: [companyId], references: [id])
+  parent                    ChartOfAccount?                       @relation("AccountTree", fields: [parentAccountId], references: [id])
+  children                  ChartOfAccount[]                      @relation("AccountTree")
+
+  classMappings             ItemClassAccountMapping[]
+  itemOverrides             ItemAccountOverride[]
+  bankAccounts              BankAccount[]
+  vendorApDefaults          Vendor[]                              @relation("VendorApAccount")
+  customerArDefaults        Customer[]                            @relation("CustomerArAccount")
+  journalLines              JournalEntryLine[]
+  accountDeterminationLines AccountDeterminationLine[]
+  glAccountPeriodBalances   GlAccountPeriodBalance[]
+  
+  arInvoiceLines     ArInvoiceLine[] @relation("ArInvoiceLineRevenueAccount")
+arInvoiceTaxLines  ArInvoiceLine[] @relation("ArInvoiceTaxAccount")
+
+cashTransactions          CashTransaction[]
+ apBillLines     ApBillLine[] @relation("ApBillLineAccount")
+apBillTaxLines  ApBillLine[] @relation("ApBillLineTaxAccount")
+
+  purchaseOrderLines        PurchaseOrderLine[]
+
+  @@unique([companyId, accountCode])
+  @@unique([companyId, id])
+  @@index([companyId, accountType])
+  @@map("chart_of_accounts")
+}
+
+model CostCenter {
+  id                   Uuid                                  @id @onCreate(uuid())
+  companyId            Uuid
+  branchId             Uuid?
+  costCenterCode       String(storage: varchar, length: 40)
+  costCenterName       String(storage: varchar, length: 150)
+  description          String?
+  isActive             Boolean                               @default(true)
+
+  createdAt            DateTime                              @default(now()) @onCreate(now())
+  updatedAt            temporal.UpdatedAt
+
+  company              Company                               @relation(fields: [companyId], references: [id])
+  branch               Branch?                               @relation(fields: [branchId], references: [id])
+  purchaseRequests     PurchaseRequest[]
+  purchaseRequisitions PurchaseRequisition[]
+  purchaseOrders       PurchaseOrder[]
+  journalLines JournalEntryLine[]
+
+  @@unique([companyId, costCenterCode])
+  @@unique([companyId, id])
+  @@map("cost_centers")
+}
+
+model ItemClassAccountMapping {
+  id          Uuid           @id @onCreate(uuid())
+  itemClassId Uuid
+  accountRole AccountRole
+  accountId   Uuid
+
+  itemClass   ItemClass      @relation(fields: [itemClassId], references: [id])
+  account     ChartOfAccount @relation(fields: [accountId], references: [id])
+  companyId   Uuid
+
+  company     Company        @relation(fields: [companyId], references: [id])
+
+  @@unique([companyId, itemClassId, accountRole])
+  @@map("item_class_account_mappings")
+}
+
+model ItemAccountOverride {
+  id              Uuid           @id @onCreate(uuid())
+  inventoryItemId Uuid
+  accountRole     AccountRole
+  accountId       Uuid
+
+  inventoryItem   InventoryItem  @relation(fields: [inventoryItemId], references: [id])
+  account         ChartOfAccount @relation(fields: [accountId], references: [id])
+
+  @@unique([inventoryItemId, accountRole])
+  @@map("item_account_overrides")
+}
+
+// ============================================================
+// VENDOR MASTER DATA
+// ============================================================
+model Vendor {
+  id                 Uuid                                   @id @onCreate(uuid())
+  companyId          Uuid
+  vendorCode         String(storage: varchar, length: 40)
+  vendorName         String(storage: varchar, length: 200)
+  taxNumber          String(storage: varchar, length: 50)?
+  email              String(storage: varchar, length: 150)?
+  phone              String(storage: varchar, length: 30)?
+
+  paymentTermId      Uuid?
+  currencyId         Uuid?
+  defaultApAccountId Uuid?
+
+  isTaxable          Boolean                                @default(false)
+  isActive           Boolean                                @default(true)
+
+  createdAt          DateTime                               @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+
+  company            Company                                @relation(fields: [companyId], references: [id])
+  paymentTerm        PaymentTerm?                           @relation(fields: [paymentTermId], references: [id])
+  currency           Currency?                              @relation(fields: [currencyId], references: [id])
+  defaultApAccount   ChartOfAccount?                        @relation("VendorApAccount", fields: [defaultApAccountId], references: [id])
+
+  locations          VendorLocation[]
+  contacts           VendorContact[]
+  apBills            ApBill[]
+  payments           VendorPayment[]
+
+  
+  
+  vendorQuotations   VendorQuotation[]
+  purchaseOrders     PurchaseOrder[]
+  purchaseReceipts   PurchaseReceipt[]
+  purchaseReturns    PurchaseReturn[]
+
+ 
+
+biddingInvitations PurchaseRequisitionBiddingVendor[]
+awards             PurchaseRequisitionAward[]
+directPurchases    PurchaseRequisitionDirectPurchase[]
+
+  @@unique([companyId, vendorCode])
+  @@map("vendors")
+}
+
+model VendorLocation {
+  id           Uuid                                   @id @onCreate(uuid())
+  vendorId     Uuid
+  locationCode String(storage: varchar, length: 30)
+  locationName String(storage: varchar, length: 150)
+  address      String?
+  city         String(storage: varchar, length: 100)?
+  province     String(storage: varchar, length: 100)?
+  postalCode   String(storage: varchar, length: 20)?
+  countryCode  String(storage: varchar, length: 2)    @default("ID")
+  isDefault    Boolean                                @default(false)
+  isActive     Boolean                                @default(true)
+
+  vendor       Vendor                                 @relation(fields: [vendorId], references: [id])
+
+  @@unique([vendorId, locationCode])
+  @@map("vendor_locations")
+}
+
+model VendorContact {
+  id          Uuid                                   @id @onCreate(uuid())
+  vendorId    Uuid
+  contactName String(storage: varchar, length: 150)
+  email       String(storage: varchar, length: 150)?
+  phone       String(storage: varchar, length: 30)?
+  position    String(storage: varchar, length: 100)?
+  isPrimary   Boolean                                @default(false)
+  isActive    Boolean                                @default(true)
+
+  vendor      Vendor                                 @relation(fields: [vendorId], references: [id])
+
+  @@map("vendor_contacts")
+}
+
+// ============================================================
+// CUSTOMER MASTER DATA
+// ============================================================
+model Customer {
+  id                 Uuid                                   @id @onCreate(uuid())
+  companyId          Uuid
+  customerCode       String(storage: varchar, length: 40)
+  customerName       String(storage: varchar, length: 200)
+  taxNumber          String(storage: varchar, length: 50)?
+  email              String(storage: varchar, length: 150)?
+  phone              String(storage: varchar, length: 30)?
+
+  paymentTermId      Uuid?
+  currencyId         Uuid?
+  defaultArAccountId Uuid?
+  creditLimit        Decimal(precision: 20, scale: 4)?
+
+  isTaxable          Boolean                                @default(false)
+  isActive           Boolean                                @default(true)
+
+  createdAt          DateTime                               @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+
+  company            Company                                @relation(fields: [companyId], references: [id])
+  paymentTerm        PaymentTerm?                           @relation(fields: [paymentTermId], references: [id])
+  currency           Currency?                              @relation(fields: [currencyId], references: [id])
+  defaultArAccount   ChartOfAccount?                        @relation("CustomerArAccount", fields: [defaultArAccountId], references: [id])
+
+  locations          CustomerLocation[]
+  contacts           CustomerContact[]
+  arInvoices         ArInvoice[]
+  receipts           CustomerReceipt[]
+
+  @@unique([companyId, customerCode])
+  @@map("customers")
+}
+
+model CustomerLocation {
+  id           Uuid                                   @id @onCreate(uuid())
+  customerId   Uuid
+  locationCode String(storage: varchar, length: 30)
+  locationName String(storage: varchar, length: 150)
+  address      String?
+  city         String(storage: varchar, length: 100)?
+  province     String(storage: varchar, length: 100)?
+  postalCode   String(storage: varchar, length: 20)?
+  countryCode  String(storage: varchar, length: 2)    @default("ID")
+  isDefault    Boolean                                @default(false)
+  isActive     Boolean                                @default(true)
+
+  customer     Customer                               @relation(fields: [customerId], references: [id])
+
+  @@unique([customerId, locationCode])
+  @@map("customer_locations")
+}
+
+model CustomerContact {
+  id          Uuid                                   @id @onCreate(uuid())
+  customerId  Uuid
+  contactName String(storage: varchar, length: 150)
+  email       String(storage: varchar, length: 150)?
+  phone       String(storage: varchar, length: 30)?
+  position    String(storage: varchar, length: 100)?
+  isPrimary   Boolean                                @default(false)
+  isActive    Boolean                                @default(true)
+
+  customer    Customer                               @relation(fields: [customerId], references: [id])
+
+  @@map("customer_contacts")
+}
+
+// ============================================================
+// PAYMENT & TAX CONFIGURATION
+// ============================================================
+model PaymentTerm {
+  id               Uuid                                  @id @onCreate(uuid())
+  companyId        Uuid
+  termCode         String(storage: varchar, length: 30)
+  termName         String(storage: varchar, length: 100)
+  dueDays          Int                                   @default(0)
+  discountPercent  Decimal(precision: 8, scale: 4)       @default(0)
+  discountDays     Int                                   @default(0)
+  isActive         Boolean                               @default(true)
+
+  company          Company                               @relation(fields: [companyId], references: [id])
+  vendors          Vendor[]
+  customers        Customer[]
+  vendorQuotations VendorQuotation[]
+  purchaseOrders   PurchaseOrder[]
+
+  
+
+  @@unique([companyId, termCode])
+  @@map("payment_terms")
+}
+
+model TaxCategory {
+  id           Uuid                                  @id @onCreate(uuid())
+  companyId    Uuid
+  categoryCode String(storage: varchar, length: 30)
+  categoryName String(storage: varchar, length: 100)
+  description  String?
+  isActive     Boolean                               @default(true)
+
+  company      Company                               @relation(fields: [companyId], references: [id])
+  taxes        TaxCode[]
+
+  @@unique([companyId, categoryCode])
+  @@map("tax_categories")
+}
+
+model TaxCode {
+  id                 Uuid                                  @id @onCreate(uuid())
+  taxCategoryId      Uuid
+  taxCode            String(storage: varchar, length: 30)
+  taxName            String(storage: varchar, length: 100)
+  taxType            TaxType
+  taxRate            Decimal(precision: 8, scale: 4)
+  effectiveFrom      Date
+  effectiveTo        Date?
+  isActive           Boolean                               @default(true)
+
+  createdAt          DateTime                              @default(now()) @onCreate(now())
+
+  taxCategory        TaxCategory                           @relation(fields: [taxCategoryId], references: [id])
+  purchaseOrderLines PurchaseOrderLine[]
+  apBillLines     ApBillLine[]
+arInvoiceLines  ArInvoiceLine[]
+
+  @@unique([taxCategoryId, taxCode, effectiveFrom])
+  @@map("tax_codes")
+}
+
+model PaymentMethod {
+  id         Uuid                                  @id @onCreate(uuid())
+  companyId  Uuid
+  methodCode String(storage: varchar, length: 30)
+  methodName String(storage: varchar, length: 100)
+  isActive   Boolean                               @default(true)
+
+  company    Company                               @relation(fields: [companyId], references: [id])
+
+  @@unique([companyId, methodCode])
+  @@map("payment_methods")
+}
+
+model ShippingMethod {
+  id             Uuid                                  @id @onCreate(uuid())
+  companyId      Uuid
+  methodCode     String(storage: varchar, length: 30)
+  methodName     String(storage: varchar, length: 100)
+  description    String?
+  isActive       Boolean                               @default(true)
+
+  company        Company                               @relation(fields: [companyId], references: [id])
+  purchaseOrders PurchaseOrder[]
+
+  @@unique([companyId, methodCode])
+  @@map("shipping_methods")
+}
+
+// ============================================================
+// BANK ACCOUNT
+// ============================================================
+model BankAccount {
+  id               Uuid                                   @id @onCreate(uuid())
+  companyId        Uuid
+  accountId        Uuid
+  currencyId       Uuid
+  bankName         String(storage: varchar, length: 100)
+  accountName      String(storage: varchar, length: 150)
+  accountNumber    String(storage: varchar, length: 100)
+  branchName       String(storage: varchar, length: 100)?
+  isActive         Boolean                                @default(true)
+
+  createdAt        DateTime                               @default(now()) @onCreate(now())
+  updatedAt        temporal.UpdatedAt
+
+  company          Company                                @relation(fields: [companyId], references: [id])
+  account          ChartOfAccount                         @relation(fields: [accountId], references: [id])
+  currency         Currency                               @relation(fields: [currencyId], references: [id])
+  vendorPayments   VendorPayment[]
+  customerReceipts CustomerReceipt[]
+  cashTransactions CashTransaction[]
+  bankStatements   BankStatement[]
+
+  @@unique([companyId, accountNumber])
+  @@map("bank_accounts")
+}
+
+// ============================================================
+// NUMBERING SEQUENCE
+// ============================================================
+model NumberingSequence {
+  id            Uuid                                  @id @onCreate(uuid())
+  companyId     Uuid
+  sequenceCode  String(storage: varchar, length: 40)
+  sequenceName  String(storage: varchar, length: 100)
+  prefix        String(storage: varchar, length: 30)?
+  suffix        String(storage: varchar, length: 30)?
+  nextNumber    BigInt                                @default(1)
+  paddingLength Int                                   @default(5)
+  resetYearly   Boolean                               @default(false)
+  resetMonthly  Boolean                               @default(false)
+  isActive      Boolean                               @default(true)
+
+  company       Company                               @relation(fields: [companyId], references: [id])
+
+  @@unique([companyId, sequenceCode])
+  @@map("numbering_sequences")
+}
+
+// ============================================================
+// USER & AUTHENTICATION
+// ============================================================
+model AppUser {
+  id                 Uuid                                  @id @onCreate(uuid())
+  email              String(storage: varchar, length: 150) @unique
+  username           String(storage: varchar, length: 80)? @unique
+  passwordHash       String(storage: varchar, length: 255)
+
+  fullName           String(storage: varchar, length: 150)
+  phone              String(storage: varchar, length: 30)?
+  avatarUrl          String?
+
+  status             UserStatus                            @default(ACTIVE)
+  emailVerifiedAt    DateTime?
+  lastLoginAt        DateTime?
+  failedLoginCount   Int                                   @default(0)
+  lockedUntil        DateTime?
+
+  mustChangePassword Boolean                               @default(false)
+  passwordChangedAt  DateTime?
+
+  createdAt          DateTime                              @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+
+  companies          UserCompany[]
+  sessions           UserSession[]
+  auditLogs          AuditLog[]                            @relation("AuditActor")
+createdJournalEntries JournalEntry[] @relation("JournalCreator")
+postedJournalEntries  JournalEntry[] @relation("JournalPoster")
+
+workgroupsCreated          Workgroup[] @relation("WorkgroupCreatedBy")
+approvalMapsCreated        ApprovalMap[] @relation("ApprovalMapCreatedBy")
+
+approvalCyclesSubmitted    ApprovalCycle[] @relation("ApprovalCycleSubmittedBy")
+
+approvalRuleUserApprovers  ApprovalRuleApprover[] @relation("ApprovalRuleUser")
+approvalTasksAssigned      ApprovalTask[] @relation("ApprovalTaskAssignedUser")
+
+approvalDecisions          ApprovalDecision[] @relation("ApprovalDecisionActor")
+approvalHistories           ApprovalHistory[] @relation("ApprovalHistoryActor")
+approvalCyclesReturnedTo ApprovalCycle[] @relation("ApprovalCycleReturnedTo")
+  @@map("app_users")
+}
+
+model UserCompany {
+  id        Uuid       @id @onCreate(uuid())
+  userId    Uuid
+  companyId Uuid
+  isDefault Boolean    @default(false)
+  isActive  Boolean    @default(true)
+
+  joinedAt  DateTime   @default(now()) @onCreate(now())
+
+  user      AppUser    @relation(fields: [userId], references: [id])
+  company   Company    @relation(fields: [companyId], references: [id])
+
+  workgroupMemberships WorkgroupMember[]
+  userRoles UserRole[]
+
+  @@unique([userId, companyId])
+  @@unique([companyId, id])
+  @@map("user_companies")
+}
+
+// ============================================================
+// ROLE & PERMISSION
+// ============================================================
+model Role {
+  id          Uuid                                  @id @onCreate(uuid())
+  companyId   Uuid
+  roleCode    String(storage: varchar, length: 50)
+  roleName    String(storage: varchar, length: 100)
+  description String?
+  isSystem    Boolean                               @default(false)
+  isActive    Boolean                               @default(true)
+
+  createdAt   DateTime                              @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  company     Company                               @relation(fields: [companyId], references: [id])
+  userRoles   UserRole[]
+  permissions RolePermission[]
+
+  @@unique([companyId, roleCode])
+  @@unique([companyId, id])
+  @@map("roles")
+}
+
+model Permission {
+  id             Uuid                                  @id @onCreate(uuid())
+  permissionCode String(storage: varchar, length: 120) @unique
+  permissionName String(storage: varchar, length: 150)
+  moduleCode     String(storage: varchar, length: 60)
+  description    String?
+  menuPermissions MenuPermission[]
+  createdAt      DateTime                              @default(now()) @onCreate(now())
+
+  roles          RolePermission[]
+
+  @@index([moduleCode])
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           Uuid       @id @onCreate(uuid())
+  roleId       Uuid
+  permissionId Uuid
+
+  createdAt    DateTime   @default(now()) @onCreate(now())
+
+  role         Role       @relation(fields: [roleId], references: [id])
+  permission   Permission @relation(fields: [permissionId], references: [id])
+
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  id            Uuid          @id @onCreate(uuid())
+  userCompanyId Uuid
+  roleId        Uuid
+
+  scope         UserRoleScope @default(COMPANY)
+  branchId      Uuid?
+  warehouseId   Uuid?
+
+  isActive      Boolean       @default(true)
+  assignedAt    DateTime      @default(now()) @onCreate(now())
+  expiresAt     DateTime?
+
+  userCompany   UserCompany   @relation(fields: [userCompanyId], references: [id])
+  role          Role          @relation(fields: [roleId], references: [id])
+  branch        Branch?       @relation(fields: [branchId], references: [id])
+  warehouse     Warehouse?    @relation(fields: [warehouseId], references: [id])
+
+  @@index([userCompanyId])
+  @@index([roleId])
+  @@index([branchId])
+  @@index([warehouseId])
+  @@map("user_roles")
+}
+
+// ============================================================
+// USER SESSION
+// ============================================================
+model UserSession {
+  id               Uuid                                  @id @onCreate(uuid())
+  userId           Uuid
+  refreshTokenHash String(storage: varchar, length: 255) @unique
+
+  status           SessionStatus                         @default(ACTIVE)
+  ipAddress        String(storage: varchar, length: 50)?
+  userAgent        String?
+  deviceName       String?
+
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  lastUsedAt       DateTime?
+
+  createdAt        DateTime                              @default(now()) @onCreate(now())
+
+  user             AppUser                               @relation(fields: [userId], references: [id])
+
+  @@index([userId, status])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+// ============================================================
+// AUDIT LOG
+// ============================================================
+model AuditLog {
+  id          Uuid                                   @id @onCreate(uuid())
+  userId      Uuid?
+  action      String(storage: varchar, length: 60)
+  module      String(storage: varchar, length: 60)
+  entityName  String(storage: varchar, length: 100)
+  entityId    String(storage: varchar, length: 100)?
+
+  description String?
+  oldValues   Jsonb?
+  newValues   Jsonb?
+
+  ipAddress   String(storage: varchar, length: 50)?
+  userAgent   String?
+
+  createdAt   DateTime                               @default(now()) @onCreate(now())
+
+  user        AppUser?                               @relation("AuditActor", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([module, entityName, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model MenuPermission {
+  id           Uuid       @id @onCreate(uuid())
+
+  menuId       Uuid
+  permissionId Uuid
+
+  createdAt    DateTime   @default(now()) @onCreate(now())
+
+  menu         Menu       @relation(fields: [menuId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([menuId, permissionId])
+  @@index([permissionId])
+}
+
+model Menu {
+  id             Uuid                                   @id @onCreate(uuid())
+  parentId       Uuid?
+
+  menuCode       String(storage: varchar, length: 40)   @unique
+  menuName       String(storage: varchar, length: 120)
+
+  menuType       MenuType                               @default(PAGE)
+
+  routePath      String(storage: varchar, length: 255)?
+  externalUrl    String(storage: varchar, length: 500)?
+
+  icon           String(storage: varchar, length: 80)?
+  description    String(storage: varchar, length: 255)?
+
+  sortOrder      Int                                    @default(0)
+
+  permissionMode MenuPermissionMode                     @default(ANY)
+
+  isVisible      Boolean                                @default(true)
+  isActive       Boolean                                @default(true)
+
+  openInNewTab   Boolean                                @default(false)
+
+  createdAt      DateTime                               @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  parent         Menu?                                  @relation("MenuHierarchy", fields: [parentId], references: [id], onDelete: Restrict)
+
+  children       Menu[]                                 @relation("MenuHierarchy")
+
+  permissions    MenuPermission[]
+
+  @@index([parentId, sortOrder])
+  @@index([isActive, isVisible])
+}
+
+model FiscalYear {
+  id             Uuid               @id @onCreate(uuid())
+  companyId      Uuid
+  branchId       Uuid?
+
+  yearCode       String
+  yearName       String
+
+  startDate      Date
+  endDate        Date
+
+  status         FiscalYearStatus   @default(OPEN)
+  isActive       Boolean            @default(true)
+
+  company        Company            @relation(fields: [companyId], references: [id])
+  branch         Branch?            @relation(fields: [branchId], references: [id])
+
+  periods        AccountingPeriod[]
+  journalEntries JournalEntry[]
+
+  createdAt      DateTime           @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@unique([companyId, yearCode])
+  @@index([companyId, startDate, endDate])
+}
+
+model AccountingPeriod {
+  id             Uuid                     @id @onCreate(uuid())
+  fiscalYearId   Uuid
+
+  periodNumber   Int
+  periodCode     String
+  periodName     String
+
+  startDate      Date
+  endDate        Date
+
+  status         AccountingPeriodStatus   @default(FUTURE)
+
+  fiscalYear     FiscalYear               @relation(fields: [fiscalYearId], references: [id])
+  journalEntries JournalEntry[]
+  glBalances     GlAccountPeriodBalance[]
+
+  createdAt      DateTime                 @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@unique([fiscalYearId, periodNumber])
+  @@unique([fiscalYearId, periodCode])
+  @@index([startDate, endDate, status])
+}
+
+model AccountDeterminationRule {
+  id              Uuid                       @id @onCreate(uuid())
+
+  companyId       Uuid
+  branchId        Uuid?
+  warehouseId     Uuid?
+
+  itemClassId     Uuid?
+  inventoryItemId Uuid?
+
+  event           AccountDeterminationEvent
+  priority        Int                        @default(100)
+
+  description     String?
+  isActive        Boolean                    @default(true)
+
+  company         Company                    @relation(fields: [companyId], references: [id])
+  branch          Branch?                    @relation(fields: [branchId], references: [id])
+  warehouse       Warehouse?                 @relation(fields: [warehouseId], references: [id])
+  itemClass       ItemClass?                 @relation(fields: [itemClassId], references: [id])
+  inventoryItem   InventoryItem?             @relation(fields: [inventoryItemId], references: [id])
+
+  lines           AccountDeterminationLine[]
+
+  createdAt       DateTime                   @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([companyId, event, isActive, priority], map: "adr_event_idx")
+  @@index([companyId, branchId, warehouseId], map: "adr_location_idx")
+  @@index([companyId, inventoryItemId, itemClassId], map: "adr_item_idx")
+}
+
+model AccountDeterminationLine {
+  id          Uuid                     @id @onCreate(uuid())
+
+  ruleId      Uuid
+  accountRole AccountRole
+  accountId   Uuid
+
+  description String?
+
+  rule        AccountDeterminationRule @relation(fields: [ruleId], references: [id])
+  account     ChartOfAccount           @relation(fields: [accountId], references: [id])
+
+  createdAt   DateTime                 @default(now()) @onCreate(now())
+
+  @@unique([ruleId, accountRole])
+  @@index([accountId])
+}
+
+model JournalEntry {
+  id                 Uuid                   @id @onCreate(uuid())
+
+  companyId          Uuid
+  branchId           Uuid?
+  fiscalYearId       Uuid
+  accountingPeriodId Uuid
+
+  journalNumber      String
+  journalDate        Date
+  postingDate        Date
+
+  sourceModule       JournalSourceModule
+  sourceType         String
+  sourceId           Uuid
+
+  description        String?
+
+  totalDebit         Decimal(as: bigNumber) @default(0)
+  totalCredit        Decimal(as: bigNumber) @default(0)
+
+  status             JournalStatus          @default(DRAFT)
+  postedAt           DateTime?
+  postedById         Uuid?
+
+  reversalOfId       Uuid?
+  reversalReason     String?
+
+  company            Company                @relation(fields: [companyId], references: [id])
+  branch             Branch?                @relation(fields: [branchId], references: [id])
+  fiscalYear         FiscalYear             @relation(fields: [fiscalYearId], references: [id])
+  accountingPeriod   AccountingPeriod       @relation(fields: [accountingPeriodId], references: [id])
+
+  lines              JournalEntryLine[]
+
+  reversalOf         JournalEntry?          @relation("JournalReversal", fields: [reversalOfId], references: [id])
+  reversals          JournalEntry[]         @relation("JournalReversal")
+
+  createdAt          DateTime               @default(now()) @onCreate(now())
+  updatedAt          temporal.UpdatedAt
+
+  apBills            ApBill[]
+  vendorPayments     VendorPayment[]
+  arInvoices         ArInvoice[]
+  customerReceipts   CustomerReceipt[]
+  cashTransactions   CashTransaction[]
+
+  createdById Uuid
+createdBy   AppUser @relation("JournalCreator", fields: [createdById], references: [id])
+
+postedBy    AppUser? @relation("JournalPoster", fields: [postedById], references: [id])
+
+  @@unique([companyId, journalNumber])
+  @@unique([companyId, sourceModule, sourceType, sourceId])
+  @@index([companyId, journalDate])
+  @@index([companyId, accountingPeriodId, status])
+}
+
+model JournalEntryLine {
+  id               Uuid                   @id @onCreate(uuid())
+
+  journalEntryId   Uuid
+  accountId        Uuid
+
+  lineNumber       Int
+
+  description      String?
+
+  debitAmount      Decimal(as: bigNumber) @default(0)
+  creditAmount     Decimal(as: bigNumber) @default(0)
+
+  currencyId       Uuid?
+  exchangeRate     Decimal(as: bigNumber) @default(1)
+
+  baseDebitAmount  Decimal(as: bigNumber) @default(0)
+  baseCreditAmount Decimal(as: bigNumber) @default(0)
+
+  costCenterId     Uuid?
+  branchId         Uuid?
+
+  journalEntry     JournalEntry           @relation(fields: [journalEntryId], references: [id])
+  account          ChartOfAccount         @relation(fields: [accountId], references: [id])
+
+  createdAt        DateTime               @default(now()) @onCreate(now())
+
+  currency         Currency?              @relation(fields: [currencyId], references: [id])
+  costCenter       CostCenter?            @relation(fields: [costCenterId], references: [id])
+  branch           Branch?                @relation(fields: [branchId], references: [id])
+
+  @@unique([journalEntryId, lineNumber])
+  @@index([accountId])
+  @@index([costCenterId])
+}
+
+model GlAccountPeriodBalance {
+  id                 Uuid                   @id @onCreate(uuid())
+
+  companyId          Uuid
+  accountingPeriodId Uuid
+  accountId          Uuid
+
+  openingDebit       Decimal(as: bigNumber) @default(0)
+  openingCredit      Decimal(as: bigNumber) @default(0)
+
+  periodDebit        Decimal(as: bigNumber) @default(0)
+  periodCredit       Decimal(as: bigNumber) @default(0)
+
+  endingDebit        Decimal(as: bigNumber) @default(0)
+  endingCredit       Decimal(as: bigNumber) @default(0)
+
+  company            Company                @relation(fields: [companyId], references: [id])
+  accountingPeriod   AccountingPeriod       @relation(fields: [accountingPeriodId], references: [id])
+  account            ChartOfAccount         @relation(fields: [accountId], references: [id])
+
+  updatedAt          temporal.UpdatedAt
+
+  @@unique([companyId, accountingPeriodId, accountId])
+  @@index([companyId, accountId])
+}
+
+model ApBill {
+  id                  Uuid                       @id @onCreate(uuid())
+
+  companyId           Uuid
+  vendorId            Uuid
+
+  billNumber          String
+  vendorInvoiceNumber String
+
+  billDate            Date
+  dueDate             Date
+
+  currencyId          Uuid
+  exchangeRate        Decimal(as: bigNumber)     @default(1)
+
+  subtotal            Decimal(as: bigNumber)     @default(0)
+  taxTotal            Decimal(as: bigNumber)     @default(0)
+  discountTotal       Decimal(as: bigNumber)     @default(0)
+  grandTotal          Decimal(as: bigNumber)     @default(0)
+
+  paidAmount          Decimal(as: bigNumber)     @default(0)
+  outstandingAmount   Decimal(as: bigNumber)     @default(0)
+
+  status              ApBillStatus               @default(DRAFT)
+
+  description         String?
+  postedAt            DateTime?
+  postedById          Uuid?
+
+  company             Company                    @relation(fields: [companyId], references: [id])
+  vendor              Vendor                     @relation(fields: [vendorId], references: [id])
+
+  lines               ApBillLine[]
+  paymentApplications VendorPaymentApplication[]
+
+  createdAt           DateTime                   @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+
+  journalEntryId      Uuid?
+  journalEntry        JournalEntry?              @relation(fields: [journalEntryId], references: [id])
+
+  @@unique([companyId, billNumber])
+  @@unique([companyId, vendorId, vendorInvoiceNumber])
+  @@index([companyId, vendorId, billDate])
+  @@index([companyId, dueDate, status])
+}
+ model ApBillLine {
+  id              Uuid                   @id @onCreate(uuid())
+
+  apBillId        Uuid
+  lineNumber      Int
+
+  description     String?
+
+  inventoryItemId Uuid?
+  quantity        Decimal(as: bigNumber) @default(0)
+  unitCost        Decimal(as: bigNumber) @default(0)
+
+  subtotal        Decimal(as: bigNumber) @default(0)
+  taxAmount       Decimal(as: bigNumber) @default(0)
+  lineTotal       Decimal(as: bigNumber) @default(0)
+
+  accountId       Uuid
+  taxAccountId    Uuid?
+  taxCodeId       Uuid?
+
+  taxRate         Decimal(precision: 8, scale: 4) @default(0)
+
+  sourceType      String?
+  sourceId        Uuid?
+
+  apBill ApBill @relation(
+    fields: [apBillId],
+    references: [id]
+  )
+
+  account ChartOfAccount @relation(
+    "ApBillLineAccount",
+    fields: [accountId],
+    references: [id]
+  )
+
+  taxAccount ChartOfAccount? @relation(
+    "ApBillLineTaxAccount",
+    fields: [taxAccountId],
+    references: [id]
+  )
+
+  taxCode TaxCode? @relation(
+    fields: [taxCodeId],
+    references: [id]
+  )
+
+  createdAt DateTime @default(now()) @onCreate(now())
+
+  @@unique([apBillId, lineNumber])
+  @@index([accountId])
+  @@index([taxAccountId])
+  @@index([taxCodeId])
+}
+
+model VendorPayment {
+  id              Uuid                       @id @onCreate(uuid())
+
+  companyId       Uuid
+  vendorId        Uuid
+  bankAccountId   Uuid
+
+  paymentNumber   String
+  paymentDate     Date
+
+  currencyId      Uuid
+  exchangeRate    Decimal(as: bigNumber)     @default(1)
+
+  paymentAmount   Decimal(as: bigNumber)
+  appliedAmount   Decimal(as: bigNumber)     @default(0)
+  unappliedAmount Decimal(as: bigNumber)     @default(0)
+
+  status          VendorPaymentStatus        @default(DRAFT)
+
+  journalEntryId  Uuid?
+
+  referenceNumber String?
+  description     String?
+
+  postedAt        DateTime?
+  postedById      Uuid?
+
+  company         Company                    @relation(fields: [companyId], references: [id])
+  vendor          Vendor                     @relation(fields: [vendorId], references: [id])
+  bankAccount     BankAccount                @relation(fields: [bankAccountId], references: [id])
+
+  applications    VendorPaymentApplication[]
+
+  createdAt       DateTime                   @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  journalEntry    JournalEntry?              @relation(fields: [journalEntryId], references: [id])
+
+  @@unique([companyId, paymentNumber])
+  @@index([companyId, vendorId, paymentDate])
+}
+
+model VendorPaymentApplication {
+  id              Uuid                   @id @onCreate(uuid())
+
+  vendorPaymentId Uuid
+  apBillId        Uuid
+
+  appliedAmount   Decimal(as: bigNumber)
+
+  vendorPayment   VendorPayment          @relation(fields: [vendorPaymentId], references: [id])
+  apBill          ApBill                 @relation(fields: [apBillId], references: [id])
+
+  createdAt       DateTime               @default(now()) @onCreate(now())
+
+  @@unique([vendorPaymentId, apBillId])
+  @@index([apBillId])
+}
+
+model ArInvoice {
+  id                       Uuid                         @id @onCreate(uuid())
+
+  companyId                Uuid
+  customerId               Uuid
+
+  invoiceNumber            String
+  customerInvoiceReference String?
+
+  invoiceDate              Date
+  dueDate                  Date
+
+  currencyId               Uuid
+  exchangeRate             Decimal(as: bigNumber)       @default(1)
+
+  subtotal                 Decimal(as: bigNumber)       @default(0)
+  taxTotal                 Decimal(as: bigNumber)       @default(0)
+  discountTotal            Decimal(as: bigNumber)       @default(0)
+  grandTotal               Decimal(as: bigNumber)       @default(0)
+
+  receivedAmount           Decimal(as: bigNumber)       @default(0)
+  outstandingAmount        Decimal(as: bigNumber)       @default(0)
+
+  status                   ArInvoiceStatus              @default(DRAFT)
+
+  description              String?
+  postedAt                 DateTime?
+  postedById               Uuid?
+
+  company                  Company                      @relation(fields: [companyId], references: [id])
+  customer                 Customer                     @relation(fields: [customerId], references: [id])
+
+  lines                    ArInvoiceLine[]
+  receiptApplications      CustomerReceiptApplication[]
+
+  createdAt                DateTime                     @default(now()) @onCreate(now())
+  updatedAt                temporal.UpdatedAt
+  journalEntryId           Uuid?
+  journalEntry             JournalEntry?                @relation(fields: [journalEntryId], references: [id])
+
+  @@unique([companyId, invoiceNumber])
+  @@index([companyId, customerId, invoiceDate])
+  @@index([companyId, dueDate, status])
+}
+
+model ArInvoiceLine {
+  id               Uuid                   @id @onCreate(uuid())
+
+  arInvoiceId      Uuid
+  lineNumber       Int
+
+  description      String?
+
+  inventoryItemId  Uuid?
+  quantity         Decimal(as: bigNumber) @default(0)
+  unitPrice        Decimal(as: bigNumber) @default(0)
+
+  subtotal         Decimal(as: bigNumber) @default(0)
+  taxAmount        Decimal(as: bigNumber) @default(0)
+  lineTotal        Decimal(as: bigNumber) @default(0)
+
+  revenueAccountId Uuid
+  taxAccountId     Uuid?
+
+  arInvoice        ArInvoice              @relation(fields: [arInvoiceId], references: [id])
+   
+taxCodeId Uuid?
+taxRate   Decimal(precision: 8, scale: 4) @default(0)
+
+revenueAccount ChartOfAccount @relation(
+  "ArInvoiceLineRevenueAccount",
+  fields: [revenueAccountId],
+  references: [id]
+)
+
+taxAccount ChartOfAccount? @relation(
+  "ArInvoiceTaxAccount",
+  fields: [taxAccountId],
+  references: [id]
+)
+
+taxCode TaxCode? @relation(
+  fields: [taxCodeId],
+  references: [id]
+)
+  createdAt        DateTime               @default(now()) @onCreate(now())
+
+  @@unique([arInvoiceId, lineNumber])
+  @@index([revenueAccountId])
+}
+
+model CustomerReceipt {
+  id              Uuid                         @id @onCreate(uuid())
+
+  companyId       Uuid
+  customerId      Uuid
+  bankAccountId   Uuid
+
+  receiptNumber   String
+  receiptDate     Date
+
+  currencyId      Uuid
+  exchangeRate    Decimal(as: bigNumber)       @default(1)
+
+  receiptAmount   Decimal(as: bigNumber)
+  appliedAmount   Decimal(as: bigNumber)       @default(0)
+  unappliedAmount Decimal(as: bigNumber)       @default(0)
+
+  status          CustomerReceiptStatus        @default(DRAFT)
+
+  referenceNumber String?
+  description     String?
+
+  postedAt        DateTime?
+  postedById      Uuid?
+
+  company         Company                      @relation(fields: [companyId], references: [id])
+  customer        Customer                     @relation(fields: [customerId], references: [id])
+  bankAccount     BankAccount                  @relation(fields: [bankAccountId], references: [id])
+
+  applications    CustomerReceiptApplication[]
+
+  createdAt       DateTime                     @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+  journalEntryId  Uuid?
+  journalEntry    JournalEntry?                @relation(fields: [journalEntryId], references: [id])
+
+  @@unique([companyId, receiptNumber])
+  @@index([companyId, customerId, receiptDate])
+}
+
+model CustomerReceiptApplication {
+  id                Uuid                   @id @onCreate(uuid())
+
+  customerReceiptId Uuid
+  arInvoiceId       Uuid
+
+  appliedAmount     Decimal(as: bigNumber)
+
+  customerReceipt   CustomerReceipt        @relation(fields: [customerReceiptId], references: [id])
+  arInvoice         ArInvoice              @relation(fields: [arInvoiceId], references: [id])
+
+  createdAt         DateTime               @default(now()) @onCreate(now())
+
+  @@unique([customerReceiptId, arInvoiceId])
+  @@index([arInvoiceId])
+}
+
+model CashTransaction {
+  id                    Uuid                      @id @onCreate(uuid())
+
+  companyId             Uuid
+  bankAccountId         Uuid
+  accountId             Uuid
+
+  transactionNumber     String
+  transactionDate       Date
+
+  transactionType       CashTransactionType
+
+  description           String?
+  referenceNumber       String?
+
+  debitAmount           Decimal(as: bigNumber)    @default(0)
+  creditAmount          Decimal(as: bigNumber)    @default(0)
+
+  currencyId            Uuid
+  exchangeRate          Decimal(as: bigNumber)    @default(1)
+
+  journalEntryId        Uuid?
+
+  company               Company                   @relation(fields: [companyId], references: [id])
+  bankAccount           BankAccount               @relation(fields: [bankAccountId], references: [id])
+  account               ChartOfAccount            @relation(fields: [accountId], references: [id])
+
+  createdAt             DateTime                  @default(now()) @onCreate(now())
+  updatedAt             temporal.UpdatedAt
+
+  journalEntry          JournalEntry?             @relation(fields: [journalEntryId], references: [id])
+  reconciliationMatches BankReconciliationMatch[]
+
+  @@unique([companyId, transactionNumber])
+  @@index([companyId, bankAccountId, transactionDate], map: "ct_bank_date_idx")
+}
+
+model BankStatement {
+  id              Uuid                   @id @onCreate(uuid())
+
+  companyId       Uuid
+  bankAccountId   Uuid
+
+  statementNumber String
+  statementDate   Date
+
+  startDate       Date
+  endDate         Date
+
+  openingBalance  Decimal(as: bigNumber)
+  closingBalance  Decimal(as: bigNumber)
+
+  company         Company                @relation(fields: [companyId], references: [id])
+  bankAccount     BankAccount            @relation(fields: [bankAccountId], references: [id])
+
+  lines           BankStatementLine[]
+  reconciliations BankReconciliation[]
+
+  createdAt       DateTime               @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@unique([companyId, bankAccountId, statementNumber])
+}
+
+model BankStatementLine {
+  id              Uuid                      @id @onCreate(uuid())
+
+  bankStatementId Uuid
+  lineNumber      Int
+
+  transactionDate Date
+  description     String?
+  referenceNumber String?
+
+  debitAmount     Decimal(as: bigNumber)    @default(0)
+  creditAmount    Decimal(as: bigNumber)    @default(0)
+  runningBalance  Decimal(as: bigNumber)?
+
+  isReconciled    Boolean                   @default(false)
+
+  bankStatement   BankStatement             @relation(fields: [bankStatementId], references: [id])
+
+  createdAt       DateTime                  @default(now()) @onCreate(now())
+  matches         BankReconciliationMatch[]
+
+  @@unique([bankStatementId, lineNumber])
+}
+
+model BankReconciliation {
+  id                   Uuid                      @id @onCreate(uuid())
+
+  companyId            Uuid
+  bankStatementId      Uuid
+
+  reconciliationNumber String
+  reconciliationDate   Date
+
+  statementBalance     Decimal(as: bigNumber)
+  bookBalance          Decimal(as: bigNumber)
+  differenceAmount     Decimal(as: bigNumber)    @default(0)
+
+  status               BankReconciliationStatus  @default(DRAFT)
+
+  company              Company                   @relation(fields: [companyId], references: [id])
+  bankStatement        BankStatement             @relation(fields: [bankStatementId], references: [id])
+
+  createdAt            DateTime                  @default(now()) @onCreate(now())
+  updatedAt            temporal.UpdatedAt
+  matches              BankReconciliationMatch[]
+
+  @@unique([companyId, reconciliationNumber])
+  @@index([companyId, reconciliationDate, status], map: "br_date_status_idx")
+}
+
+model InventoryCostTransaction {
+  id              Uuid                   @id @onCreate(uuid())
+
+  companyId       Uuid
+  inventoryItemId Uuid
+  warehouseId     Uuid
+
+  transactionDate Date
+  transactionType InventoryCostTransactionType
+sourceType      InventoryCostSourceType
+  sourceId        Uuid
+  sourceLineId    Uuid?
+
+  quantityIn      Decimal(as: bigNumber) @default(0)
+  quantityOut     Decimal(as: bigNumber) @default(0)
+
+  unitCost        Decimal(as: bigNumber) @default(0)
+  totalCost       Decimal(as: bigNumber) @default(0)
+
+  balanceQuantity Decimal(as: bigNumber) @default(0)
+  balanceValue    Decimal(as: bigNumber) @default(0)
+  averageCost     Decimal(as: bigNumber) @default(0)
+
+  inventoryItem   InventoryItem          @relation(fields: [inventoryItemId], references: [id])
+  warehouse       Warehouse              @relation(fields: [warehouseId], references: [id])
+
+  createdAt       DateTime               @default(now()) @onCreate(now())
+
+  @@unique([companyId, sourceType, sourceId, sourceLineId])
+  
+  
+
+@@index(
+  [companyId, inventoryItemId, warehouseId, transactionDate],
+  map: "ict_item_warehouse_date_idx"
+)
+
+@@index(
+  [companyId, sourceType, sourceId],
+  map: "ict_source_idx"
+)
+}
+
+model BankReconciliationMatch {
+  id                Uuid                   @id @onCreate(uuid())
+
+  reconciliationId  Uuid
+  statementLineId   Uuid
+  cashTransactionId Uuid
+
+  matchedAmount     Decimal(as: bigNumber)
+
+  reconciliation    BankReconciliation     @relation(fields: [reconciliationId], references: [id])
+  statementLine     BankStatementLine      @relation(fields: [statementLineId], references: [id])
+  cashTransaction   CashTransaction        @relation(fields: [cashTransactionId], references: [id])
+
+  createdAt         DateTime               @default(now()) @onCreate(now())
+
+@@unique([statementLineId])
+@@unique([cashTransactionId])
+  @@index([cashTransactionId])
+}
+
+ 
+ model PurchaseRequest {
+  id                  Uuid @id @onCreate(uuid())
+  companyId           Uuid
+  costCenterId        Uuid?
+  departmentId        Uuid?
+  requestClassId      Uuid?
+  currencyId          Uuid?
+
+  estimatedTotalCost  Decimal(as: bigNumber) @default(0)
+
+  requestNumber       String
+  requestDate         Date
+  requiredDate        Date
+
+  requestedById       Uuid?
+  description         String?
+
+  status              PurchaseRequestStatus @default(DRAFT)
+
+  submittedAt         DateTime?
+  approvedAt          DateTime?
+  approvedById        Uuid?
+
+  company             Company @relation(fields: [companyId], references: [id])
+  costCenter          CostCenter? @relation(fields: [costCenterId], references: [id])
+
+  lines               PurchaseRequestLine[]
+
+  createdAt           DateTime @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@unique([companyId, requestNumber])
+  @@index([companyId, requestDate, status])
+  @@index([requiredDate])
+  @@map("purchase_requests")
+}
+
+model PurchaseRequestLine {
+  id                Uuid                             @id @onCreate(uuid())
+  purchaseRequestId Uuid
+  lineNumber        Int
+
+  inventoryItemId   Uuid?
+  description       String
+
+  quantity          Decimal(as: bigNumber)
+  uomId             Uuid
+
+  requiredDate      Date?
+  estimatedUnitCost Decimal(as: bigNumber)           @default(0)
+  estimatedAmount   Decimal(as: bigNumber)           @default(0)
+
+  status            ProcurementLineStatus            @default(OPEN)
+
+  purchaseRequest   PurchaseRequest                  @relation(fields: [purchaseRequestId], references: [id])
+  inventoryItem     InventoryItem?                   @relation(fields: [inventoryItemId], references: [id])
+  uom               UnitOfMeasure                    @relation(fields: [uomId], references: [id])
+
+  requisitionLinks  PurchaseRequisitionRequestLine[]
+  branchId          Uuid?
+  warehouseId       Uuid?
+  branch            Branch?    @relation(fields: [branchId], references: [id])
+  warehouse         Warehouse? @relation(fields: [branchId, warehouseId], references: [branchId, id])
+
+  fulfillmentStatus PurchaseRequestLineFulfillmentStatus @default(OPEN)
+  cancelledQuantity Decimal(as: bigNumber) @default(0)
+  cancelledAt       DateTime?
+  cancelledById     Uuid?
+  cancelReason      String?
+
+
+  createdAt         DateTime                         @default(now()) @onCreate(now())
+
+  @@unique([purchaseRequestId, lineNumber])
+  @@index([inventoryItemId], map: 'prl_idx_request_line')
+  @@map("purchase_request_lines")
+}
+
+model PurchaseRequisition {
+  id                  Uuid @id @onCreate(uuid())
+  companyId           Uuid
+  costCenterId        Uuid?
+  currencyId          Uuid
+
+  requisitionNumber   String
+  requisitionDate     Date
+  requiredDate        Date
+
+  description         String?
+  status              PurchaseRequisitionStatus @default(DRAFT)
+
+  sourcingMethod      PurchaseRequisitionSourcingMethod @default(BIDDING)
+
+  estimatedTotalCost  Decimal(as: bigNumber) @default(0)
+
+  submittedAt         DateTime?
+  approvedAt          DateTime?
+  approvedById        Uuid?
+
+  company             Company @relation(fields: [companyId], references: [id])
+  costCenter          CostCenter? @relation(fields: [costCenterId], references: [id])
+  currency            Currency @relation(fields: [currencyId], references: [id])
+
+  lines               PurchaseRequisitionLine[]
+
+
+  biddingVendors      PurchaseRequisitionBiddingVendor[]
+  vendorQuotations    VendorQuotation[]
+
+  quotationComparisons QuotationComparison[]
+
+  award               PurchaseRequisitionAward?
+  directPurchase      PurchaseRequisitionDirectPurchase?
+
+  createdAt           DateTime @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@unique([companyId, requisitionNumber], map: "pr_uq_company_number")
+@@index([companyId, requisitionDate, status], map: "pr_idx_date_status")
+@@index([companyId, sourcingMethod, status], map: "pr_idx_source_status")
+  @@map("purchase_requisitions")
+}
+
+model PurchaseRequisitionLine {
+  id                  Uuid @id @onCreate(uuid())
+  requisitionId       Uuid
+  lineNumber          Int
+
+  inventoryItemId     Uuid?
+  description         String
+
+  quantity            Decimal(as: bigNumber)
+  uomId               Uuid
+
+  requiredDate        Date?
+
+  estimatedUnitCost   Decimal(as: bigNumber) @default(0)
+  estimatedAmount     Decimal(as: bigNumber) @default(0)
+
+  status              ProcurementLineStatus @default(OPEN)
+
+  branchId            Uuid
+  warehouseId         Uuid
+
+  requisition         PurchaseRequisition @relation(fields: [requisitionId], references: [id])
+  inventoryItem       InventoryItem? @relation(fields: [inventoryItemId], references: [id])
+  uom                 UnitOfMeasure @relation(fields: [uomId], references: [id])
+
+  branch              Branch @relation(fields: [branchId], references: [id])
+  warehouse           Warehouse @relation(
+    fields: [branchId, warehouseId],
+    references: [branchId, id]
+  )
+
+  requestLinks        PurchaseRequisitionRequestLine[]
+
+  quotationLines      VendorQuotationLine[]
+  comparisonLines     QuotationComparisonLine[]
+
+  directPurchaseLines PurchaseRequisitionDirectPurchaseLine[]
+
+  purchaseOrderLines  PurchaseOrderLine[]
+
+  createdAt           DateTime @default(now()) @onCreate(now())
+
+  @@unique([requisitionId, lineNumber])
+  @@index([inventoryItemId])
+  @@index([branchId, warehouseId], map: 'prql_idx_req_line')
+  @@map("purchase_requisition_lines")
+}
+
+model RequestForQuotation {
+  id          Uuid                      @id @onCreate(uuid())
+  companyId   Uuid
+
+  rfqNumber   String
+  rfqDate     Date
+  closingDate Date?
+
+  description String?
+  status      RfqStatus                 @default(DRAFT)
+
+  company     Company                   @relation(fields: [companyId], references: [id])
+
+  lines       RequestForQuotationLine[]
+   
+
+vendors RequestForQuotationVendor[]
+  createdAt   DateTime                  @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@unique([companyId, rfqNumber])
+  @@index([companyId, rfqDate, status])
+  @@map("request_for_quotations")
+}
+
+model RequestForQuotationLine {
+  id                Uuid                     @id @onCreate(uuid())
+  rfqId             Uuid
+  lineNumber        Int
+
+  requisitionLineId Uuid?
+
+  inventoryItemId   Uuid?
+  description       String
+
+  quantity          Decimal(as: bigNumber)
+  uomId             Uuid
+
+  requiredDate      Date?
+
+  rfq               RequestForQuotation      @relation(fields: [rfqId], references: [id])
+  requisitionLine   PurchaseRequisitionLine? @relation(fields: [requisitionLineId], references: [id])
+
+  inventoryItem     InventoryItem?           @relation(fields: [inventoryItemId], references: [id])
+  uom               UnitOfMeasure            @relation(fields: [uomId], references: [id])
+
+   
+
+  createdAt         DateTime                 @default(now()) @onCreate(now())
+
+  @@unique([rfqId, lineNumber])
+  @@index([requisitionLineId])
+  @@map("request_for_quotation_lines")
+}
+
+model VendorQuotation {
+  id                  Uuid @id @onCreate(uuid())
+
+  companyId           Uuid
+  requisitionId       Uuid
+  vendorId            Uuid
+
+  quotationNumber     String
+  vendorReference     String?
+
+  revisionNumber      Int @default(1)
+  isCurrent           Boolean @default(true)
+
+  quotationDate       Date
+  validUntil          Date?
+
+  currencyId          Uuid
+  exchangeRate        Decimal(as: bigNumber) @default(1)
+
+  // Snapshot kurs terhadap currency PRQ.
+  exchangeRateDate    Date?
+
+  subtotal            Decimal(as: bigNumber) @default(0)
+  discountTotal       Decimal(as: bigNumber) @default(0)
+  taxTotal            Decimal(as: bigNumber) @default(0)
+  grandTotal          Decimal(as: bigNumber) @default(0)
+
+  paymentTermId       Uuid?
+  deliveryDays        Int?
+
+  description         String?
+
+  status              VendorQuotationStatus @default(DRAFT)
+
+  company             Company @relation(fields: [companyId], references: [id])
+  requisition         PurchaseRequisition @relation(fields: [requisitionId], references: [id])
+  vendor              Vendor @relation(fields: [vendorId], references: [id])
+  currency            Currency @relation(fields: [currencyId], references: [id])
+  paymentTerm         PaymentTerm? @relation(fields: [paymentTermId], references: [id])
+
+  lines               VendorQuotationLine[]
+
+  supersedesQuotationId Uuid?
+  supersedesQuotation VendorQuotation? @relation(
+    "VendorQuotationRevision",
+    fields: [supersedesQuotationId],
+    references: [id]
+  )
+
+  subsequentRevisions VendorQuotation[] @relation("VendorQuotationRevision")
+
+  award               PurchaseRequisitionAward?
+
+  createdAt           DateTime @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@unique([companyId, quotationNumber])
+  @@unique([requisitionId, vendorId, revisionNumber])
+  @@index([requisitionId, vendorId, isCurrent], map: 'ci_idx_company_vendor_date')
+  @@index([companyId, vendorId, quotationDate], map: 'vq_idx_company_vendor_date')
+  @@map("vendor_quotations")
+}
+
+model VendorQuotationLine {
+  id                  Uuid @id @onCreate(uuid())
+
+  vendorQuotationId   Uuid
+  requisitionLineId   Uuid
+
+  lineNumber          Int
+
+  inventoryItemId     Uuid?
+  description         String
+
+  quantity            Decimal(as: bigNumber)
+  uomId               Uuid
+
+  unitPrice           Decimal(as: bigNumber)
+  discountAmount      Decimal(as: bigNumber) @default(0)
+  taxAmount           Decimal(as: bigNumber) @default(0)
+  lineTotal           Decimal(as: bigNumber) @default(0)
+
+  deliveryDate        Date?
+  remarks             String?
+
+  vendorQuotation     VendorQuotation @relation(
+    fields: [vendorQuotationId],
+    references: [id]
+  )
+
+  requisitionLine     PurchaseRequisitionLine @relation(
+    fields: [requisitionLineId],
+    references: [id]
+  )
+
+  inventoryItem       InventoryItem? @relation(fields: [inventoryItemId], references: [id])
+  uom                 UnitOfMeasure @relation(fields: [uomId], references: [id])
+
+  comparisonLines     QuotationComparisonLine[]
+
+  purchaseOrderLines  PurchaseOrderLine[]
+
+  createdAt           DateTime @default(now()) @onCreate(now())
+
+  @@unique([vendorQuotationId, lineNumber])
+  @@unique([vendorQuotationId, requisitionLineId])
+  @@index([requisitionLineId], map: 'vql_idx_quotation_line')
+  @@map("vendor_quotation_lines")
+}
+
+model QuotationComparison {
+  id                  Uuid @id @onCreate(uuid())
+
+  companyId           Uuid
+  requisitionId       Uuid
+
+  comparisonNumber    String
+  comparisonDate      Date
+
+  description         String?
+  status              QuotationComparisonStatus @default(DRAFT)
+
+  company             Company @relation(fields: [companyId], references: [id])
+
+  requisition         PurchaseRequisition @relation(
+    fields: [requisitionId],
+    references: [id]
+  )
+
+  lines               QuotationComparisonLine[]
+
+  createdAt           DateTime @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@unique([companyId, comparisonNumber])
+  @@index([requisitionId, status])
+  @@map("quotation_comparisons")
+}
+
+model QuotationComparisonLine {
+  id                    Uuid @id @onCreate(uuid())
+
+  comparisonId          Uuid
+  requisitionLineId     Uuid
+  vendorQuotationLineId Uuid
+
+  lineNumber            Int
+
+  evaluatedUnitPrice    Decimal(as: bigNumber)?
+  evaluatedAmount       Decimal(as: bigNumber)?
+
+  isSelected            Boolean @default(false)
+  remarks               String?
+
+  comparison            QuotationComparison @relation(
+    fields: [comparisonId],
+    references: [id]
+  )
+
+  requisitionLine       PurchaseRequisitionLine @relation(
+    fields: [requisitionLineId],
+    references: [id]
+  )
+
+  vendorQuotationLine   VendorQuotationLine @relation(
+    fields: [vendorQuotationLineId],
+    references: [id]
+  )
+
+  @@unique([comparisonId, lineNumber])
+  @@index([comparisonId, requisitionLineId], map: "qcl_idx_cmp_req")
+  @@index([vendorQuotationLineId])
+  @@map("quotation_comparison_lines")
+}
+
+model PurchaseOrder {
+  id                  Uuid @id @onCreate(uuid())
+
+  companyId           Uuid
+  vendorId            Uuid
+
+  awardId             Uuid?
+  directPurchaseId    Uuid?
+
+  costCenterId        Uuid?
+  paymentTermId       Uuid?
+  shippingMethodId    Uuid?
+
+  orderNumber         String
+  orderDate           Date
+  expectedDate        Date?
+
+  currencyId          Uuid
+  exchangeRate        Decimal(as: bigNumber) @default(1)
+
+  subtotal            Decimal(as: bigNumber) @default(0)
+  discountTotal       Decimal(as: bigNumber) @default(0)
+  taxTotal            Decimal(as: bigNumber) @default(0)
+  freightTotal        Decimal(as: bigNumber) @default(0)
+  grandTotal          Decimal(as: bigNumber) @default(0)
+freightAmount Decimal(as: bigNumber) @default(0)
+  description         String?
+  status              PurchaseOrderStatus @default(DRAFT)
+
+  submittedAt         DateTime?
+  approvedAt          DateTime?
+  approvedById        Uuid?
+
+  company             Company @relation(fields: [companyId], references: [id])
+  vendor              Vendor @relation(fields: [vendorId], references: [id])
+
+  award               PurchaseRequisitionAward? @relation(
+    fields: [awardId],
+    references: [id]
+  )
+
+  directPurchase      PurchaseRequisitionDirectPurchase? @relation(
+    fields: [directPurchaseId],
+    references: [id]
+  )
+
+  costCenter          CostCenter? @relation(fields: [costCenterId], references: [id])
+  paymentTerm         PaymentTerm? @relation(fields: [paymentTermId], references: [id])
+  shippingMethod      ShippingMethod? @relation(fields: [shippingMethodId], references: [id])
+  currency            Currency @relation(fields: [currencyId], references: [id])
+
+  lines               PurchaseOrderLine[]
+
+  receipts            PurchaseReceipt[]
+  returns             PurchaseReturn[]
+  amendments          PurchaseOrderAmendment[]
+
+  createdAt           DateTime @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@unique([companyId, orderNumber])
+  @@index([companyId, vendorId, orderDate])
+  @@index([companyId, orderDate, status])
+  @@index([awardId])
+  @@index([directPurchaseId])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+  id                  Uuid @id @onCreate(uuid())
+
+  purchaseOrderId     Uuid
+  lineNumber          Int
+
+  requisitionLineId   Uuid?
+  quotationLineId     Uuid?
+  directPurchaseLineId Uuid?
+
+  inventoryItemId     Uuid?
+  description         String
+
+  quantity            Decimal(as: bigNumber)
+  receivedQuantity    Decimal(as: bigNumber) @default(0)
+  returnedQuantity    Decimal(as: bigNumber) @default(0)
+
+  uomId               Uuid
+
+  unitPrice           Decimal(as: bigNumber)
+  discountAmount      Decimal(as: bigNumber) @default(0)
+  taxAmount           Decimal(as: bigNumber) @default(0)
+  lineTotal           Decimal(as: bigNumber) @default(0)
+
+  requiredDate        Date?
+
+  accountId           Uuid?
+  taxCodeId           Uuid?
+
+  status              ProcurementLineStatus @default(OPEN)
+
+  branchId            Uuid
+  warehouseId         Uuid
+
+  purchaseOrder       PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+
+  requisitionLine     PurchaseRequisitionLine? @relation(
+    fields: [requisitionLineId],
+    references: [id]
+  )
+
+  quotationLine       VendorQuotationLine? @relation(
+    fields: [quotationLineId],
+    references: [id]
+  )
+
+  directPurchaseLine  PurchaseRequisitionDirectPurchaseLine? @relation(
+    fields: [directPurchaseLineId],
+    references: [id]
+  )
+
+  inventoryItem       InventoryItem? @relation(fields: [inventoryItemId], references: [id])
+  uom                 UnitOfMeasure @relation(fields: [uomId], references: [id])
+
+  branch              Branch @relation(fields: [branchId], references: [id])
+
+  warehouse           Warehouse @relation(
+    fields: [branchId, warehouseId],
+    references: [branchId, id]
+  )
+
+  account             ChartOfAccount? @relation(fields: [accountId], references: [id])
+  taxCode             TaxCode? @relation(fields: [taxCodeId], references: [id])
+
+  receiptLines        PurchaseReceiptLine[]
+  returnLines         PurchaseReturnLine[]
+  amendmentLines      PurchaseOrderAmendmentLine[]
+
+  createdAt           DateTime @default(now()) @onCreate(now())
+ 
+
+updatedAt temporal.UpdatedAt
+  @@unique([purchaseOrderId, lineNumber])
+  @@index([requisitionLineId])
+  @@index([quotationLineId])
+  @@index([directPurchaseLineId], map:'pol_idx_order_line')
+  @@index([inventoryItemId])
+  @@index([branchId, warehouseId])
+  @@map("purchase_order_lines")
+}
+
+model PurchaseReceipt {
+  id                Uuid @id @onCreate(uuid())
+  companyId         Uuid
+
+  purchaseOrderId   Uuid
+  vendorId          Uuid
+
+  receiptNumber     String
+  receiptDate       Date
+
+  vendorDeliveryRef String?
+  description       String?
+
+  status            PurchaseReceiptStatus @default(DRAFT)
+
+  confirmedAt       DateTime?
+  postedAt          DateTime?
+  postedById        Uuid?
+
+  company           Company @relation(fields: [companyId], references: [id])
+  purchaseOrder     PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+  vendor            Vendor @relation(fields: [vendorId], references: [id])
+
+  lines             PurchaseReceiptLine[]
+
+  createdAt         DateTime @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+
+  @@unique([companyId, receiptNumber])
+  @@index([companyId, receiptDate, status])
+  @@index([purchaseOrderId])
+  @@map("purchase_receipts")
+}
+
+model PurchaseReceiptLine {
+  id                  Uuid @id @onCreate(uuid())
+
+  purchaseReceiptId   Uuid
+  lineNumber          Int
+
+  purchaseOrderLineId Uuid
+  inventoryItemId     Uuid?
+
+  description         String
+
+  receivedQuantity    Decimal(as: bigNumber) @default(0)
+  acceptedQuantity    Decimal(as: bigNumber) @default(0)
+  rejectedQuantity    Decimal(as: bigNumber) @default(0)
+
+  uomId               Uuid
+  locationId          Uuid?
+
+  branchId            Uuid
+  warehouseId         Uuid
+
+  unitCost            Decimal(as: bigNumber) @default(0)
+
+  purchaseReceipt     PurchaseReceipt @relation(
+    fields: [purchaseReceiptId],
+    references: [id]
+  )
+
+  purchaseOrderLine   PurchaseOrderLine @relation(
+    fields: [purchaseOrderLineId],
+    references: [id]
+  )
+
+  inventoryItem       InventoryItem? @relation(fields: [inventoryItemId], references: [id])
+  uom                 UnitOfMeasure @relation(fields: [uomId], references: [id])
+
+  branch              Branch @relation(fields: [branchId], references: [id])
+
+  warehouse           Warehouse @relation(
+    fields: [branchId, warehouseId],
+    references: [branchId, id]
+  )
+
+  location            WarehouseLocation? @relation(
+    fields: [locationId],
+    references: [id]
+  )
+
+  returnLines         PurchaseReturnLine[]
+
+  createdAt           DateTime @default(now()) @onCreate(now())
+
+  @@unique([purchaseReceiptId, lineNumber])
+  @@index([purchaseOrderLineId] , map: 'prcl_idx_receipt_line')
+  @@index([branchId, warehouseId])
+  @@map("purchase_receipt_lines")
+}
+
+model PurchaseReturn {
+  id              Uuid                 @id @onCreate(uuid())
+  companyId       Uuid
+  branchId        Uuid?
+
+  purchaseOrderId Uuid?
+  vendorId        Uuid
+  warehouseId     Uuid
+
+  returnNumber    String
+  returnDate      Date
+
+  reason          String?
+  description     String?
+
+  status          PurchaseReturnStatus @default(DRAFT)
+
+  postedAt        DateTime?
+  postedById      Uuid?
+
+  company         Company              @relation(fields: [companyId], references: [id])
+  branch          Branch?              @relation(fields: [branchId], references: [id])
+  purchaseOrder   PurchaseOrder?       @relation(fields: [purchaseOrderId], references: [id])
+  vendor          Vendor               @relation(fields: [vendorId], references: [id])
+  warehouse       Warehouse            @relation(fields: [warehouseId], references: [id])
+
+  lines           PurchaseReturnLine[]
+
+  createdAt       DateTime             @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@unique([companyId, returnNumber])
+  @@index([companyId, returnDate, status])
+  @@map("purchase_returns")
+}
+
+model PurchaseReturnLine {
+  id                    Uuid                   @id @onCreate(uuid())
+  purchaseReturnId      Uuid
+  lineNumber            Int
+
+  purchaseReceiptLineId Uuid
+  purchaseOrderLineId   Uuid
+
+  inventoryItemId       Uuid
+  uomId                 Uuid
+
+  description           String
+  quantity              Decimal(as: bigNumber)
+  unitCost              Decimal(as: bigNumber) @default(0)
+
+  purchaseReturn        PurchaseReturn         @relation(fields: [purchaseReturnId], references: [id])
+  receiptLine           PurchaseReceiptLine    @relation(fields: [purchaseReceiptLineId], references: [id])
+  purchaseOrderLine     PurchaseOrderLine      @relation(fields: [purchaseOrderLineId], references: [id])
+
+  inventoryItem         InventoryItem          @relation(fields: [inventoryItemId], references: [id])
+  uom                   UnitOfMeasure          @relation(fields: [uomId], references: [id])
+
+  createdAt             DateTime               @default(now()) @onCreate(now())
+
+  @@unique([purchaseReturnId, lineNumber])
+  @@index([purchaseReceiptLineId])
+  @@map("purchase_return_lines")
+}
+
+model PurchaseOrderAmendment {
+  id              Uuid                         @id @onCreate(uuid())
+  companyId       Uuid
+  purchaseOrderId Uuid
+
+  amendmentNumber String
+  amendmentDate   Date
+  revisionNumber  Int
+
+  reason          String?
+  description     String?
+
+  status          PoAmendmentStatus            @default(DRAFT)
+
+  submittedAt     DateTime?
+  approvedAt      DateTime?
+  approvedById    Uuid?
+  appliedAt       DateTime?
+
+  company         Company                      @relation(fields: [companyId], references: [id])
+  purchaseOrder   PurchaseOrder                @relation(fields: [purchaseOrderId], references: [id])
+
+  lines           PurchaseOrderAmendmentLine[]
+
+  createdAt       DateTime                     @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@unique([companyId, amendmentNumber])
+  @@unique([purchaseOrderId, revisionNumber])
+  @@index([purchaseOrderId, status])
+  @@map("purchase_order_amendments")
+}
+
+model PurchaseOrderAmendmentLine {
+  id                   Uuid                    @id @onCreate(uuid())
+  amendmentId          Uuid
+  lineNumber           Int
+
+  purchaseOrderLineId  Uuid
+
+  previousQuantity     Decimal(as: bigNumber)?
+  newQuantity          Decimal(as: bigNumber)?
+
+  previousUnitPrice    Decimal(as: bigNumber)?
+  newUnitPrice         Decimal(as: bigNumber)?
+
+  previousRequiredDate Date?
+  newRequiredDate      Date?
+
+  changeReason         String?
+
+  amendment            PurchaseOrderAmendment  @relation(fields: [amendmentId], references: [id])
+  purchaseOrderLine    PurchaseOrderLine       @relation(fields: [purchaseOrderLineId], references: [id])
+
+  createdAt            DateTime                @default(now()) @onCreate(now())
+
+  @@unique([amendmentId, lineNumber])
+  @@index([purchaseOrderLineId])
+  @@map("purchase_order_amendment_lines")
+}
+
+ model PurchaseRequisitionRequestLine {
+  id                Uuid @id @onCreate(uuid())
+
+  requisitionLineId Uuid
+  requestLineId     Uuid
+
+  quantity          Decimal(as: bigNumber)
+
+  requisitionLine   PurchaseRequisitionLine @relation(
+    fields: [requisitionLineId],
+    references: [id]
+  )
+
+  requestLine       PurchaseRequestLine @relation(
+    fields: [requestLineId],
+    references: [id]
+  )
+
+  cancelledAt       DateTime?
+  cancelledById     Uuid?
+  cancelReason      String?
+
+  createdAt         DateTime @default(now()) @onCreate(now())
+
+  @@unique(
+    [requisitionLineId, requestLineId],
+    map: "pr_req_line_source_uq"
+  )
+
+  @@index([requisitionLineId], map: "pr_req_line_idx")
+  @@index([requestLineId], map: "pr_req_source_idx")
+  @@map("purchase_requisition_request_lines")
+}
+
+model RequestForQuotationVendor {
+  id        Uuid @id @onCreate(uuid())
+  rfqId     Uuid
+  vendorId  Uuid
+
+  status    RfqVendorStatus @default(INVITED)
+
+  invitedAt DateTime @default(now()) @onCreate(now())
+  sentAt    DateTime?
+  viewedAt  DateTime?
+  respondedAt DateTime?
+
+  remarks   String?
+
+  rfq       RequestForQuotation @relation(
+    fields: [rfqId],
+    references: [id]
+  )
+
+  vendor    Vendor @relation(
+    fields: [vendorId],
+    references: [id]
+  )
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+  @@unique([rfqId, vendorId])
+  @@index([rfqId])
+  @@index([vendorId])
+  @@map("request_for_quotation_vendors")
+}
+
+// APPROVAL AREA
+
+model Workgroup {
+  id          Uuid @id @onCreate(uuid())
+
+  companyId   Uuid
+  branchId    Uuid?
+  departmentId Uuid?
+
+  code        String
+  name        String
+  description String?
+
+  isActive    Boolean @default(true)
+
+  createdById Uuid?
+  createdAt   DateTime @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  company     Company @relation(fields: [companyId], references: [id])
+  branch      Branch? @relation(fields: [branchId], references: [id])
+  department  Department? @relation(fields: [departmentId], references: [id])
+
+  createdBy   AppUser? @relation("WorkgroupCreatedBy", fields: [createdById], references: [id])
+
+  members     WorkgroupMember[]
+  ruleApprovers ApprovalRuleApprover[]
+  approvalTasks ApprovalTask[]
+
+  @@unique([companyId, code])
+  @@index([companyId, isActive])
+  @@index([branchId])
+  @@index([departmentId])
+}
+
+model WorkgroupMember {
+  id            Uuid @id @onCreate(uuid())
+
+  workgroupId   Uuid
+  userCompanyId Uuid
+
+  isActive      Boolean @default(true)
+  joinedAt      DateTime @default(now())
+
+  workgroup     Workgroup @relation(fields: [workgroupId], references: [id])
+  userCompany   UserCompany @relation(fields: [userCompanyId], references: [id])
+
+  @@unique([workgroupId, userCompanyId])
+  @@index([userCompanyId, isActive])
+}
+
+model ApprovalMap {
+  id           Uuid @id @onCreate(uuid())
+
+  companyId    Uuid
+  documentType ApprovalDocumentType
+
+  code         String
+  name         String
+  description  String?
+
+  version      Int @default(1)
+  isActive     Boolean @default(true)
+  returnTarget ApprovalReturnTarget @default(SUBMITTER)
+
+  createdById  Uuid?
+  createdAt    DateTime @default(now())
+  updatedAt    temporal.UpdatedAt
+
+  company      Company @relation(fields: [companyId], references: [id])
+  createdBy    AppUser? @relation("ApprovalMapCreatedBy", fields: [createdById], references: [id])
+
+  steps        ApprovalMapStep[]
+  settings     ApprovalEntitySetting[]
+  cycles       ApprovalCycle[]
+
+  @@unique([companyId, documentType, code])
+  @@index([companyId, documentType, isActive])
+}
+
+model ApprovalMapStep {
+  id             Uuid @id @onCreate(uuid())
+
+  approvalMapId  Uuid
+
+  stepNumber     Int
+  name           String
+  description    String?
+  skipIfNoMatchingRule Boolean @default(false)
+
+  // ANY = salah satu approver cukup
+  // ALL = seluruh target approver harus menyetujui
+  approvalMode   ApprovalStepMode @default(ANY)
+
+  isActive       Boolean @default(true)
+
+  approvalMap    ApprovalMap @relation(fields: [approvalMapId], references: [id])
+
+  rules          ApprovalMapRule[]
+
+  @@unique([approvalMapId, stepNumber])
+  @@index([approvalMapId, isActive])
+}
+
+model ApprovalMapRule {
+  id              Uuid @id @onCreate(uuid())
+
+  approvalMapStepId Uuid
+
+  name            String
+  priority        Int @default(1)
+
+  conditionLogic  ApprovalConditionLogic @default(AND)
+
+  // Rule tanpa condition dapat dijadikan fallback.
+  isDefault       Boolean @default(false)
+  isActive        Boolean @default(true)
+
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  approvalMapStep ApprovalMapStep @relation(fields: [approvalMapStepId], references: [id])
+
+  conditions      ApprovalRuleCondition[]
+  approvers       ApprovalRuleApprover[]
+
+  @@unique([approvalMapStepId, priority])
+  @@index([approvalMapStepId, isActive])
+}
+
+model ApprovalRuleCondition {
+  id            Uuid @id @onCreate(uuid())
+
+  approvalRuleId Uuid
+
+  // Contoh: document.totalAmount, document.branchId
+  fieldCode     String
+
+  operator      ApprovalConditionOperator
+
+  // Nilai disimpan dalam format JSON agar mendukung
+  // string, number, boolean, dan array.
+  value         Jsonb?
+  valueTo       Jsonb?
+
+  approvalRule  ApprovalMapRule @relation(fields: [approvalRuleId], references: [id])
+
+  @@index([approvalRuleId])
+}
+
+model ApprovalRuleApprover {
+  id            Uuid @id @onCreate(uuid())
+
+  approvalRuleId Uuid
+
+  approverType  ApprovalApproverType
+
+  userId        Uuid?
+  workgroupId   Uuid?
+
+  // Hanya berlaku apabila approverType = WORKGROUP.
+  workgroupMode WorkgroupApprovalMode @default(ANY_MEMBER)
+
+  approvalRule  ApprovalMapRule @relation(fields: [approvalRuleId], references: [id])
+
+  user          AppUser? @relation("ApprovalRuleUser", fields: [userId], references: [id])
+  workgroup     Workgroup? @relation(fields: [workgroupId], references: [id])
+
+  @@index([approvalRuleId])
+  @@index([userId])
+  @@index([workgroupId])
+}
+
+model ApprovalEntitySetting {
+  id             Uuid @id @onCreate(uuid())
+
+  companyId      Uuid
+  documentType   ApprovalDocumentType
+
+  requireApproval Boolean @default(true)
+  approvalMapId  Uuid?
+
+  isActive       Boolean @default(true)
+
+  createdAt      DateTime @default(now())
+  updatedAt      temporal.UpdatedAt
+
+  company        Company @relation(fields: [companyId], references: [id])
+  approvalMap    ApprovalMap? @relation(fields: [approvalMapId], references: [id])
+
+  @@unique([companyId, documentType])
+  @@index([approvalMapId])
+}
+
+model ApprovalCycle {
+  id             Uuid @id @onCreate(uuid())
+
+  companyId      Uuid
+
+  documentType   ApprovalDocumentType
+  documentId     Uuid
+
+  approvalMapId  Uuid?
+  mapVersion     Int?
+
+  cycleNumber    Int @default(1)
+
+  currentStepNumber Int @default(1)
+
+  status         ApprovalCycleStatus @default(PENDING)
+
+  submittedById  Uuid
+  submittedAt    DateTime @default(now())
+  completedAt   DateTime?
+
+  // Snapshot map, steps, conditions, dan approver
+  // ketika dokumen disubmit.
+  snapshot       Jsonb
+
+  createdAt      DateTime @default(now())
+  updatedAt      temporal.UpdatedAt
+
+  company        Company @relation(fields: [companyId], references: [id])
+  approvalMap    ApprovalMap? @relation(fields: [approvalMapId], references: [id])
+
+  submittedBy    AppUser @relation("ApprovalCycleSubmittedBy", fields: [submittedById], references: [id])
+
+  tasks          ApprovalTask[]
+  histories      ApprovalHistory[]
+
+  returnedToUserId Uuid?
+returnedAt       DateTime?
+
+returnedTo AppUser? @relation(
+  "ApprovalCycleReturnedTo",
+  fields: [returnedToUserId],
+  references: [id]
+)
+
+
+
+ @@unique([companyId, documentType, documentId, cycleNumber], map: "approval_cycle_doc_uq")
+ @@index([returnedToUserId, status], map: 'rtoui_status')
+@@index([companyId, documentType, documentId, status], map: "approval_cycle_doc_status_idx")
+@@index([status, submittedAt], map: "approval_cycle_status_date_idx")
+}
+
+model ApprovalTask {
+  id              Uuid @id @onCreate(uuid())
+
+  approvalCycleId Uuid
+
+  stepNumber      Int
+  stepName        String
+
+  stepApprovalMode ApprovalStepMode
+
+  approverType    ApprovalApproverType
+
+  assignedUserId  Uuid?
+  assignedWorkgroupId Uuid?
+
+  workgroupMode   WorkgroupApprovalMode?
+
+  status          ApprovalTaskStatus @default(PENDING)
+
+  dueAt           DateTime?
+  completedAt     DateTime?
+
+  // Snapshot target approver dan anggota workgroup
+  // pada saat task dibuat.
+  snapshot        Jsonb?
+
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  approvalCycle   ApprovalCycle @relation(fields: [approvalCycleId], references: [id])
+
+  assignedUser    AppUser? @relation("ApprovalTaskAssignedUser", fields: [assignedUserId], references: [id])
+  assignedWorkgroup Workgroup? @relation(fields: [assignedWorkgroupId], references: [id])
+
+  decisions       ApprovalDecision[]
+
+  @@index([approvalCycleId, stepNumber, status], map: "approval_task_cycle_step_idx")
+@@index([assignedUserId, status], map: "approval_task_user_status_idx")
+@@index([assignedWorkgroupId, status], map: "approval_task_group_status_idx")
+
+}
+
+model ApprovalDecision {
+  id             Uuid @id @onCreate(uuid())
+
+  approvalTaskId Uuid
+  actorUserId    Uuid
+
+  decision       ApprovalDecisionType
+
+  comments       String?
+
+  decidedAt      DateTime @default(now())
+
+  approvalTask   ApprovalTask @relation(fields: [approvalTaskId], references: [id])
+  actor          AppUser @relation("ApprovalDecisionActor", fields: [actorUserId], references: [id])
+
+  @@unique([approvalTaskId, actorUserId], map: "approval_decision_actor_uq")
+@@index([actorUserId, decidedAt], map: "approval_decision_actor_date_idx")
+}
+
+model ApprovalHistory {
+  id              Uuid @id @onCreate(uuid())
+
+  approvalCycleId Uuid
+
+  actorUserId     Uuid?
+
+  action          ApprovalHistoryAction
+
+  description     String?
+  details         Jsonb?
+
+  createdAt       DateTime @default(now())
+
+  approvalCycle   ApprovalCycle @relation(fields: [approvalCycleId], references: [id])
+
+  actor           AppUser? @relation("ApprovalHistoryActor", fields: [actorUserId], references: [id])
+
+  
+@@index([approvalCycleId, createdAt], map: "approval_history_cycle_date_idx")
+@@index([actorUserId, createdAt], map: "approval_history_actor_date_idx")
+}
+
+model PurchaseRequisitionBiddingVendor {
+  id              Uuid @id @onCreate(uuid())
+
+  requisitionId   Uuid
+  vendorId        Uuid
+
+  status          PurchaseRequisitionBiddingVendorStatus @default(INVITED)
+
+  invitedAt       DateTime @default(now())
+  respondedAt     DateTime?
+
+  remarks         String?
+
+  requisition     PurchaseRequisition @relation(
+    fields: [requisitionId],
+    references: [id]
+  )
+
+  vendor          Vendor @relation(
+    fields: [vendorId],
+    references: [id]
+  )
+
+  createdAt       DateTime @default(now()) @onCreate(now())
+
+  @@unique([requisitionId, vendorId])
+  @@index([vendorId, status], map: "prbv_idx_vendor_status")
+  @@map("purchase_requisition_bidding_vendors")
+}
+
+model PurchaseRequisitionAward {
+  id                  Uuid @id @onCreate(uuid())
+
+  requisitionId       Uuid @unique
+  vendorQuotationId   Uuid @unique
+  vendorId            Uuid
+
+  awardedAt           DateTime
+  awardedById         Uuid
+
+  currencyId          Uuid
+  exchangeRate        Decimal(as: bigNumber) @default(1)
+
+  subtotal            Decimal(as: bigNumber) @default(0)
+  discountTotal       Decimal(as: bigNumber) @default(0)
+  taxTotal            Decimal(as: bigNumber) @default(0)
+  grandTotal          Decimal(as: bigNumber) @default(0)
+
+  remarks             String?
+
+  requisition         PurchaseRequisition @relation(
+    fields: [requisitionId],
+    references: [id]
+  )
+
+  vendorQuotation     VendorQuotation @relation(
+    fields: [vendorQuotationId],
+    references: [id]
+  )
+
+  vendor              Vendor @relation(fields: [vendorId], references: [id])
+  currency            Currency @relation(fields: [currencyId], references: [id])
+
+  purchaseOrders      PurchaseOrder[]
+
+  createdAt           DateTime @default(now()) @onCreate(now())
+
+  @@index([vendorId])
+  @@map("purchase_requisition_awards")
+}
+
+model PurchaseRequisitionDirectPurchase {
+  id                  Uuid @id @onCreate(uuid())
+
+  requisitionId       Uuid @unique
+  vendorId            Uuid
+
+  currencyId          Uuid
+  exchangeRate        Decimal(as: bigNumber) @default(1)
+
+  reason              String
+  description         String?
+
+  status              PurchaseRequisitionDirectPurchaseStatus @default(DRAFT)
+
+  confirmedAt         DateTime?
+  confirmedById       Uuid?
+
+  subtotal            Decimal(as: bigNumber) @default(0)
+  discountTotal       Decimal(as: bigNumber) @default(0)
+  taxTotal            Decimal(as: bigNumber) @default(0)
+  grandTotal          Decimal(as: bigNumber) @default(0)
+
+  requisition         PurchaseRequisition @relation(
+    fields: [requisitionId],
+    references: [id]
+  )
+
+  vendor              Vendor @relation(fields: [vendorId], references: [id])
+  currency            Currency @relation(fields: [currencyId], references: [id])
+
+  lines               PurchaseRequisitionDirectPurchaseLine[]
+
+  purchaseOrders      PurchaseOrder[]
+
+  createdAt           DateTime @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@map("purchase_requisition_direct_purchases")
+}
+
+model PurchaseRequisitionDirectPurchaseLine {
+  id                  Uuid @id @onCreate(uuid())
+
+  directPurchaseId   Uuid
+  requisitionLineId  Uuid
+
+  lineNumber         Int
+
+  quantity           Decimal(as: bigNumber)
+  uomId              Uuid
+
+  unitPrice          Decimal(as: bigNumber)
+  discountAmount     Decimal(as: bigNumber) @default(0)
+  taxAmount          Decimal(as: bigNumber) @default(0)
+  lineTotal          Decimal(as: bigNumber) @default(0)
+
+  directPurchase     PurchaseRequisitionDirectPurchase @relation(
+    fields: [directPurchaseId],
+    references: [id]
+  )
+
+  requisitionLine    PurchaseRequisitionLine @relation(
+    fields: [requisitionLineId],
+    references: [id]
+  )
+
+  uom                UnitOfMeasure @relation(fields: [uomId], references: [id])
+
+  purchaseOrderLines PurchaseOrderLine[]
+
+  @@unique([directPurchaseId, lineNumber])
+  @@unique([directPurchaseId, requisitionLineId])
+  @@map("purchase_requisition_direct_purchase_lines")
+}
