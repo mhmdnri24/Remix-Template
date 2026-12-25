@@ -171,6 +171,19 @@ const moduleDefinitions = [
     ],
   },
   {
+    code: "ap.vendor_invoices",
+    name: "Accounts Payable Vendor Invoices",
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "approve",
+      "post",
+      "export",
+    ],
+  },
+  {
     code: "sales.orders",
     name: "Sales Orders",
     actions: ["view", "create", "update", "delete", "approve", "export"],

@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'814c069ccb974599abea7c8b97fd71fc695a940390b873302fcc136049bea4f5'>;
+  StorageHashBase<'76130eaf4e2604754766c0c9baf0d1db369aa82ec4034fef7b0486fafcea516a'>;
 export type ExecutionHash =
   ExecutionHashBase<'74a9effdda85e6cd258a6dd582e567196f08aafb5135f42d627ea4b3b7329a9b'>;
 export type ProfileHash =
@@ -2032,6 +2032,7 @@ export namespace Models {
       'branch' | 'company' | 'inventoryItem' | 'itemClass' | 'lines' | 'warehouse';
   };
   export type public_AccountingPeriod = {
+    companyId: FieldOutputTypes['public']['AccountingPeriod']['companyId'];
     createdAt: FieldOutputTypes['public']['AccountingPeriod']['createdAt'];
     endDate: FieldOutputTypes['public']['AccountingPeriod']['endDate'];
     fiscalYearId: FieldOutputTypes['public']['AccountingPeriod']['fiscalYearId'];
@@ -2042,10 +2043,11 @@ export namespace Models {
     startDate: FieldOutputTypes['public']['AccountingPeriod']['startDate'];
     status: FieldOutputTypes['public']['AccountingPeriod']['status'];
     updatedAt: FieldOutputTypes['public']['AccountingPeriod']['updatedAt'];
+    company: public_Company;
     fiscalYear: public_FiscalYear;
     glBalances: public_GlAccountPeriodBalance[];
     journalEntries: public_JournalEntry[];
-    readonly [RelationKeys]?: 'fiscalYear' | 'glBalances' | 'journalEntries';
+    readonly [RelationKeys]?: 'company' | 'fiscalYear' | 'glBalances' | 'journalEntries';
   };
   export type public_ApBill = {
     approvedAt: FieldOutputTypes['public']['ApBill']['approvedAt'];
@@ -2649,6 +2651,7 @@ export namespace Models {
     taxNumber: FieldOutputTypes['public']['Company']['taxNumber'];
     updatedAt: FieldOutputTypes['public']['Company']['updatedAt'];
     accountDeterminationRules: public_AccountDeterminationRule[];
+    accountingPeriods: public_AccountingPeriod[];
     apBills: public_ApBill[];
     approvalCycles: public_ApprovalCycle[];
     approvalEntitySettings: public_ApprovalEntitySetting[];
@@ -2690,6 +2693,7 @@ export namespace Models {
     workgroups: public_Workgroup[];
     readonly [RelationKeys]?:
       | 'accountDeterminationRules'
+      | 'accountingPeriods'
       | 'apBills'
       | 'approvalCycles'
       | 'approvalEntitySettings'
@@ -5009,6 +5013,12 @@ type ContractBase = Omit<
             };
             readonly AccountingPeriod: {
               columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -5084,19 +5094,43 @@ type ContractBase = Omit<
               ];
               indexes: readonly [
                 {
+                  readonly name: 'AccountingPeriod_companyId_idx_33acc5ed';
+                  readonly prefix: 'AccountingPeriod_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'AccountingPeriod_companyId_startDate_endDate_idx_914d66c9';
+                  readonly prefix: 'AccountingPeriod_companyId_startDate_endDate_idx';
+                  readonly columns: readonly ['companyId', 'startDate', 'endDate'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'AccountingPeriod_fiscalYearId_idx_cce55202';
                   readonly prefix: 'AccountingPeriod_fiscalYearId_idx';
                   readonly columns: readonly ['fiscalYearId'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'AccountingPeriod_startDate_endDate_status_idx_8671bf40';
-                  readonly prefix: 'AccountingPeriod_startDate_endDate_status_idx';
-                  readonly columns: readonly ['startDate', 'endDate', 'status'];
+                  readonly name: 'AccountingPeriod_fiscalYearId_status_idx_c40f6363';
+                  readonly prefix: 'AccountingPeriod_fiscalYearId_status_idx';
+                  readonly columns: readonly ['fiscalYearId', 'status'];
                   readonly unique: false;
                 },
               ];
               foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AccountingPeriod';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'companies';
+                    readonly columns: readonly ['id'];
+                  };
+                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -22997,6 +23031,10 @@ type ContractBase = Omit<
           };
           readonly AccountingPeriod: {
             readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -23047,6 +23085,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly fiscalYear: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -23086,6 +23136,7 @@ type ContractBase = Omit<
               readonly table: 'AccountingPeriod';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly endDate: { readonly column: 'endDate' };
                 readonly fiscalYearId: { readonly column: 'fiscalYearId' };
@@ -26942,6 +26993,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'AccountDeterminationRule';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
+              readonly accountingPeriods: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AccountingPeriod';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {

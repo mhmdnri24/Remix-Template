@@ -2507,6 +2507,13 @@
           },
           "AccountingPeriod": {
             "fields": {
+              "companyId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -2591,6 +2598,22 @@
               }
             },
             "relations": {
+              "company": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "companyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Company",
+                  "namespace": "public"
+                }
+              },
               "fiscalYear": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -2640,6 +2663,9 @@
             },
             "storage": {
               "fields": {
+                "companyId": {
+                  "column": "companyId"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -8574,6 +8600,21 @@
                 },
                 "to": {
                   "model": "AccountDeterminationRule",
+                  "namespace": "public"
+                }
+              },
+              "accountingPeriods": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "companyId"
+                  ]
+                },
+                "to": {
+                  "model": "AccountingPeriod",
                   "namespace": "public"
                 }
               },
@@ -28080,6 +28121,11 @@
                 }
               ],
               "columns": {
+                "companyId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -28154,6 +28200,25 @@
               "foreignKeys": [
                 {
                   "index": {
+                    "name": "AccountingPeriod_companyId_idx_33acc5ed"
+                  },
+                  "source": {
+                    "columns": [
+                      "companyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AccountingPeriod"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "companies"
+                  }
+                },
+                {
+                  "index": {
                     "name": "AccountingPeriod_fiscalYearId_idx_cce55202"
                   },
                   "source": {
@@ -28175,6 +28240,24 @@
               "indexes": [
                 {
                   "columns": [
+                    "companyId"
+                  ],
+                  "name": "AccountingPeriod_companyId_idx_33acc5ed",
+                  "prefix": "AccountingPeriod_companyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "companyId",
+                    "startDate",
+                    "endDate"
+                  ],
+                  "name": "AccountingPeriod_companyId_startDate_endDate_idx_914d66c9",
+                  "prefix": "AccountingPeriod_companyId_startDate_endDate_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "fiscalYearId"
                   ],
                   "name": "AccountingPeriod_fiscalYearId_idx_cce55202",
@@ -28183,12 +28266,11 @@
                 },
                 {
                   "columns": [
-                    "startDate",
-                    "endDate",
+                    "fiscalYearId",
                     "status"
                   ],
-                  "name": "AccountingPeriod_startDate_endDate_status_idx_8671bf40",
-                  "prefix": "AccountingPeriod_startDate_endDate_status_idx",
+                  "name": "AccountingPeriod_fiscalYearId_status_idx_c40f6363",
+                  "prefix": "AccountingPeriod_fiscalYearId_status_idx",
                   "unique": false
                 }
               ],
@@ -50388,7 +50470,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "814c069ccb974599abea7c8b97fd71fc695a940390b873302fcc136049bea4f5"
+    "storageHash": "76130eaf4e2604754766c0c9baf0d1db369aa82ec4034fef7b0486fafcea516a"
   },
   "execution": {
     "executionHash": "74a9effdda85e6cd258a6dd582e567196f08aafb5135f42d627ea4b3b7329a9b",

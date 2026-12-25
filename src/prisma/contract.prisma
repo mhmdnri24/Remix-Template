@@ -607,6 +607,7 @@ model Company {
   approvalEntitySettings    ApprovalEntitySetting[]
   approvalCycles            ApprovalCycle[]
   purchaseRequestClasses    PurchaseRequestClass[]
+  accountingPeriods AccountingPeriod[]
 
   @@map("companies")
 }
@@ -1621,6 +1622,7 @@ model FiscalYear {
 
 model AccountingPeriod {
   id             Uuid                     @id @onCreate(uuid())
+  companyId      Uuid
   fiscalYearId   Uuid
 
   periodNumber   Int
@@ -1632,6 +1634,7 @@ model AccountingPeriod {
 
   status         AccountingPeriodStatus   @default(FUTURE)
 
+  company        Company                  @relation(fields: [companyId], references: [id])
   fiscalYear     FiscalYear               @relation(fields: [fiscalYearId], references: [id])
   journalEntries JournalEntry[]
   glBalances     GlAccountPeriodBalance[]
@@ -1641,7 +1644,8 @@ model AccountingPeriod {
 
   @@unique([fiscalYearId, periodNumber])
   @@unique([fiscalYearId, periodCode])
-  @@index([startDate, endDate, status])
+  @@index([companyId, startDate, endDate])
+  @@index([fiscalYearId, status])
 }
 
 model AccountDeterminationRule {

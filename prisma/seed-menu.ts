@@ -589,6 +589,17 @@ const menus: MenuDefinition[] = [
     permissionCodes: ["ap.payments:view"],
   },
 
+  {
+    menuCode: "ap-vendor-invoices",
+    menuName: "Vendor Invoices",
+    menuType: "PAGE",
+    parentCode: "accounts-payable",
+    routePath: "/ap/vendor-invoices",
+    icon: "file-text",
+    sortOrder: 3,
+    permissionCodes: ["ap.vendor_invoices:view"],
+  },
+
   // ============================================================
   // ACCOUNTS RECEIVABLE
   // ============================================================
