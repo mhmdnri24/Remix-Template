@@ -2,20 +2,31 @@ import { BigNumber } from "bignumber.js";
 import { db } from "../../../../src/prisma/db";
 import { PurchaseRequestError } from "../../../.server/procurement/errors";
 import type { VendorInvoiceInput } from "./vendor-invoice.schema";
+import { syncProcurementProgressForReceiptLines } from "~/.server/procurement/procurement-progress.server";
 
 export { PurchaseRequestError };
 
 const p = db.orm.public;
 
+const ACTIVE_BILLED_STATUSES = ["POSTED", "PARTIALLY_PAID", "PAID"];
 const LOCKING_STATUSES = [
   "DRAFT",
   "PENDING_APPROVAL",
   "APPROVED",
-  "REJECTED",
   "POSTED",
   "PARTIALLY_PAID",
   "PAID",
 ];
+
+async function collectBillReceiptLineIds(q: typeof db.orm.public, apBillId: string) {
+  const lines = await q.ApBillLine.where({ apBillId }).all();
+  const ids: string[] = [];
+  for (const l of lines) {
+    const allocs = await q.ApBillLineReceiptAllocation.where({ apBillLineId: l.id }).all();
+    for (const a of allocs) ids.push(a.purchaseReceiptLineId);
+  }
+  return Array.from(new Set(ids));
+}
 
 const dateText = (v: Date | string | null | undefined) =>
   v ? (v instanceof Date ? v : new Date(v)).toISOString().slice(0, 10) : null;
@@ -558,8 +569,8 @@ export async function postVendorInvoice(
       throw new PurchaseRequestError("Vendor Invoice harus APPROVED sebelum di-post.");
     }
 
-    const effectiveDate = postingDate ? new Date(postingDate) : new Date(bill.billDate);
-    const periods = await q.AccountingPeriod.where({ status: "OPEN" }).all();
+    const effectiveDate = postingDate ? new Date(postingDate) : new Date(bill.billDate);    
+    const periods = await q.AccountingPeriod.where({ companyId, status: "OPEN" }).all();
     const openPeriod = periods.find(
       (pr) => new Date(pr.startDate) <= effectiveDate && new Date(pr.endDate) >= effectiveDate,
     );
@@ -596,6 +607,9 @@ export async function postVendorInvoice(
       postedAt: new Date(),
       postedById: actorUserId,
     });
+
+    const receiptLineIds = await collectBillReceiptLineIds(q, id);
+const progress = await syncProcurementProgressForReceiptLines(tx, companyId, receiptLineIds);
 
     await q.AuditLog.create({
       userId: actorUserId,
@@ -672,6 +686,9 @@ export async function voidVendorInvoice(
       voidReason,
       outstandingAmount: new BigNumber(0),
     });
+
+    const receiptLineIds = await collectBillReceiptLineIds(q, id);
+const progress = await syncProcurementProgressForReceiptLines(tx, companyId, receiptLineIds);
 
     await q.AuditLog.create({
       userId: actorUserId,
