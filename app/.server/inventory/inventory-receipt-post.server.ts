@@ -216,9 +216,14 @@ export async function postInventoryReceipt(
         locationId,
       }).all();
 
-      const stockBalance = stockBalances.find(
-        (sb) => (sb.lotId ?? null) === (line.lotId ?? null),
-      );
+     const stockBalance = stockBalances.find(
+  (sb) =>
+    sb.companyId === companyId &&
+    sb.inventoryItemId === line.inventoryItemId &&
+    sb.warehouseId === receipt.warehouseId &&
+    sb.locationId === locationId &&
+    (sb.lotId ?? null) === (line.lotId ?? null),
+);
 
       const prevStockQty = new BigNumber(String(stockBalance?.quantityOnHand ?? 0));
       const nextStockQty = prevStockQty.plus(baseQuantity);

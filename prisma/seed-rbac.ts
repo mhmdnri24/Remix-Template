@@ -140,6 +140,11 @@ const moduleDefinitions = [
     actions: ["view", "create", "update", "delete", "approve", "export","submit", "confirm", "post"],
   },
   {
+    code: "procurement.purchase_returns",
+    name: "Purchase Returns",
+    actions: ["view", "create", "update", "delete", "approve", "export","submit", "confirm", "post"],
+  },
+  {
     code: "ap.bills",
     name: "Accounts Payable Bills",
     actions: [
@@ -155,6 +160,19 @@ const moduleDefinitions = [
   {
     code: "ap.payments",
     name: "Accounts Payable Payments",
+    actions: [
+      "view",
+      "create",
+      "update",
+      "delete",
+      "approve",
+      "post",
+      "export",
+    ],
+  },
+  {
+    code: "ap.vendor_invoices",
+    name: "Accounts Payable Vendor Invoices",
     actions: [
       "view",
       "create",
@@ -730,6 +748,7 @@ const roles: RoleDefinition[] = [
       "procurement.purchase_requisitions",
       "procurement.purchase_orders",
       "procurement.purchase_receipts",
+      "procurement.purchase_returns",
       "procurement.quotations",
       "procurement.inquiries",
       "procurement.order_inquiry",

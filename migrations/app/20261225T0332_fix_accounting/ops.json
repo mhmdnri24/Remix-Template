@@ -1,0 +1,412 @@
+[
+  {
+    "id": "dropIndex.AccountingPeriod.AccountingPeriod_startDate_endDate_status_idx_8671bf40",
+    "label": "Drop index \"AccountingPeriod_startDate_endDate_status_idx_8671bf40\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AccountingPeriod_startDate_endDate_status_idx_8671bf40",
+        "table": "AccountingPeriod"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AccountingPeriod_startDate_endDate_status_idx_8671bf40\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AccountingPeriod_startDate_endDate_status_idx_8671bf40\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"AccountingPeriod_startDate_endDate_status_idx_8671bf40\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"AccountingPeriod_startDate_endDate_status_idx_8671bf40\"",
+        "sql": "DROP INDEX \"public\".\"AccountingPeriod_startDate_endDate_status_idx_8671bf40\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AccountingPeriod_startDate_endDate_status_idx_8671bf40\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AccountingPeriod_startDate_endDate_status_idx_8671bf40\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AccountingPeriod_startDate_endDate_status_idx_8671bf40\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.AccountingPeriod.companyId",
+    "label": "Add column \"companyId\" to \"AccountingPeriod\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "companyId",
+        "table": "AccountingPeriod"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"companyId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AccountingPeriod",
+          "companyId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"companyId\" on \"AccountingPeriod\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"companyId\"",
+        "sql": "ALTER TABLE \"public\".\"AccountingPeriod\" ADD COLUMN \"companyId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"companyId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AccountingPeriod",
+          "companyId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"companyId\" on \"AccountingPeriod\""
+        }
+      },
+      {
+        "description": "verify column \"companyId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "AccountingPeriod",
+          "companyId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.backfill-AccountingPeriod-companyId",
+    "label": "Data transform: backfill-AccountingPeriod-companyId",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "companyId",
+        "table": "AccountingPeriod"
+      }
+    },
+    "precheck": [
+      {
+        "description": "Check backfill-AccountingPeriod-companyId has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"AccountingPeriod\" WHERE \"AccountingPeriod\".\"companyId\" IS NULL LIMIT 1) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run backfill-AccountingPeriod-companyId",
+        "sql": "UPDATE \"public\".\"AccountingPeriod\" SET \"companyId\" = $1::uuid, \"updatedAt\" = $2 WHERE \"AccountingPeriod\".\"companyId\" IS NULL",
+        "params": [
+          "c9c3884f-d7ff-412b-a23f-3020972260cd",
+          "2026-12-25T03:44:56.299Z"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify backfill-AccountingPeriod-companyId resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"AccountingPeriod\" WHERE \"AccountingPeriod\".\"companyId\" IS NULL LIMIT 1) AS ok",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "AccountingPeriod",
+            "column": "companyId",
+            "reason": "backfillMissedRows"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.AccountingPeriod.companyId",
+    "label": "Set NOT NULL on \"AccountingPeriod\".\"companyId\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "companyId",
+        "table": "AccountingPeriod"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"companyId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AccountingPeriod",
+          "companyId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"companyId\" on \"AccountingPeriod\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"companyId\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"AccountingPeriod\" WHERE \"companyId\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "AccountingPeriod",
+            "column": "companyId",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"companyId\"",
+        "sql": "ALTER TABLE \"public\".\"AccountingPeriod\" ALTER COLUMN \"companyId\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"companyId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "AccountingPeriod",
+          "companyId",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AccountingPeriod.AccountingPeriod_companyId_idx_33acc5ed",
+    "label": "Create index \"AccountingPeriod_companyId_idx_33acc5ed\" on \"AccountingPeriod\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AccountingPeriod_companyId_idx_33acc5ed",
+        "table": "AccountingPeriod"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AccountingPeriod_companyId_idx_33acc5ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AccountingPeriod_companyId_idx_33acc5ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AccountingPeriod_companyId_idx_33acc5ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AccountingPeriod_companyId_idx_33acc5ed\"",
+        "sql": "CREATE INDEX \"AccountingPeriod_companyId_idx_33acc5ed\" ON \"public\".\"AccountingPeriod\" (\"companyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AccountingPeriod_companyId_idx_33acc5ed\" exists on \"AccountingPeriod\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AccountingPeriod_companyId_idx_33acc5ed\"",
+          "i",
+          "I",
+          "\"public\".\"AccountingPeriod\"",
+          "btree",
+          "[\"companyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AccountingPeriod.AccountingPeriod_companyId_startDate_endDate_idx_914d66c9",
+    "label": "Create index \"AccountingPeriod_companyId_startDate_endDate_idx_914d66c9\" on \"AccountingPeriod\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AccountingPeriod_companyId_startDate_endDate_idx_914d66c9",
+        "table": "AccountingPeriod"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AccountingPeriod_companyId_startDate_endDate_idx_914d66c9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AccountingPeriod_companyId_startDate_endDate_idx_914d66c9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AccountingPeriod_companyId_startDate_endDate_idx_914d66c9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AccountingPeriod_companyId_startDate_endDate_idx_914d66c9\"",
+        "sql": "CREATE INDEX \"AccountingPeriod_companyId_startDate_endDate_idx_914d66c9\" ON \"public\".\"AccountingPeriod\" (\"companyId\", \"startDate\", \"endDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AccountingPeriod_companyId_startDate_endDate_idx_914d66c9\" exists on \"AccountingPeriod\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AccountingPeriod_companyId_startDate_endDate_idx_914d66c9\"",
+          "i",
+          "I",
+          "\"public\".\"AccountingPeriod\"",
+          "btree",
+          "[\"companyId\",\"startDate\",\"endDate\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AccountingPeriod.AccountingPeriod_fiscalYearId_status_idx_c40f6363",
+    "label": "Create index \"AccountingPeriod_fiscalYearId_status_idx_c40f6363\" on \"AccountingPeriod\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AccountingPeriod_fiscalYearId_status_idx_c40f6363",
+        "table": "AccountingPeriod"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AccountingPeriod_fiscalYearId_status_idx_c40f6363\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AccountingPeriod_fiscalYearId_status_idx_c40f6363\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AccountingPeriod_fiscalYearId_status_idx_c40f6363\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AccountingPeriod_fiscalYearId_status_idx_c40f6363\"",
+        "sql": "CREATE INDEX \"AccountingPeriod_fiscalYearId_status_idx_c40f6363\" ON \"public\".\"AccountingPeriod\" (\"fiscalYearId\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AccountingPeriod_fiscalYearId_status_idx_c40f6363\" exists on \"AccountingPeriod\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AccountingPeriod_fiscalYearId_status_idx_c40f6363\"",
+          "i",
+          "I",
+          "\"public\".\"AccountingPeriod\"",
+          "btree",
+          "[\"fiscalYearId\",\"status\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AccountingPeriod.AccountingPeriod_companyId_fkey",
+    "label": "Add foreign key \"AccountingPeriod_companyId_fkey\" on \"AccountingPeriod\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AccountingPeriod_companyId_fkey",
+        "table": "AccountingPeriod"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AccountingPeriod_companyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AccountingPeriod_companyId_fkey",
+          "public",
+          "\"public\".\"AccountingPeriod\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AccountingPeriod_companyId_fkey\" on \"AccountingPeriod\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AccountingPeriod_companyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AccountingPeriod\"\nADD CONSTRAINT \"AccountingPeriod_companyId_fkey\"\nFOREIGN KEY (\"companyId\")\nREFERENCES \"public\".\"companies\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AccountingPeriod_companyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AccountingPeriod_companyId_fkey",
+          "public",
+          "\"public\".\"AccountingPeriod\"",
+          "f",
+          "[\"companyId\"]",
+          "\"public\".\"companies\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

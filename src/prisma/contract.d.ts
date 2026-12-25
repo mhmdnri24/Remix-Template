@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9a1e0c18eddc275bf314971af45dcc7282e68f3379595e51fa78494fb6af3336'>;
+  StorageHashBase<'40cc4c3f7db68d522af9f01547c6041f7d436d464c0551a74c1f62b402e9493a'>;
 export type ExecutionHash =
-  ExecutionHashBase<'59645c80f117fa02d78712bccf7b351d86df8b19d3df84001203dacd2130f35f'>;
+  ExecutionHashBase<'b03afd1ad7d00b7c9063ca6cc232b003a522636a75576b0361855ee367e4b2c1'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -381,8 +381,30 @@ type FieldTypeOverrides = {
       };
       readonly ApBill: {
         readonly status: {
-          readonly output: 'DRAFT' | 'POSTED' | 'PARTIALLY_PAID' | 'PAID' | 'VOIDED';
-          readonly input: 'DRAFT' | 'POSTED' | 'PARTIALLY_PAID' | 'PAID' | 'VOIDED';
+          readonly output:
+            | 'DRAFT'
+            | 'PENDING_APPROVAL'
+            | 'APPROVED'
+            | 'REJECTED'
+            | 'POSTED'
+            | 'PARTIALLY_PAID'
+            | 'PAID'
+            | 'VOIDED';
+          readonly input:
+            | 'DRAFT'
+            | 'PENDING_APPROVAL'
+            | 'APPROVED'
+            | 'REJECTED'
+            | 'POSTED'
+            | 'PARTIALLY_PAID'
+            | 'PAID'
+            | 'VOIDED';
+        };
+      };
+      readonly ApBillSource: {
+        readonly sourceType: {
+          readonly output: 'PURCHASE_ORDER' | 'PURCHASE_RECEIPT';
+          readonly input: 'PURCHASE_ORDER' | 'PURCHASE_RECEIPT';
         };
       };
       readonly AppUser: {
@@ -403,7 +425,8 @@ type FieldTypeOverrides = {
             | 'PURCHASE_RECEIPT'
             | 'PURCHASE_RETURN'
             | 'PURCHASE_ORDER_AMENDMENT'
-            | 'PURCHASE_REQUISITION_AWARD';
+            | 'PURCHASE_REQUISITION_AWARD'
+            | 'AP_BILL';
           readonly input:
             | 'PURCHASE_REQUEST'
             | 'PURCHASE_REQUISITION'
@@ -414,7 +437,8 @@ type FieldTypeOverrides = {
             | 'PURCHASE_RECEIPT'
             | 'PURCHASE_RETURN'
             | 'PURCHASE_ORDER_AMENDMENT'
-            | 'PURCHASE_REQUISITION_AWARD';
+            | 'PURCHASE_REQUISITION_AWARD'
+            | 'AP_BILL';
         };
         readonly status: {
           readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED';
@@ -439,7 +463,8 @@ type FieldTypeOverrides = {
             | 'PURCHASE_RECEIPT'
             | 'PURCHASE_RETURN'
             | 'PURCHASE_ORDER_AMENDMENT'
-            | 'PURCHASE_REQUISITION_AWARD';
+            | 'PURCHASE_REQUISITION_AWARD'
+            | 'AP_BILL';
           readonly input:
             | 'PURCHASE_REQUEST'
             | 'PURCHASE_REQUISITION'
@@ -450,7 +475,8 @@ type FieldTypeOverrides = {
             | 'PURCHASE_RECEIPT'
             | 'PURCHASE_RETURN'
             | 'PURCHASE_ORDER_AMENDMENT'
-            | 'PURCHASE_REQUISITION_AWARD';
+            | 'PURCHASE_REQUISITION_AWARD'
+            | 'AP_BILL';
         };
       };
       readonly ApprovalHistory: {
@@ -489,7 +515,8 @@ type FieldTypeOverrides = {
             | 'PURCHASE_RECEIPT'
             | 'PURCHASE_RETURN'
             | 'PURCHASE_ORDER_AMENDMENT'
-            | 'PURCHASE_REQUISITION_AWARD';
+            | 'PURCHASE_REQUISITION_AWARD'
+            | 'AP_BILL';
           readonly input:
             | 'PURCHASE_REQUEST'
             | 'PURCHASE_REQUISITION'
@@ -500,7 +527,8 @@ type FieldTypeOverrides = {
             | 'PURCHASE_RECEIPT'
             | 'PURCHASE_RETURN'
             | 'PURCHASE_ORDER_AMENDMENT'
-            | 'PURCHASE_REQUISITION_AWARD';
+            | 'PURCHASE_REQUISITION_AWARD'
+            | 'AP_BILL';
         };
         readonly returnTarget: {
           readonly output: 'SUBMITTER' | 'PREVIOUS_STEP_APPROVER';
@@ -1212,8 +1240,24 @@ type ColumnTypeOverrides = {
     };
     readonly ApBill: {
       readonly status: {
-        readonly output: 'DRAFT' | 'POSTED' | 'PARTIALLY_PAID' | 'PAID' | 'VOIDED';
-        readonly input: 'DRAFT' | 'POSTED' | 'PARTIALLY_PAID' | 'PAID' | 'VOIDED';
+        readonly output:
+          | 'DRAFT'
+          | 'PENDING_APPROVAL'
+          | 'APPROVED'
+          | 'REJECTED'
+          | 'POSTED'
+          | 'PARTIALLY_PAID'
+          | 'PAID'
+          | 'VOIDED';
+        readonly input:
+          | 'DRAFT'
+          | 'PENDING_APPROVAL'
+          | 'APPROVED'
+          | 'REJECTED'
+          | 'POSTED'
+          | 'PARTIALLY_PAID'
+          | 'PAID'
+          | 'VOIDED';
       };
     };
     readonly ApprovalCycle: {
@@ -1228,7 +1272,8 @@ type ColumnTypeOverrides = {
           | 'PURCHASE_RECEIPT'
           | 'PURCHASE_RETURN'
           | 'PURCHASE_ORDER_AMENDMENT'
-          | 'PURCHASE_REQUISITION_AWARD';
+          | 'PURCHASE_REQUISITION_AWARD'
+          | 'AP_BILL';
         readonly input:
           | 'PURCHASE_REQUEST'
           | 'PURCHASE_REQUISITION'
@@ -1239,7 +1284,8 @@ type ColumnTypeOverrides = {
           | 'PURCHASE_RECEIPT'
           | 'PURCHASE_RETURN'
           | 'PURCHASE_ORDER_AMENDMENT'
-          | 'PURCHASE_REQUISITION_AWARD';
+          | 'PURCHASE_REQUISITION_AWARD'
+          | 'AP_BILL';
       };
       readonly status: {
         readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'RETURNED' | 'CANCELLED';
@@ -1264,7 +1310,8 @@ type ColumnTypeOverrides = {
           | 'PURCHASE_RECEIPT'
           | 'PURCHASE_RETURN'
           | 'PURCHASE_ORDER_AMENDMENT'
-          | 'PURCHASE_REQUISITION_AWARD';
+          | 'PURCHASE_REQUISITION_AWARD'
+          | 'AP_BILL';
         readonly input:
           | 'PURCHASE_REQUEST'
           | 'PURCHASE_REQUISITION'
@@ -1275,7 +1322,8 @@ type ColumnTypeOverrides = {
           | 'PURCHASE_RECEIPT'
           | 'PURCHASE_RETURN'
           | 'PURCHASE_ORDER_AMENDMENT'
-          | 'PURCHASE_REQUISITION_AWARD';
+          | 'PURCHASE_REQUISITION_AWARD'
+          | 'AP_BILL';
       };
     };
     readonly ApprovalHistory: {
@@ -1314,7 +1362,8 @@ type ColumnTypeOverrides = {
           | 'PURCHASE_RECEIPT'
           | 'PURCHASE_RETURN'
           | 'PURCHASE_ORDER_AMENDMENT'
-          | 'PURCHASE_REQUISITION_AWARD';
+          | 'PURCHASE_REQUISITION_AWARD'
+          | 'AP_BILL';
         readonly input:
           | 'PURCHASE_REQUEST'
           | 'PURCHASE_REQUISITION'
@@ -1325,7 +1374,8 @@ type ColumnTypeOverrides = {
           | 'PURCHASE_RECEIPT'
           | 'PURCHASE_RETURN'
           | 'PURCHASE_ORDER_AMENDMENT'
-          | 'PURCHASE_REQUISITION_AWARD';
+          | 'PURCHASE_REQUISITION_AWARD'
+          | 'AP_BILL';
       };
       readonly returnTarget: {
         readonly output: 'SUBMITTER' | 'PREVIOUS_STEP_APPROVER';
@@ -1513,6 +1563,12 @@ type ColumnTypeOverrides = {
       readonly status: {
         readonly output: 'DRAFT' | 'POSTED' | 'VOIDED';
         readonly input: 'DRAFT' | 'POSTED' | 'VOIDED';
+      };
+    };
+    readonly ap_bill_sources: {
+      readonly sourceType: {
+        readonly output: 'PURCHASE_ORDER' | 'PURCHASE_RECEIPT';
+        readonly input: 'PURCHASE_ORDER' | 'PURCHASE_RECEIPT';
       };
     };
     readonly app_users: {
@@ -1976,6 +2032,7 @@ export namespace Models {
       'branch' | 'company' | 'inventoryItem' | 'itemClass' | 'lines' | 'warehouse';
   };
   export type public_AccountingPeriod = {
+    companyId: FieldOutputTypes['public']['AccountingPeriod']['companyId'];
     createdAt: FieldOutputTypes['public']['AccountingPeriod']['createdAt'];
     endDate: FieldOutputTypes['public']['AccountingPeriod']['endDate'];
     fiscalYearId: FieldOutputTypes['public']['AccountingPeriod']['fiscalYearId'];
@@ -1986,12 +2043,15 @@ export namespace Models {
     startDate: FieldOutputTypes['public']['AccountingPeriod']['startDate'];
     status: FieldOutputTypes['public']['AccountingPeriod']['status'];
     updatedAt: FieldOutputTypes['public']['AccountingPeriod']['updatedAt'];
+    company: public_Company;
     fiscalYear: public_FiscalYear;
     glBalances: public_GlAccountPeriodBalance[];
     journalEntries: public_JournalEntry[];
-    readonly [RelationKeys]?: 'fiscalYear' | 'glBalances' | 'journalEntries';
+    readonly [RelationKeys]?: 'company' | 'fiscalYear' | 'glBalances' | 'journalEntries';
   };
   export type public_ApBill = {
+    approvedAt: FieldOutputTypes['public']['ApBill']['approvedAt'];
+    approvedById: FieldOutputTypes['public']['ApBill']['approvedById'];
     billDate: FieldOutputTypes['public']['ApBill']['billDate'];
     billNumber: FieldOutputTypes['public']['ApBill']['billNumber'];
     companyId: FieldOutputTypes['public']['ApBill']['companyId'];
@@ -2006,25 +2066,43 @@ export namespace Models {
     journalEntryId: FieldOutputTypes['public']['ApBill']['journalEntryId'];
     outstandingAmount: FieldOutputTypes['public']['ApBill']['outstandingAmount'];
     paidAmount: FieldOutputTypes['public']['ApBill']['paidAmount'];
+    paymentTermId: FieldOutputTypes['public']['ApBill']['paymentTermId'];
     postedAt: FieldOutputTypes['public']['ApBill']['postedAt'];
     postedById: FieldOutputTypes['public']['ApBill']['postedById'];
     status: FieldOutputTypes['public']['ApBill']['status'];
+    submittedAt: FieldOutputTypes['public']['ApBill']['submittedAt'];
+    submittedById: FieldOutputTypes['public']['ApBill']['submittedById'];
     subtotal: FieldOutputTypes['public']['ApBill']['subtotal'];
     taxTotal: FieldOutputTypes['public']['ApBill']['taxTotal'];
     updatedAt: FieldOutputTypes['public']['ApBill']['updatedAt'];
     vendorId: FieldOutputTypes['public']['ApBill']['vendorId'];
     vendorInvoiceNumber: FieldOutputTypes['public']['ApBill']['vendorInvoiceNumber'];
+    voidReason: FieldOutputTypes['public']['ApBill']['voidReason'];
+    voidedAt: FieldOutputTypes['public']['ApBill']['voidedAt'];
+    voidedById: FieldOutputTypes['public']['ApBill']['voidedById'];
     company: public_Company;
+    currency: public_Currency;
     journalEntry: public_JournalEntry | null;
     lines: public_ApBillLine[];
     paymentApplications: public_VendorPaymentApplication[];
+    paymentTerm: public_PaymentTerm | null;
+    sources: public_ApBillSource[];
     vendor: public_Vendor;
     readonly [RelationKeys]?:
-      'company' | 'journalEntry' | 'lines' | 'paymentApplications' | 'vendor';
+      | 'company'
+      | 'currency'
+      | 'journalEntry'
+      | 'lines'
+      | 'paymentApplications'
+      | 'paymentTerm'
+      | 'sources'
+      | 'vendor';
   };
   export type public_ApBillLine = {
     accountId: FieldOutputTypes['public']['ApBillLine']['accountId'];
     apBillId: FieldOutputTypes['public']['ApBillLine']['apBillId'];
+    branchId: FieldOutputTypes['public']['ApBillLine']['branchId'];
+    costCenterId: FieldOutputTypes['public']['ApBillLine']['costCenterId'];
     createdAt: FieldOutputTypes['public']['ApBillLine']['createdAt'];
     description: FieldOutputTypes['public']['ApBillLine']['description'];
     id: FieldOutputTypes['public']['ApBillLine']['id'];
@@ -2032,19 +2110,68 @@ export namespace Models {
     lineNumber: FieldOutputTypes['public']['ApBillLine']['lineNumber'];
     lineTotal: FieldOutputTypes['public']['ApBillLine']['lineTotal'];
     quantity: FieldOutputTypes['public']['ApBillLine']['quantity'];
-    sourceId: FieldOutputTypes['public']['ApBillLine']['sourceId'];
-    sourceType: FieldOutputTypes['public']['ApBillLine']['sourceType'];
     subtotal: FieldOutputTypes['public']['ApBillLine']['subtotal'];
     taxAccountId: FieldOutputTypes['public']['ApBillLine']['taxAccountId'];
     taxAmount: FieldOutputTypes['public']['ApBillLine']['taxAmount'];
     taxCodeId: FieldOutputTypes['public']['ApBillLine']['taxCodeId'];
     taxRate: FieldOutputTypes['public']['ApBillLine']['taxRate'];
     unitCost: FieldOutputTypes['public']['ApBillLine']['unitCost'];
+    uomId: FieldOutputTypes['public']['ApBillLine']['uomId'];
     account: public_ChartOfAccount;
     apBill: public_ApBill;
+    branch: public_Branch | null;
+    costCenter: public_CostCenter | null;
+    inventoryItem: public_InventoryItem | null;
+    orderAllocations: public_ApBillLineOrderAllocation[];
+    receiptAllocations: public_ApBillLineReceiptAllocation[];
     taxAccount: public_ChartOfAccount | null;
     taxCode: public_TaxCode | null;
-    readonly [RelationKeys]?: 'account' | 'apBill' | 'taxAccount' | 'taxCode';
+    uom: public_UnitOfMeasure | null;
+    readonly [RelationKeys]?:
+      | 'account'
+      | 'apBill'
+      | 'branch'
+      | 'costCenter'
+      | 'inventoryItem'
+      | 'orderAllocations'
+      | 'receiptAllocations'
+      | 'taxAccount'
+      | 'taxCode'
+      | 'uom';
+  };
+  export type public_ApBillLineOrderAllocation = {
+    apBillLineId: FieldOutputTypes['public']['ApBillLineOrderAllocation']['apBillLineId'];
+    billedQuantity: FieldOutputTypes['public']['ApBillLineOrderAllocation']['billedQuantity'];
+    createdAt: FieldOutputTypes['public']['ApBillLineOrderAllocation']['createdAt'];
+    id: FieldOutputTypes['public']['ApBillLineOrderAllocation']['id'];
+    purchaseOrderLineId: FieldOutputTypes['public']['ApBillLineOrderAllocation']['purchaseOrderLineId'];
+    unitCost: FieldOutputTypes['public']['ApBillLineOrderAllocation']['unitCost'];
+    apBillLine: public_ApBillLine;
+    purchaseOrderLine: public_PurchaseOrderLine;
+    readonly [RelationKeys]?: 'apBillLine' | 'purchaseOrderLine';
+  };
+  export type public_ApBillLineReceiptAllocation = {
+    apBillLineId: FieldOutputTypes['public']['ApBillLineReceiptAllocation']['apBillLineId'];
+    billedQuantity: FieldOutputTypes['public']['ApBillLineReceiptAllocation']['billedQuantity'];
+    createdAt: FieldOutputTypes['public']['ApBillLineReceiptAllocation']['createdAt'];
+    id: FieldOutputTypes['public']['ApBillLineReceiptAllocation']['id'];
+    purchaseReceiptLineId: FieldOutputTypes['public']['ApBillLineReceiptAllocation']['purchaseReceiptLineId'];
+    unitCost: FieldOutputTypes['public']['ApBillLineReceiptAllocation']['unitCost'];
+    apBillLine: public_ApBillLine;
+    purchaseReceiptLine: public_PurchaseReceiptLine;
+    readonly [RelationKeys]?: 'apBillLine' | 'purchaseReceiptLine';
+  };
+  export type public_ApBillSource = {
+    apBillId: FieldOutputTypes['public']['ApBillSource']['apBillId'];
+    createdAt: FieldOutputTypes['public']['ApBillSource']['createdAt'];
+    id: FieldOutputTypes['public']['ApBillSource']['id'];
+    purchaseOrderId: FieldOutputTypes['public']['ApBillSource']['purchaseOrderId'];
+    purchaseReceiptId: FieldOutputTypes['public']['ApBillSource']['purchaseReceiptId'];
+    sourceType: FieldOutputTypes['public']['ApBillSource']['sourceType'];
+    apBill: public_ApBill;
+    purchaseOrder: public_PurchaseOrder | null;
+    purchaseReceipt: public_PurchaseReceipt | null;
+    readonly [RelationKeys]?: 'apBill' | 'purchaseOrder' | 'purchaseReceipt';
   };
   export type public_AppUser = {
     avatarUrl: FieldOutputTypes['public']['AppUser']['avatarUrl'];
@@ -2420,6 +2547,7 @@ export namespace Models {
     phone: FieldOutputTypes['public']['Branch']['phone'];
     updatedAt: FieldOutputTypes['public']['Branch']['updatedAt'];
     accountDeterminationRules: public_AccountDeterminationRule[];
+    apBillLines: public_ApBillLine[];
     company: public_Company;
     costCenters: public_CostCenter[];
     departments: public_Department[];
@@ -2427,7 +2555,6 @@ export namespace Models {
     journalEntries: public_JournalEntry[];
     journalLines: public_JournalEntryLine[];
     orderLines: public_PurchaseOrderLine[];
-    purchaseReturns: public_PurchaseReturn[];
     receiptLines: public_PurchaseReceiptLine[];
     requestLines: public_PurchaseRequestLine[];
     requisitionLines: public_PurchaseRequisitionLine[];
@@ -2436,6 +2563,7 @@ export namespace Models {
     workgroups: public_Workgroup[];
     readonly [RelationKeys]?:
       | 'accountDeterminationRules'
+      | 'apBillLines'
       | 'company'
       | 'costCenters'
       | 'departments'
@@ -2443,7 +2571,6 @@ export namespace Models {
       | 'journalEntries'
       | 'journalLines'
       | 'orderLines'
-      | 'purchaseReturns'
       | 'receiptLines'
       | 'requestLines'
       | 'requisitionLines'
@@ -2537,6 +2664,7 @@ export namespace Models {
     taxNumber: FieldOutputTypes['public']['Company']['taxNumber'];
     updatedAt: FieldOutputTypes['public']['Company']['updatedAt'];
     accountDeterminationRules: public_AccountDeterminationRule[];
+    accountingPeriods: public_AccountingPeriod[];
     apBills: public_ApBill[];
     approvalCycles: public_ApprovalCycle[];
     approvalEntitySettings: public_ApprovalEntitySetting[];
@@ -2578,6 +2706,7 @@ export namespace Models {
     workgroups: public_Workgroup[];
     readonly [RelationKeys]?:
       | 'accountDeterminationRules'
+      | 'accountingPeriods'
       | 'apBills'
       | 'approvalCycles'
       | 'approvalEntitySettings'
@@ -2628,6 +2757,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['CostCenter']['id'];
     isActive: FieldOutputTypes['public']['CostCenter']['isActive'];
     updatedAt: FieldOutputTypes['public']['CostCenter']['updatedAt'];
+    apBillLines: public_ApBillLine[];
     branch: public_Branch | null;
     company: public_Company;
     journalLines: public_JournalEntryLine[];
@@ -2635,6 +2765,7 @@ export namespace Models {
     purchaseRequests: public_PurchaseRequest[];
     purchaseRequisitions: public_PurchaseRequisition[];
     readonly [RelationKeys]?:
+      | 'apBillLines'
       | 'branch'
       | 'company'
       | 'journalLines'
@@ -2650,6 +2781,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['Currency']['id'];
     isActive: FieldOutputTypes['public']['Currency']['isActive'];
     symbol: FieldOutputTypes['public']['Currency']['symbol'];
+    apBills: public_ApBill[];
     bankAccounts: public_BankAccount[];
     companies: public_Company[];
     customers: public_Customer[];
@@ -2663,6 +2795,7 @@ export namespace Models {
     vendorQuotations: public_VendorQuotation[];
     vendors: public_Vendor[];
     readonly [RelationKeys]?:
+      | 'apBills'
       | 'bankAccounts'
       | 'companies'
       | 'customers'
@@ -2982,6 +3115,7 @@ export namespace Models {
     valuationMethodOverride: FieldOutputTypes['public']['InventoryItem']['valuationMethodOverride'];
     accountDeterminationRules: public_AccountDeterminationRule[];
     accountOverrides: public_ItemAccountOverride[];
+    apBillLines: public_ApBillLine[];
     baseUom: public_UnitOfMeasure;
     category: public_ItemCategory | null;
     conversions: public_ItemUomConversion[];
@@ -2998,6 +3132,7 @@ export namespace Models {
     readonly [RelationKeys]?:
       | 'accountDeterminationRules'
       | 'accountOverrides'
+      | 'apBillLines'
       | 'baseUom'
       | 'category'
       | 'conversions'
@@ -3419,13 +3554,14 @@ export namespace Models {
     isActive: FieldOutputTypes['public']['PaymentTerm']['isActive'];
     termCode: FieldOutputTypes['public']['PaymentTerm']['termCode'];
     termName: FieldOutputTypes['public']['PaymentTerm']['termName'];
+    apBills: public_ApBill[];
     company: public_Company;
     customers: public_Customer[];
     purchaseOrders: public_PurchaseOrder[];
     vendorQuotations: public_VendorQuotation[];
     vendors: public_Vendor[];
     readonly [RelationKeys]?:
-      'company' | 'customers' | 'purchaseOrders' | 'vendorQuotations' | 'vendors';
+      'apBills' | 'company' | 'customers' | 'purchaseOrders' | 'vendorQuotations' | 'vendors';
   };
   export type public_Permission = {
     createdAt: FieldOutputTypes['public']['Permission']['createdAt'];
@@ -3467,6 +3603,7 @@ export namespace Models {
     vendorId: FieldOutputTypes['public']['PurchaseOrder']['vendorId'];
     vendorReferenceNumber: FieldOutputTypes['public']['PurchaseOrder']['vendorReferenceNumber'];
     amendments: public_PurchaseOrderAmendment[];
+    apBillSources: public_ApBillSource[];
     award: public_PurchaseRequisitionAward | null;
     buyer: public_AppUser | null;
     company: public_Company;
@@ -3481,6 +3618,7 @@ export namespace Models {
     vendor: public_Vendor;
     readonly [RelationKeys]?:
       | 'amendments'
+      | 'apBillSources'
       | 'award'
       | 'buyer'
       | 'company'
@@ -3560,6 +3698,7 @@ export namespace Models {
     warehouseId: FieldOutputTypes['public']['PurchaseOrderLine']['warehouseId'];
     account: public_ChartOfAccount | null;
     amendmentLines: public_PurchaseOrderAmendmentLine[];
+    apBillOrderAllocations: public_ApBillLineOrderAllocation[];
     branch: public_Branch;
     directPurchaseLine: public_PurchaseRequisitionDirectPurchaseLine | null;
     inventoryItem: public_InventoryItem | null;
@@ -3567,13 +3706,13 @@ export namespace Models {
     quotationLine: public_VendorQuotationLine | null;
     receiptLines: public_PurchaseReceiptLine[];
     requisitionLine: public_PurchaseRequisitionLine | null;
-    returnLines: public_PurchaseReturnLine[];
     taxCode: public_TaxCode | null;
     uom: public_UnitOfMeasure;
     warehouse: public_Warehouse;
     readonly [RelationKeys]?:
       | 'account'
       | 'amendmentLines'
+      | 'apBillOrderAllocations'
       | 'branch'
       | 'directPurchaseLine'
       | 'inventoryItem'
@@ -3581,7 +3720,6 @@ export namespace Models {
       | 'quotationLine'
       | 'receiptLines'
       | 'requisitionLine'
-      | 'returnLines'
       | 'taxCode'
       | 'uom'
       | 'warehouse';
@@ -3601,13 +3739,14 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['PurchaseReceipt']['updatedAt'];
     vendorDeliveryRef: FieldOutputTypes['public']['PurchaseReceipt']['vendorDeliveryRef'];
     vendorId: FieldOutputTypes['public']['PurchaseReceipt']['vendorId'];
+    apBillSources: public_ApBillSource[];
     company: public_Company;
     inventoryReceipts: public_InventoryReceipt[];
     lines: public_PurchaseReceiptLine[];
     purchaseOrder: public_PurchaseOrder;
     vendor: public_Vendor;
     readonly [RelationKeys]?:
-      'company' | 'inventoryReceipts' | 'lines' | 'purchaseOrder' | 'vendor';
+      'apBillSources' | 'company' | 'inventoryReceipts' | 'lines' | 'purchaseOrder' | 'vendor';
   };
   export type public_PurchaseReceiptLine = {
     acceptedQuantity: FieldOutputTypes['public']['PurchaseReceiptLine']['acceptedQuantity'];
@@ -3625,6 +3764,7 @@ export namespace Models {
     unitCost: FieldOutputTypes['public']['PurchaseReceiptLine']['unitCost'];
     uomId: FieldOutputTypes['public']['PurchaseReceiptLine']['uomId'];
     warehouseId: FieldOutputTypes['public']['PurchaseReceiptLine']['warehouseId'];
+    apBillAllocations: public_ApBillLineReceiptAllocation[];
     branch: public_Branch;
     inventoryItem: public_InventoryItem | null;
     inventoryReceiptLines: public_InventoryReceiptLine[];
@@ -3635,6 +3775,7 @@ export namespace Models {
     uom: public_UnitOfMeasure;
     warehouse: public_Warehouse;
     readonly [RelationKeys]?:
+      | 'apBillAllocations'
       | 'branch'
       | 'inventoryItem'
       | 'inventoryReceiptLines'
@@ -3890,7 +4031,6 @@ export namespace Models {
     readonly [RelationKeys]?: 'requestLine' | 'requisitionLine';
   };
   export type public_PurchaseReturn = {
-    branchId: FieldOutputTypes['public']['PurchaseReturn']['branchId'];
     companyId: FieldOutputTypes['public']['PurchaseReturn']['companyId'];
     createdAt: FieldOutputTypes['public']['PurchaseReturn']['createdAt'];
     description: FieldOutputTypes['public']['PurchaseReturn']['description'];
@@ -3904,35 +4044,36 @@ export namespace Models {
     status: FieldOutputTypes['public']['PurchaseReturn']['status'];
     updatedAt: FieldOutputTypes['public']['PurchaseReturn']['updatedAt'];
     vendorId: FieldOutputTypes['public']['PurchaseReturn']['vendorId'];
-    warehouseId: FieldOutputTypes['public']['PurchaseReturn']['warehouseId'];
-    branch: public_Branch | null;
     company: public_Company;
     lines: public_PurchaseReturnLine[];
     purchaseOrder: public_PurchaseOrder | null;
     vendor: public_Vendor;
-    warehouse: public_Warehouse;
-    readonly [RelationKeys]?:
-      'branch' | 'company' | 'lines' | 'purchaseOrder' | 'vendor' | 'warehouse';
+    readonly [RelationKeys]?: 'company' | 'lines' | 'purchaseOrder' | 'vendor';
   };
   export type public_PurchaseReturnLine = {
+    branchId: FieldOutputTypes['public']['PurchaseReturnLine']['branchId'];
     createdAt: FieldOutputTypes['public']['PurchaseReturnLine']['createdAt'];
     description: FieldOutputTypes['public']['PurchaseReturnLine']['description'];
     id: FieldOutputTypes['public']['PurchaseReturnLine']['id'];
     inventoryItemId: FieldOutputTypes['public']['PurchaseReturnLine']['inventoryItemId'];
     lineNumber: FieldOutputTypes['public']['PurchaseReturnLine']['lineNumber'];
-    purchaseOrderLineId: FieldOutputTypes['public']['PurchaseReturnLine']['purchaseOrderLineId'];
+    lineTotal: FieldOutputTypes['public']['PurchaseReturnLine']['lineTotal'];
     purchaseReceiptLineId: FieldOutputTypes['public']['PurchaseReturnLine']['purchaseReceiptLineId'];
     purchaseReturnId: FieldOutputTypes['public']['PurchaseReturnLine']['purchaseReturnId'];
     quantity: FieldOutputTypes['public']['PurchaseReturnLine']['quantity'];
+    taxAmount: FieldOutputTypes['public']['PurchaseReturnLine']['taxAmount'];
     unitCost: FieldOutputTypes['public']['PurchaseReturnLine']['unitCost'];
     uomId: FieldOutputTypes['public']['PurchaseReturnLine']['uomId'];
+    updatedAt: FieldOutputTypes['public']['PurchaseReturnLine']['updatedAt'];
+    warehouseId: FieldOutputTypes['public']['PurchaseReturnLine']['warehouseId'];
+    branch: public_Branch;
     inventoryItem: public_InventoryItem;
-    purchaseOrderLine: public_PurchaseOrderLine;
     purchaseReturn: public_PurchaseReturn;
     receiptLine: public_PurchaseReceiptLine;
     uom: public_UnitOfMeasure;
+    warehouse: public_Warehouse;
     readonly [RelationKeys]?:
-      'inventoryItem' | 'purchaseOrderLine' | 'purchaseReturn' | 'receiptLine' | 'uom';
+      'branch' | 'inventoryItem' | 'purchaseReturn' | 'receiptLine' | 'uom' | 'warehouse';
   };
   export type public_QuotationComparison = {
     companyId: FieldOutputTypes['public']['QuotationComparison']['companyId'];
@@ -4123,6 +4264,7 @@ export namespace Models {
     isActive: FieldOutputTypes['public']['UnitOfMeasure']['isActive'];
     uomCode: FieldOutputTypes['public']['UnitOfMeasure']['uomCode'];
     uomName: FieldOutputTypes['public']['UnitOfMeasure']['uomName'];
+    apBillLines: public_ApBillLine[];
     baseItems: public_InventoryItem[];
     conversions: public_ItemUomConversion[];
     directPurchaseLines: public_PurchaseRequisitionDirectPurchaseLine[];
@@ -4134,6 +4276,7 @@ export namespace Models {
     rfqLines: public_RequestForQuotationLine[];
     vendorQuotationLines: public_VendorQuotationLine[];
     readonly [RelationKeys]?:
+      | 'apBillLines'
       | 'baseItems'
       | 'conversions'
       | 'directPurchaseLines'
@@ -4393,7 +4536,6 @@ export namespace Models {
     itemWarehouses: public_ItemWarehouse[];
     locations: public_WarehouseLocation[];
     orderLines: public_PurchaseOrderLine[];
-    purchaseReturns: public_PurchaseReturn[];
     requestLines: public_PurchaseRequestLine[];
     requisitionLines: public_PurchaseRequisitionLine[];
     userRoles: public_UserRole[];
@@ -4405,7 +4547,6 @@ export namespace Models {
       | 'itemWarehouses'
       | 'locations'
       | 'orderLines'
-      | 'purchaseReturns'
       | 'requestLines'
       | 'requisitionLines'
       | 'userRoles';
@@ -4472,6 +4613,9 @@ export declare const models: {
     AccountingPeriod: Models.public_AccountingPeriod;
     ApBill: Models.public_ApBill;
     ApBillLine: Models.public_ApBillLine;
+    ApBillLineOrderAllocation: Models.public_ApBillLineOrderAllocation;
+    ApBillLineReceiptAllocation: Models.public_ApBillLineReceiptAllocation;
+    ApBillSource: Models.public_ApBillSource;
     AppUser: Models.public_AppUser;
     ApprovalCycle: Models.public_ApprovalCycle;
     ApprovalDecision: Models.public_ApprovalDecision;
@@ -4885,6 +5029,12 @@ type ContractBase = Omit<
             };
             readonly AccountingPeriod: {
               columns: {
+                readonly companyId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -4960,19 +5110,43 @@ type ContractBase = Omit<
               ];
               indexes: readonly [
                 {
+                  readonly name: 'AccountingPeriod_companyId_idx_33acc5ed';
+                  readonly prefix: 'AccountingPeriod_companyId_idx';
+                  readonly columns: readonly ['companyId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'AccountingPeriod_companyId_startDate_endDate_idx_914d66c9';
+                  readonly prefix: 'AccountingPeriod_companyId_startDate_endDate_idx';
+                  readonly columns: readonly ['companyId', 'startDate', 'endDate'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'AccountingPeriod_fiscalYearId_idx_cce55202';
                   readonly prefix: 'AccountingPeriod_fiscalYearId_idx';
                   readonly columns: readonly ['fiscalYearId'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'AccountingPeriod_startDate_endDate_status_idx_8671bf40';
-                  readonly prefix: 'AccountingPeriod_startDate_endDate_status_idx';
-                  readonly columns: readonly ['startDate', 'endDate', 'status'];
+                  readonly name: 'AccountingPeriod_fiscalYearId_status_idx_c40f6363';
+                  readonly prefix: 'AccountingPeriod_fiscalYearId_status_idx';
+                  readonly columns: readonly ['fiscalYearId', 'status'];
                   readonly unique: false;
                 },
               ];
               foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AccountingPeriod';
+                    readonly columns: readonly ['companyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'companies';
+                    readonly columns: readonly ['id'];
+                  };
+                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -4989,6 +5163,19 @@ type ContractBase = Omit<
             };
             readonly ApBill: {
               columns: {
+                readonly approvedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly approvedById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly billDate: {
                   readonly dataType: 'pg/date';
                   readonly codecId: 'pg/date-string@1';
@@ -5095,6 +5282,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly paymentTermId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly postedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -5116,6 +5309,19 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/text@1', 'DRAFT'>;
                   };
+                  readonly many: false;
+                };
+                readonly submittedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly submittedById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly subtotal: {
@@ -5157,6 +5363,25 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly voidReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly voidedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly voidedById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
@@ -5183,9 +5408,21 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'ApBill_currencyId_idx_807c74e9';
+                  readonly prefix: 'ApBill_currencyId_idx';
+                  readonly columns: readonly ['currencyId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'ApBill_journalEntryId_idx_9f65b209';
                   readonly prefix: 'ApBill_journalEntryId_idx';
                   readonly columns: readonly ['journalEntryId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApBill_paymentTermId_idx_a2b54c11';
+                  readonly prefix: 'ApBill_paymentTermId_idx';
+                  readonly columns: readonly ['paymentTermId'];
                   readonly unique: false;
                 },
                 {
@@ -5212,11 +5449,35 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ApBill';
+                    readonly columns: readonly ['currencyId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'currencies';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApBill';
                     readonly columns: readonly ['journalEntryId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'JournalEntry';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApBill';
+                    readonly columns: readonly ['paymentTermId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'payment_terms';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -5246,6 +5507,18 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly branchId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly costCenterId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly createdAt: {
@@ -5298,18 +5571,6 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/numeric-bignumber@1', '0'>;
                   };
-                  readonly many: false;
-                };
-                readonly sourceId: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly sourceType: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly subtotal: {
@@ -5365,6 +5626,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly uomId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['apBillId', 'lineNumber'] }];
@@ -5382,6 +5649,24 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'ApBillLine_branchId_idx_d04da5bb';
+                  readonly prefix: 'ApBillLine_branchId_idx';
+                  readonly columns: readonly ['branchId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApBillLine_costCenterId_idx_a7546a54';
+                  readonly prefix: 'ApBillLine_costCenterId_idx';
+                  readonly columns: readonly ['costCenterId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApBillLine_inventoryItemId_idx_ddbb7ccf';
+                  readonly prefix: 'ApBillLine_inventoryItemId_idx';
+                  readonly columns: readonly ['inventoryItemId'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'ApBillLine_taxAccountId_idx_9ce45d95';
                   readonly prefix: 'ApBillLine_taxAccountId_idx';
                   readonly columns: readonly ['taxAccountId'];
@@ -5391,6 +5676,12 @@ type ContractBase = Omit<
                   readonly name: 'ApBillLine_taxCodeId_idx_5c262fd4';
                   readonly prefix: 'ApBillLine_taxCodeId_idx';
                   readonly columns: readonly ['taxCodeId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ApBillLine_uomId_idx_46afba66';
+                  readonly prefix: 'ApBillLine_uomId_idx';
+                  readonly columns: readonly ['uomId'];
                   readonly unique: false;
                 },
               ];
@@ -5423,6 +5714,42 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ApBillLine';
+                    readonly columns: readonly ['branchId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'branches';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApBillLine';
+                    readonly columns: readonly ['costCenterId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'cost_centers';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApBillLine';
+                    readonly columns: readonly ['inventoryItemId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'inventory_items';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApBillLine';
                     readonly columns: readonly ['taxAccountId'];
                   };
                   readonly target: {
@@ -5440,6 +5767,18 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'tax_codes';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApBillLine';
+                    readonly columns: readonly ['uomId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'units_of_measure';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -9914,6 +10253,284 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Workgroup';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ap_bill_line_order_allocations: {
+              columns: {
+                readonly apBillLineId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly billedQuantity: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly purchaseOrderLineId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly unitCost: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['apBillLineId', 'purchaseOrderLineId'];
+                  readonly name: 'abiloa_line_pol_uq';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'abiloa_po_line_idx';
+                  readonly columns: readonly ['purchaseOrderLineId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ap_bill_line_order_allocations_apBillLineId_idx_cca6da57';
+                  readonly prefix: 'ap_bill_line_order_allocations_apBillLineId_idx';
+                  readonly columns: readonly ['apBillLineId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ap_bill_line_order_allocations';
+                    readonly columns: readonly ['purchaseOrderLineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_order_lines';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ap_bill_line_order_allocations';
+                    readonly columns: readonly ['apBillLineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApBillLine';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ap_bill_line_receipt_allocations: {
+              columns: {
+                readonly apBillLineId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly billedQuantity: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly purchaseReceiptLineId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly unitCost: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['apBillLineId', 'purchaseReceiptLineId'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'abilla_receipt_line_idx';
+                  readonly columns: readonly ['purchaseReceiptLineId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57';
+                  readonly prefix: 'ap_bill_line_receipt_allocations_apBillLineId_idx';
+                  readonly columns: readonly ['apBillLineId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ap_bill_line_receipt_allocations';
+                    readonly columns: readonly ['purchaseReceiptLineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_receipt_lines';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ap_bill_line_receipt_allocations';
+                    readonly columns: readonly ['apBillLineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApBillLine';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ap_bill_sources: {
+              columns: {
+                readonly apBillId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly purchaseOrderId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly purchaseReceiptId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['apBillId', 'purchaseOrderId'] },
+                { readonly columns: readonly ['apBillId', 'purchaseReceiptId'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'ap_bill_sources_apBillId_idx_8647122e';
+                  readonly prefix: 'ap_bill_sources_apBillId_idx';
+                  readonly columns: readonly ['apBillId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ap_bill_sources_purchaseOrderId_idx_3e3a8c45';
+                  readonly prefix: 'ap_bill_sources_purchaseOrderId_idx';
+                  readonly columns: readonly ['purchaseOrderId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ap_bill_sources_purchaseReceiptId_idx_ffe25907';
+                  readonly prefix: 'ap_bill_sources_purchaseReceiptId_idx';
+                  readonly columns: readonly ['purchaseReceiptId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ap_bill_sources';
+                    readonly columns: readonly ['apBillId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApBill';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ap_bill_sources';
+                    readonly columns: readonly ['purchaseOrderId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_orders';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ap_bill_sources';
+                    readonly columns: readonly ['purchaseReceiptId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_receipts';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18104,6 +18721,12 @@ type ContractBase = Omit<
             };
             readonly purchase_return_lines: {
               columns: {
+                readonly branchId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -18136,10 +18759,14 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly purchaseOrderLineId: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
+                readonly lineTotal: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
                   readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric-bignumber@1', '0'>;
+                  };
                   readonly many: false;
                 };
                 readonly purchaseReceiptLineId: {
@@ -18160,6 +18787,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly taxAmount: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/numeric-bignumber@1', '0'>;
+                  };
+                  readonly many: false;
+                };
                 readonly unitCost: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric-bignumber@1';
@@ -18176,20 +18813,39 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly warehouseId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['purchaseReturnId', 'lineNumber'] }];
               indexes: readonly [
                 {
-                  readonly name: 'purchase_return_lines_inventoryItemId_idx_ddbb7ccf';
-                  readonly prefix: 'purchase_return_lines_inventoryItemId_idx';
-                  readonly columns: readonly ['inventoryItemId'];
+                  readonly name: 'purchase_return_lines_branchId_idx_d04da5bb';
+                  readonly prefix: 'purchase_return_lines_branchId_idx';
+                  readonly columns: readonly ['branchId'];
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'purchase_return_lines_purchaseOrderLineId_idx_0b6b66fb';
-                  readonly prefix: 'purchase_return_lines_purchaseOrderLineId_idx';
-                  readonly columns: readonly ['purchaseOrderLineId'];
+                  readonly name: 'purchase_return_lines_branchId_warehouseId_idx_8b711d79';
+                  readonly prefix: 'purchase_return_lines_branchId_warehouseId_idx';
+                  readonly columns: readonly ['branchId', 'warehouseId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'purchase_return_lines_inventoryItemId_idx_ddbb7ccf';
+                  readonly prefix: 'purchase_return_lines_inventoryItemId_idx';
+                  readonly columns: readonly ['inventoryItemId'];
                   readonly unique: false;
                 },
                 {
@@ -18216,11 +18872,11 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'purchase_return_lines';
-                    readonly columns: readonly ['inventoryItemId'];
+                    readonly columns: readonly ['branchId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'inventory_items';
+                    readonly tableName: 'branches';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18228,11 +18884,23 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'purchase_return_lines';
-                    readonly columns: readonly ['purchaseOrderLineId'];
+                    readonly columns: readonly ['branchId', 'warehouseId'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'purchase_order_lines';
+                    readonly tableName: 'warehouses';
+                    readonly columns: readonly ['branchId', 'id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_return_lines';
+                    readonly columns: readonly ['inventoryItemId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'inventory_items';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -18276,12 +18944,6 @@ type ContractBase = Omit<
             };
             readonly purchase_returns: {
               columns: {
-                readonly branchId: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
                 readonly companyId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -18368,22 +19030,10 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly warehouseId: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['companyId', 'returnNumber'] }];
               indexes: readonly [
-                {
-                  readonly name: 'purchase_returns_branchId_idx_d04da5bb';
-                  readonly prefix: 'purchase_returns_branchId_idx';
-                  readonly columns: readonly ['branchId'];
-                  readonly unique: false;
-                },
                 {
                   readonly name: 'purchase_returns_companyId_idx_33acc5ed';
                   readonly prefix: 'purchase_returns_companyId_idx';
@@ -18408,26 +19058,8 @@ type ContractBase = Omit<
                   readonly columns: readonly ['vendorId'];
                   readonly unique: false;
                 },
-                {
-                  readonly name: 'purchase_returns_warehouseId_idx_8ff93e70';
-                  readonly prefix: 'purchase_returns_warehouseId_idx';
-                  readonly columns: readonly ['warehouseId'];
-                  readonly unique: false;
-                },
               ];
               foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'purchase_returns';
-                    readonly columns: readonly ['branchId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'branches';
-                    readonly columns: readonly ['id'];
-                  };
-                },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -18461,18 +19093,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'vendors';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'purchase_returns';
-                    readonly columns: readonly ['warehouseId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'warehouses';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -21392,9 +22012,22 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['FUTURE', 'OPEN', 'CLOSED', 'LOCKED'];
             };
+            readonly ApBillSourceType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PURCHASE_ORDER', 'PURCHASE_RECEIPT'];
+            };
             readonly ApBillStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['DRAFT', 'POSTED', 'PARTIALLY_PAID', 'PAID', 'VOIDED'];
+              readonly values: readonly [
+                'DRAFT',
+                'PENDING_APPROVAL',
+                'APPROVED',
+                'REJECTED',
+                'POSTED',
+                'PARTIALLY_PAID',
+                'PAID',
+                'VOIDED',
+              ];
             };
             readonly ApprovalApproverType: {
               readonly kind: 'valueSet';
@@ -21448,6 +22081,7 @@ type ContractBase = Omit<
                 'PURCHASE_RETURN',
                 'PURCHASE_ORDER_AMENDMENT',
                 'PURCHASE_REQUISITION_AWARD',
+                'AP_BILL',
               ];
             };
             readonly ApprovalHistoryAction: {
@@ -21983,6 +22617,18 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'WorkgroupMember';
     };
+    readonly ap_bill_line_order_allocations: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApBillLineOrderAllocation';
+    };
+    readonly ap_bill_line_receipt_allocations: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApBillLineReceiptAllocation';
+    };
+    readonly ap_bill_sources: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApBillSource';
+    };
     readonly app_users: { readonly namespace: 'public' & NamespaceId; readonly model: 'AppUser' };
     readonly audit_logs: { readonly namespace: 'public' & NamespaceId; readonly model: 'AuditLog' };
     readonly bank_accounts: {
@@ -22493,6 +23139,10 @@ type ContractBase = Omit<
           };
           readonly AccountingPeriod: {
             readonly fields: {
+              readonly companyId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -22543,6 +23193,18 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly company: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Company';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly fiscalYear: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -22582,6 +23244,7 @@ type ContractBase = Omit<
               readonly table: 'AccountingPeriod';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly companyId: { readonly column: 'companyId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly endDate: { readonly column: 'endDate' };
                 readonly fiscalYearId: { readonly column: 'fiscalYearId' };
@@ -22597,6 +23260,18 @@ type ContractBase = Omit<
           };
           readonly ApBill: {
             readonly fields: {
+              readonly approvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly approvedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly billDate: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
@@ -22672,6 +23347,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/numeric-bignumber@1';
                 };
               };
+              readonly paymentTermId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly postedAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -22687,6 +23366,18 @@ type ContractBase = Omit<
               readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly submittedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly submittedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly subtotal: {
                 readonly nullable: false;
@@ -22718,6 +23409,22 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly voidReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly voidedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly voidedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly company: {
@@ -22729,6 +23436,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly on: {
                   readonly localFields: readonly ['companyId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly currency: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Currency';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['currencyId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -22766,6 +23485,29 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['apBillId'];
                 };
               };
+              readonly paymentTerm: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PaymentTerm';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['paymentTermId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly sources: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillSource';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['apBillId'];
+                };
+              };
               readonly vendor: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -22783,6 +23525,8 @@ type ContractBase = Omit<
               readonly table: 'ApBill';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly approvedAt: { readonly column: 'approvedAt' };
+                readonly approvedById: { readonly column: 'approvedById' };
                 readonly billDate: { readonly column: 'billDate' };
                 readonly billNumber: { readonly column: 'billNumber' };
                 readonly companyId: { readonly column: 'companyId' };
@@ -22797,14 +23541,20 @@ type ContractBase = Omit<
                 readonly journalEntryId: { readonly column: 'journalEntryId' };
                 readonly outstandingAmount: { readonly column: 'outstandingAmount' };
                 readonly paidAmount: { readonly column: 'paidAmount' };
+                readonly paymentTermId: { readonly column: 'paymentTermId' };
                 readonly postedAt: { readonly column: 'postedAt' };
                 readonly postedById: { readonly column: 'postedById' };
                 readonly status: { readonly column: 'status' };
+                readonly submittedAt: { readonly column: 'submittedAt' };
+                readonly submittedById: { readonly column: 'submittedById' };
                 readonly subtotal: { readonly column: 'subtotal' };
                 readonly taxTotal: { readonly column: 'taxTotal' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly vendorId: { readonly column: 'vendorId' };
                 readonly vendorInvoiceNumber: { readonly column: 'vendorInvoiceNumber' };
+                readonly voidReason: { readonly column: 'voidReason' };
+                readonly voidedAt: { readonly column: 'voidedAt' };
+                readonly voidedById: { readonly column: 'voidedById' };
               };
             };
           };
@@ -22816,6 +23566,14 @@ type ContractBase = Omit<
               };
               readonly apBillId: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly branchId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly costCenterId: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly createdAt: {
@@ -22856,14 +23614,6 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/numeric-bignumber@1';
                 };
               };
-              readonly sourceId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
-              readonly sourceType: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly subtotal: {
                 readonly nullable: false;
                 readonly type: {
@@ -22901,6 +23651,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/numeric-bignumber@1';
                 };
               };
+              readonly uomId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
               readonly account: {
@@ -22927,6 +23681,64 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly branch: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Branch';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['branchId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly costCenter: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'CostCenter';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['costCenterId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly inventoryItem: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'InventoryItem';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['inventoryItemId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly orderAllocations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLineOrderAllocation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['apBillLineId'];
+                };
+              };
+              readonly receiptAllocations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLineReceiptAllocation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['apBillLineId'];
+                };
+              };
               readonly taxAccount: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -22951,6 +23763,18 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly uom: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UnitOfMeasure';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['uomId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'ApBillLine';
@@ -22958,6 +23782,8 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly accountId: { readonly column: 'accountId' };
                 readonly apBillId: { readonly column: 'apBillId' };
+                readonly branchId: { readonly column: 'branchId' };
+                readonly costCenterId: { readonly column: 'costCenterId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
@@ -22965,14 +23791,247 @@ type ContractBase = Omit<
                 readonly lineNumber: { readonly column: 'lineNumber' };
                 readonly lineTotal: { readonly column: 'lineTotal' };
                 readonly quantity: { readonly column: 'quantity' };
-                readonly sourceId: { readonly column: 'sourceId' };
-                readonly sourceType: { readonly column: 'sourceType' };
                 readonly subtotal: { readonly column: 'subtotal' };
                 readonly taxAccountId: { readonly column: 'taxAccountId' };
                 readonly taxAmount: { readonly column: 'taxAmount' };
                 readonly taxCodeId: { readonly column: 'taxCodeId' };
                 readonly taxRate: { readonly column: 'taxRate' };
                 readonly unitCost: { readonly column: 'unitCost' };
+                readonly uomId: { readonly column: 'uomId' };
+              };
+            };
+          };
+          readonly ApBillLineOrderAllocation: {
+            readonly fields: {
+              readonly apBillLineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly billedQuantity: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly purchaseOrderLineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly unitCost: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly apBillLine: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLine';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['apBillLineId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly purchaseOrderLine: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrderLine';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['purchaseOrderLineId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ap_bill_line_order_allocations';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly apBillLineId: { readonly column: 'apBillLineId' };
+                readonly billedQuantity: { readonly column: 'billedQuantity' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly purchaseOrderLineId: { readonly column: 'purchaseOrderLineId' };
+                readonly unitCost: { readonly column: 'unitCost' };
+              };
+            };
+          };
+          readonly ApBillLineReceiptAllocation: {
+            readonly fields: {
+              readonly apBillLineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly billedQuantity: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly purchaseReceiptLineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly unitCost: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly apBillLine: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLine';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['apBillLineId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly purchaseReceiptLine: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseReceiptLine';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['purchaseReceiptLineId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ap_bill_line_receipt_allocations';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly apBillLineId: { readonly column: 'apBillLineId' };
+                readonly billedQuantity: { readonly column: 'billedQuantity' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly purchaseReceiptLineId: { readonly column: 'purchaseReceiptLineId' };
+                readonly unitCost: { readonly column: 'unitCost' };
+              };
+            };
+          };
+          readonly ApBillSource: {
+            readonly fields: {
+              readonly apBillId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly purchaseOrderId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly purchaseReceiptId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly sourceType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly apBill: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBill';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['apBillId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly purchaseOrder: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrder';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['purchaseOrderId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly purchaseReceipt: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseReceipt';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['purchaseReceiptId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ap_bill_sources';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly apBillId: { readonly column: 'apBillId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly purchaseOrderId: { readonly column: 'purchaseOrderId' };
+                readonly purchaseReceiptId: { readonly column: 'purchaseReceiptId' };
+                readonly sourceType: { readonly column: 'sourceType' };
               };
             };
           };
@@ -25438,6 +26497,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['branchId'];
                 };
               };
+              readonly apBillLines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['branchId'];
+                };
+              };
               readonly company: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -25509,17 +26579,6 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'PurchaseOrderLine';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['branchId'];
-                };
-              };
-              readonly purchaseReturns: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PurchaseReturn';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -26136,6 +27195,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['companyId'];
                 };
               };
+              readonly accountingPeriods: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AccountingPeriod';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['companyId'];
+                };
+              };
               readonly apBills: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -26636,6 +27706,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly apBillLines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['costCenterId'];
+                };
+              };
               readonly branch: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -26769,6 +27850,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly apBills: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBill';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['currencyId'];
+                };
+              };
               readonly bankAccounts: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -28993,6 +30085,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'ItemAccountOverride';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['inventoryItemId'];
+                };
+              };
+              readonly apBillLines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLine';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -31859,6 +32962,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly apBills: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBill';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['paymentTermId'];
+                };
+              };
               readonly company: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -32157,6 +33271,17 @@ type ContractBase = Omit<
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
                   readonly model: 'PurchaseOrderAmendment';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['purchaseOrderId'];
+                };
+              };
+              readonly apBillSources: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillSource';
                 };
                 readonly cardinality: '1:N';
                 readonly on: {
@@ -32750,6 +33875,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['purchaseOrderLineId'];
                 };
               };
+              readonly apBillOrderAllocations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLineOrderAllocation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['purchaseOrderLineId'];
+                };
+              };
               readonly branch: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -32831,17 +33967,6 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['requisitionLineId'];
                   readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly returnLines: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PurchaseReturnLine';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['purchaseOrderLineId'];
                 };
               };
               readonly taxCode: {
@@ -32989,6 +34114,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly apBillSources: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillSource';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['purchaseReceiptId'];
+                };
+              };
               readonly company: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -33149,6 +34285,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly apBillAllocations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLineReceiptAllocation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['purchaseReceiptLineId'];
+                };
+              };
               readonly branch: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -34874,10 +36021,6 @@ type ContractBase = Omit<
           };
           readonly PurchaseReturn: {
             readonly fields: {
-              readonly branchId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
               readonly companyId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -34942,24 +36085,8 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
-              readonly warehouseId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
             };
             readonly relations: {
-              readonly branch: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Branch';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: true;
-                readonly on: {
-                  readonly localFields: readonly ['branchId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
               readonly company: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -35007,24 +36134,11 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
-              readonly warehouse: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Warehouse';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['warehouseId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
             };
             readonly storage: {
               readonly table: 'purchase_returns';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly branchId: { readonly column: 'branchId' };
                 readonly companyId: { readonly column: 'companyId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
@@ -35038,12 +36152,15 @@ type ContractBase = Omit<
                 readonly status: { readonly column: 'status' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly vendorId: { readonly column: 'vendorId' };
-                readonly warehouseId: { readonly column: 'warehouseId' };
               };
             };
           };
           readonly PurchaseReturnLine: {
             readonly fields: {
+              readonly branchId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -35068,9 +36185,12 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly purchaseOrderLineId: {
+              readonly lineTotal: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                };
               };
               readonly purchaseReceiptLineId: {
                 readonly nullable: false;
@@ -35081,6 +36201,13 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly quantity: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                };
+              };
+              readonly taxAmount: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -35098,8 +36225,32 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly warehouseId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
             };
             readonly relations: {
+              readonly branch: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Branch';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['branchId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
               readonly inventoryItem: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -35109,18 +36260,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly on: {
                   readonly localFields: readonly ['inventoryItemId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly purchaseOrderLine: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PurchaseOrderLine';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['purchaseOrderLineId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
@@ -35160,22 +36299,38 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly warehouse: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Warehouse';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['branchId', 'warehouseId'];
+                  readonly targetFields: readonly ['branchId', 'id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'purchase_return_lines';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly branchId: { readonly column: 'branchId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly inventoryItemId: { readonly column: 'inventoryItemId' };
                 readonly lineNumber: { readonly column: 'lineNumber' };
-                readonly purchaseOrderLineId: { readonly column: 'purchaseOrderLineId' };
+                readonly lineTotal: { readonly column: 'lineTotal' };
                 readonly purchaseReceiptLineId: { readonly column: 'purchaseReceiptLineId' };
                 readonly purchaseReturnId: { readonly column: 'purchaseReturnId' };
                 readonly quantity: { readonly column: 'quantity' };
+                readonly taxAmount: { readonly column: 'taxAmount' };
                 readonly unitCost: { readonly column: 'unitCost' };
                 readonly uomId: { readonly column: 'uomId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly warehouseId: { readonly column: 'warehouseId' };
               };
             };
           };
@@ -36461,6 +37616,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly apBillLines: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLine';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['uomId'];
+                };
+              };
               readonly baseItems: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -38181,17 +39347,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['branchId', 'warehouseId'];
                 };
               };
-              readonly purchaseReturns: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PurchaseReturn';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['warehouseId'];
-                };
-              };
               readonly requestLines: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -38638,10 +39793,20 @@ type ContractBase = Omit<
               { readonly name: 'LOCKED'; readonly value: 'LOCKED' },
             ];
           };
+          readonly ApBillSourceType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PURCHASE_ORDER'; readonly value: 'PURCHASE_ORDER' },
+              { readonly name: 'PURCHASE_RECEIPT'; readonly value: 'PURCHASE_RECEIPT' },
+            ];
+          };
           readonly ApBillStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
               { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+              { readonly name: 'PENDING_APPROVAL'; readonly value: 'PENDING_APPROVAL' },
+              { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
               { readonly name: 'POSTED'; readonly value: 'POSTED' },
               { readonly name: 'PARTIALLY_PAID'; readonly value: 'PARTIALLY_PAID' },
               { readonly name: 'PAID'; readonly value: 'PAID' },
@@ -38716,6 +39881,7 @@ type ContractBase = Omit<
                 readonly name: 'PURCHASE_REQUISITION_AWARD';
                 readonly value: 'PURCHASE_REQUISITION_AWARD';
               },
+              { readonly name: 'AP_BILL'; readonly value: 'AP_BILL' },
             ];
           };
           readonly ApprovalHistoryAction: {
@@ -39291,8 +40457,15 @@ type ContractBase = Omit<
             { readonly name: 'CLOSED'; readonly value: 'CLOSED' },
             { readonly name: 'LOCKED'; readonly value: 'LOCKED' },
           ];
+          readonly ApBillSourceType: readonly [
+            { readonly name: 'PURCHASE_ORDER'; readonly value: 'PURCHASE_ORDER' },
+            { readonly name: 'PURCHASE_RECEIPT'; readonly value: 'PURCHASE_RECEIPT' },
+          ];
           readonly ApBillStatus: readonly [
             { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+            { readonly name: 'PENDING_APPROVAL'; readonly value: 'PENDING_APPROVAL' },
+            { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+            { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
             { readonly name: 'POSTED'; readonly value: 'POSTED' },
             { readonly name: 'PARTIALLY_PAID'; readonly value: 'PARTIALLY_PAID' },
             { readonly name: 'PAID'; readonly value: 'PAID' },
@@ -39349,6 +40522,7 @@ type ContractBase = Omit<
               readonly name: 'PURCHASE_REQUISITION_AWARD';
               readonly value: 'PURCHASE_REQUISITION_AWARD';
             },
+            { readonly name: 'AP_BILL'; readonly value: 'AP_BILL' },
           ];
           readonly ApprovalHistoryAction: readonly [
             { readonly name: 'SUBMITTED'; readonly value: 'SUBMITTED' },
@@ -40602,6 +41776,66 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'WorkgroupMember';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ap_bill_line_order_allocations';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ap_bill_line_order_allocations';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ap_bill_line_receipt_allocations';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ap_bill_line_receipt_allocations';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ap_bill_sources';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ap_bill_sources';
             readonly field: 'id';
             readonly namespace: 'public';
           };
@@ -41984,6 +43218,23 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'purchase_return_lines';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'purchase_return_lines';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

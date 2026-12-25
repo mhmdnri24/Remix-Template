@@ -434,13 +434,23 @@ const menus: MenuDefinition[] = [
   sortOrder: 5,
   permissionCodes: ["procurement.purchase_receipts:view"],
 },
+ {
+  menuCode: "purchase-returns",
+  menuName: "Purchase Returns",
+  menuType: "PAGE",
+  parentCode: "procurement",
+  routePath: "/procurement/purchase-returns",
+  icon: "package-check",
+  sortOrder: 6,
+  permissionCodes: ["procurement.purchase_returns:view"],
+},
   {
     menuCode: "procurement-inquiries",
     menuName: "Procurement Inquiries",
     menuType: "GROUP",
     parentCode: "procurement",
     icon: "search",
-    sortOrder: 6,
+    sortOrder: 7,
   },
   {
     menuCode: "procurement-order-inquiry",
@@ -449,7 +459,7 @@ const menus: MenuDefinition[] = [
     parentCode: "procurement-inquiries",
     routePath: "/procurement/inquiries/purchase-orders",
     icon: "clipboard-list",
-    sortOrder: 7,
+    sortOrder: 8,
     permissionCodes: ["procurement.order_inquiry:view"],
   },
   {
@@ -459,7 +469,7 @@ const menus: MenuDefinition[] = [
     parentCode: "procurement-inquiries",
     routePath: "/procurement/inquiries/receipts",
     icon: "package-check",
-    sortOrder: 8,
+    sortOrder: 9,
     permissionCodes: ["procurement.receipt_inquiry:view"],
   },
 
@@ -471,7 +481,7 @@ const menus: MenuDefinition[] = [
   parentCode: "procurement",
   routePath: "/procurement/purchase-request-classes",
   icon: "tags",
-  sortOrder: 9,
+  sortOrder: 10,
   permissionCodes: [
     "procurement.purchase_request_classes:view",
   ],
@@ -577,6 +587,17 @@ const menus: MenuDefinition[] = [
     icon: "banknote",
     sortOrder: 2,
     permissionCodes: ["ap.payments:view"],
+  },
+
+  {
+    menuCode: "ap-vendor-invoices",
+    menuName: "Vendor Invoices",
+    menuType: "PAGE",
+    parentCode: "accounts-payable",
+    routePath: "/ap/vendor-invoices",
+    icon: "file-text",
+    sortOrder: 3,
+    permissionCodes: ["ap.vendor_invoices:view"],
   },
 
   // ============================================================

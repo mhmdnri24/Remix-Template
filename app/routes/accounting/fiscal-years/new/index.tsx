@@ -7,7 +7,7 @@ import type { Route } from "./+types/index";
 import { db } from "../../../../../src/prisma/db";
 import { FiscalYearForm } from "../components/FiscalYearForm";
 import { parseFiscalYearForm } from "../fiscal-year.schema";
-import { validateFiscalYearRelations } from "../fiscal-year.server";
+import { toDateInput, validateFiscalYearRelations } from "../fiscal-year.server";
 import type { FiscalYearActionData } from "../types/fiscal-year.types";
 const p = db.orm.public;
 export async function loader() { const company = await p.Company.where({}).first(); return { companyExists: Boolean(company) }; }
@@ -19,7 +19,7 @@ export async function action({ request }: Route.ActionArgs): Promise<FiscalYearA
   const fieldErrors = await validateFiscalYearRelations(company.id, null);
   if (existing) fieldErrors.yearCode = [`Fiscal Year Code "${data.yearCode}" already exists.`];
   if (Object.keys(fieldErrors).length) return { success: false, message: "Please fix the highlighted fields.", fieldErrors };
-  await p.FiscalYear.create({ companyId: company.id, branchId: null, yearCode: data.yearCode, yearName: data.yearName, startDate: data.startDate, endDate: data.endDate, status: data.status, isActive: data.isActive });
+  await p.FiscalYear.create({ companyId: company.id, branchId: null, yearCode: data.yearCode, yearName: data.yearName, startDate: toDateInput(data.startDate), endDate: toDateInput(data.endDate), status: data.status, isActive: data.isActive });
   return redirect("/accounting/fiscal-years");
 }
 export function meta() { return [{ title: "Create Fiscal Year | Accounting" }]; }

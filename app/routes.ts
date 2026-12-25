@@ -223,6 +223,42 @@ export default [
       "routes/procurement/purchase-receipts/$id.tsx",
     ),
 
+    route(
+      "procurement/purchase-returns",
+      "routes/procurement/purchase-returns/index.tsx",
+    ),
+    route(
+      "procurement/purchase-returns/new",
+      "routes/procurement/purchase-returns/new/index.tsx",
+    ),
+    route(
+      "procurement/purchase-returns/:id",
+      "routes/procurement/purchase-returns/$id.tsx",
+    ),
+    route(
+      "procurement/purchase-returns/edit/:id",
+      "routes/procurement/purchase-returns/edit/$id.tsx",
+    ),
+
+
+
+     route(
+      "ap/vendor-invoices",
+      "routes/accounts-payable/vendor-invoices/index.tsx",
+    ),
+    route(
+      "ap/vendor-invoices/new",
+      "routes/accounts-payable/vendor-invoices/new/index.tsx",
+    ),
+    route(
+      "ap/vendor-invoices/:id",
+      "routes/accounts-payable/vendor-invoices/$id.tsx",
+    ),
+    route(
+      "ap/vendor-invoices/edit/:id",
+      "routes/accounts-payable/vendor-invoices/edit/$id.tsx",
+    ), 
+
     route("ui-kit", "routes/ui-kit.tsx"),
   ]),
 ] satisfies RouteConfig;

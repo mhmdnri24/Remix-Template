@@ -299,20 +299,38 @@ export default function PurchaseOrderDetailRoute() {
             </div>
           ),
           receipts: (
-            <div className="space-y-2 text-sm">
-              {record.receipts.length ? (
-                record.receipts.map((r) => (
-                  <div key={r.id} className="flex items-center justify-between border-b py-2">
-                    <span className="font-medium">{r.receiptNumber}</span>
-                    <span>{r.receiptDate ?? "—"}</span>
-                    <span>Ref: {r.vendorDeliveryRef}</span>
-                    <StatusBadge status={r.status} />
-                  </div>
-                ))
-              ) : (
-                <p className="text-[#718096]">Belum ada Purchase Receipt.</p>
-              )}
-            </div>
+           <div className="overflow-x-auto rounded border border-[#E2E8F0]">
+  <table className="w-full border-collapse text-sm">
+    <thead>
+      <tr className="border-b border-[#E2E8F0] bg-[#F7FAFC] text-left text-xs font-medium text-[#4A5568]">
+        <th className="px-3 py-2">Receipt #</th>
+        <th className="px-3 py-2">Tanggal</th>
+        <th className="px-3 py-2">Ref</th>
+        <th className="px-3 py-2">Status</th>
+      </tr>
+    </thead>
+    <tbody className="divide-y divide-[#E2E8F0]">
+      {record.receipts.length ? (
+        record.receipts.map((r) => (
+          <tr key={r.id} className="hover:bg-[#F7FAFC]">
+            <td className="px-3 py-2 font-medium text-[#1A202C]">{r.receiptNumber}</td>
+            <td className="px-3 py-2 text-[#4A5568]">{r.receiptDate ?? "—"}</td>
+            <td className="px-3 py-2 text-[#4A5568]">{r.vendorDeliveryRef || "—"}</td>
+            <td className="px-3 py-2">
+              <StatusBadge status={r.status} />
+            </td>
+          </tr>
+        ))
+      ) : (
+        <tr>
+          <td colSpan={4} className="px-3 py-4 text-center text-[#718096]">
+            Belum ada Purchase Receipt.
+          </td>
+        </tr>
+      )}
+    </tbody>
+  </table>
+</div>
           ),
           amendments: (
             <div className="space-y-2 text-sm">
@@ -333,24 +351,42 @@ export default function PurchaseOrderDetailRoute() {
             </div>
           ),
           approvals: (
-            <div className="space-y-2 text-sm">
-              {record.approvalCycles.length ? (
-                record.approvalCycles.map((c) => (
-                  <div key={c.cycleNumber} className="flex items-center justify-between border-b py-2">
-                    <span className="font-medium">Cycle {c.cycleNumber}</span>
-                    <StatusBadge status={c.status} />
-                    <span className="text-xs text-[#718096]">
-                      Submitted: {fmtDateTime(c.submittedAt)}
-                    </span>
-                    <span className="text-xs text-[#718096]">
-                      Completed: {fmtDateTime(c.completedAt)}
-                    </span>
-                  </div>
-                ))
-              ) : (
-                <p className="text-[#718096]">Belum ada approval cycle.</p>
-              )}
-            </div>
+           <div className="overflow-x-auto rounded border border-[#E2E8F0]">
+  <table className="w-full border-collapse text-sm">
+    <thead>
+      <tr className="border-b border-[#E2E8F0] bg-[#F7FAFC] text-left text-xs font-medium text-[#4A5568]">
+        <th className="px-3 py-2">Cycle</th>
+        <th className="px-3 py-2">Status</th>
+        <th className="px-3 py-2">Submitted</th>
+        <th className="px-3 py-2">Completed</th>
+      </tr>
+    </thead>
+    <tbody className="divide-y divide-[#E2E8F0]">
+      {record.approvalCycles.length ? (
+        record.approvalCycles.map((c) => (
+          <tr key={c.cycleNumber} className="hover:bg-[#F7FAFC]">
+            <td className="px-3 py-2 font-medium text-[#1A202C]">Cycle {c.cycleNumber}</td>
+            <td className="px-3 py-2">
+              <StatusBadge status={c.status} />
+            </td>
+            <td className="px-3 py-2 text-xs text-[#718096]">
+              {fmtDateTime(c.submittedAt)}
+            </td>
+            <td className="px-3 py-2 text-xs text-[#718096]">
+              {fmtDateTime(c.completedAt)}
+            </td>
+          </tr>
+        ))
+      ) : (
+        <tr>
+          <td colSpan={4} className="px-3 py-4 text-center text-[#718096]">
+            Belum ada approval cycle.
+          </td>
+        </tr>
+      )}
+    </tbody>
+  </table>
+</div>
           ),
           other: (
             <div className="max-w-xl space-y-3">
