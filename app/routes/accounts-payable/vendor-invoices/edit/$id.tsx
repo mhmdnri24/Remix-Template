@@ -8,6 +8,7 @@ import {
 import { Breadcrumb } from "~/components/horizon-ui-kit";
 import { requirePermission } from "~/.server/session";
 import {
+  loadEligibleDirectOrderLines,
   loadEligibleReceiptLines,
   loadVendorInvoice,
   loadVendorInvoiceOptions,
@@ -26,25 +27,30 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
   if (!user.companyId) throw new Response("Company aktif tidak ditemukan.", { status: 403 });
 
   const url = new URL(request.url);
-  if (url.searchParams.get("intent") === "eligible-receipts") {
+  const intent = url.searchParams.get("intent");
+  if (intent === "eligible-allocations" || intent === "eligible-receipts") {
     const vendorId = url.searchParams.get("vendorId") ?? "";
     const currencyId = url.searchParams.get("currencyId") ?? "";
     const excludeApBillId = url.searchParams.get("excludeApBillId") ?? id;
-    const eligibleReceipts =
+    const [eligibleReceipts, eligibleDirectOrders] =
       vendorId && currencyId
-        ? await loadEligibleReceiptLines(user.companyId, vendorId, currencyId, excludeApBillId)
-        : [];
-    return { options: null, record: null, eligibleReceipts };
+        ? await Promise.all([
+            loadEligibleReceiptLines(user.companyId, vendorId, currencyId, excludeApBillId),
+            loadEligibleDirectOrderLines(user.companyId, vendorId, currencyId, excludeApBillId),
+          ])
+        : [[], []];
+    return { options: null, record: null, eligibleReceipts, eligibleDirectOrders };
   }
 
   const record = await loadVendorInvoice(user.companyId, id);
   if (!record) throw new Response("Vendor Invoice tidak ditemukan.", { status: 404 });
 
-  const [options, eligibleReceipts] = await Promise.all([
+  const [options, eligibleReceipts, eligibleDirectOrders] = await Promise.all([
     loadVendorInvoiceOptions(user.companyId),
     loadEligibleReceiptLines(user.companyId, record.vendorId, record.currencyId, id),
+    loadEligibleDirectOrderLines(user.companyId, record.vendorId, record.currencyId, id),
   ]);
-  return { options, record, eligibleReceipts };
+  return { options, record, eligibleReceipts, eligibleDirectOrders };
 }
 
 export async function action({ request, params }: ActionFunctionArgs) {
@@ -67,7 +73,8 @@ export async function action({ request, params }: ActionFunctionArgs) {
 }
 
 export default function EditVendorInvoiceRoute() {
-  const { options, record, eligibleReceipts } = useLoaderData<typeof loader>();
+  const { options, record, eligibleReceipts, eligibleDirectOrders } =
+    useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
 
   if (!options || !record) return null;
@@ -92,6 +99,7 @@ export default function EditVendorInvoiceRoute() {
         key={record.id}
         options={options}
         eligibleReceipts={eligibleReceipts}
+        eligibleDirectOrders={eligibleDirectOrders}
         receiptsEndpoint={`/ap/vendor-invoices/edit/${record.id}`}
         initial={{
           id: record.id,
@@ -122,6 +130,11 @@ export default function EditVendorInvoiceRoute() {
             costCenterId: l.costCenterId,
             receiptAllocations: l.receiptAllocations.map((a) => ({
               purchaseReceiptLineId: a.purchaseReceiptLineId,
+              billedQuantity: a.billedQuantity,
+              unitCost: a.unitCost,
+            })),
+            orderAllocations: l.orderAllocations.map((a) => ({
+              purchaseOrderLineId: a.purchaseOrderLineId,
               billedQuantity: a.billedQuantity,
               unitCost: a.unitCost,
             })),

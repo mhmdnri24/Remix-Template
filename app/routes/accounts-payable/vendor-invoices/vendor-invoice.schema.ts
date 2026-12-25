@@ -12,6 +12,12 @@ export type ApBillReceiptAllocationInput = {
   unitCost: string;
 };
 
+export type ApBillOrderAllocationInput = {
+  purchaseOrderLineId: string;
+  billedQuantity: string;
+  unitCost: string;
+};
+
 export type ApBillLineInput = {
   id?: string | null;
   description?: string | null;
@@ -26,6 +32,7 @@ export type ApBillLineInput = {
   branchId?: string | null;
   costCenterId?: string | null;
   receiptAllocations: ApBillReceiptAllocationInput[];
+  orderAllocations: ApBillOrderAllocationInput[];
 };
 
 export type VendorInvoiceInput = {
@@ -59,6 +66,15 @@ const lineSchema = z.object({
     .array(
       z.object({
         purchaseReceiptLineId: z.string().min(1),
+        billedQuantity: z.string().min(1),
+        unitCost: z.string().min(1),
+      }),
+    )
+    .default([]),
+  orderAllocations: z
+    .array(
+      z.object({
+        purchaseOrderLineId: z.string().min(1),
         billedQuantity: z.string().min(1),
         unitCost: z.string().min(1),
       }),
@@ -148,6 +164,7 @@ export function parseVendorInvoiceForm(
         branchId: l.branchId || null,
         costCenterId: l.costCenterId || null,
         receiptAllocations: l.receiptAllocations,
+        orderAllocations: l.orderAllocations,
       })),
     },
   };

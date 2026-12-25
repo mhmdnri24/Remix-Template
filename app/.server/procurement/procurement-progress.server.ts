@@ -4,9 +4,16 @@ import { db } from "../../../src/prisma/db";
 const ACTIVE_BILLED_STATUSES = new Set(["POSTED", "PARTIALLY_PAID", "PAID"]);
 const VALID_RECEIPT_STATUSES = new Set(["POSTED"]);
 const VALID_RETURN_STATUSES = new Set(["POSTED"]);
+const BILLABLE_PO_STATUSES = new Set([
+  "APPROVED",
+  "PARTIALLY_RECEIVED",
+  "RECEIVED",
+  "CLOSED",
+]);
 
 export type ProgressState = "NONE" | "PARTIAL" | "COMPLETED";
 export type BillingState = "UNBILLED" | "PARTIALLY_BILLED" | "FULLY_BILLED";
+export type LineKind = "STOCK" | "NON_STOCK";
 
 export interface ReceiptLineProgress {
   purchaseReceiptLineId: string;
@@ -23,19 +30,24 @@ export interface ReceiptLineProgress {
 export interface PurchaseOrderLineProgress {
   purchaseOrderLineId: string;
   purchaseOrderId: string;
+  lineKind: LineKind;
   orderedQuantity: string;
   receivedQuantity: string;
   returnedQuantity: string;
+  receiptBilledQuantity: string;
+  orderBilledQuantity: string;
   billedQuantity: string;
   unbilledReceivedQuantity: string;
   receivingProgressPct: string;
   billingProgressPct: string;
   receivingState: ProgressState;
   billingState: BillingState;
+  isComplete: boolean;
 }
 
 export interface PurchaseOrderProgressSummary {
   purchaseOrderId: string;
+  hasStockLines: boolean;
   orderedQuantity: string;
   receivedQuantity: string;
   returnedQuantity: string;
@@ -45,6 +57,7 @@ export interface PurchaseOrderProgressSummary {
   billingProgressPct: string;
   receivingState: ProgressState;
   billingState: BillingState;
+  allLinesComplete: boolean;
 }
 
 export interface ProcurementSyncResult {
@@ -63,10 +76,7 @@ function toPct(numerator: BigNumber, denominator: BigNumber): BigNumber {
     .div(denominator)
     .times(100)
     .decimalPlaces(2, BigNumber.ROUND_HALF_UP);
-  return BigNumber.min(
-    new BigNumber(100),
-    BigNumber.max(new BigNumber(0), pct),
-  );
+  return BigNumber.min(new BigNumber(100), BigNumber.max(new BigNumber(0), pct));
 }
 
 function toBillingState(billed: BigNumber, basis: BigNumber): BillingState {
@@ -75,10 +85,7 @@ function toBillingState(billed: BigNumber, basis: BigNumber): BillingState {
   return "PARTIALLY_BILLED";
 }
 
-function toProgressState(
-  received: BigNumber,
-  ordered: BigNumber,
-): ProgressState {
+function toProgressState(received: BigNumber, ordered: BigNumber): ProgressState {
   if (received.lte(0)) return "NONE";
   if (ordered.gt(0) && received.gte(ordered)) return "COMPLETED";
   return "PARTIAL";
@@ -88,12 +95,13 @@ export async function calculateProcurementProgress(
   tx: { orm: typeof db.orm },
   companyId: string,
   seedReceiptLineIds: string[],
+  seedOrderLineIds: string[] = [],
 ): Promise<ProcurementSyncResult> {
   const q = tx.orm.public;
-  const initialLineIds = Array.from(
-    new Set(seedReceiptLineIds.filter(Boolean)),
-  );
-  if (!initialLineIds.length) {
+  const initialReceiptLineIds = Array.from(new Set(seedReceiptLineIds.filter(Boolean)));
+  const initialOrderLineIds = Array.from(new Set(seedOrderLineIds.filter(Boolean)));
+
+  if (!initialReceiptLineIds.length && !initialOrderLineIds.length) {
     return {
       receiptLineIds: [],
       receiptIds: [],
@@ -105,190 +113,268 @@ export async function calculateProcurementProgress(
     };
   }
 
-  // 1. Expand ke seluruh receipt line yang berbagi PurchaseOrderLine agar PO multi-PR akurat
-  const seedReceiptLines = await q.PurchaseReceiptLine.where((rl) =>
-    rl.id.in(initialLineIds),
-  ).all();
-  const poLineIds = Array.from(
-    new Set(
-      seedReceiptLines.map((rl) => rl.purchaseOrderLineId).filter(Boolean),
-    ),
+  // 1. Expand PO lines dari receipt lines maupun seed order lines
+  const seedReceiptLines = initialReceiptLineIds.length
+    ? await q.PurchaseReceiptLine.where((rl) => rl.id.in(initialReceiptLineIds)).all()
+    : [];
+
+  const seedPoLineIds = Array.from(
+    new Set([
+      ...seedReceiptLines.map((rl) => rl.purchaseOrderLineId).filter(Boolean),
+      ...initialOrderLineIds,
+    ]),
   );
+
+  const seedPoLines = seedPoLineIds.length
+    ? await q.PurchaseOrderLine.where((l) => l.id.in(seedPoLineIds)).all()
+    : [];
+
+  const purchaseOrderIds = Array.from(new Set(seedPoLines.map((pol) => pol.purchaseOrderId)));
+
+  // Expand ke seluruh baris PO pada PO yang terdampak agar evaluasi auto-close PO campuran akurat
+  const allPoLines = purchaseOrderIds.length
+    ? await q.PurchaseOrderLine.where((l) => l.purchaseOrderId.in(purchaseOrderIds)).all()
+    : seedPoLines;
+
+  const poLineIds = Array.from(new Set(allPoLines.map((l) => l.id)));
 
   const allReceiptLines = poLineIds.length
-    ? await q.PurchaseReceiptLine.where((rl) =>
-        rl.purchaseOrderLineId.in(poLineIds),
-      ).all()
-    : seedReceiptLines;
+    ? await q.PurchaseReceiptLine.where((rl) => rl.purchaseOrderLineId.in(poLineIds)).all()
+    : [];
 
-  const receiptLineIds = Array.from(
-    new Set(allReceiptLines.map((rl) => rl.id)),
-  );
-  const receiptIds = Array.from(
-    new Set(allReceiptLines.map((rl) => rl.purchaseReceiptId)),
+  const receiptLineIds = Array.from(new Set(allReceiptLines.map((rl) => rl.id)));
+  const receiptIds = Array.from(new Set(allReceiptLines.map((rl) => rl.purchaseReceiptId)));
+
+  const itemIds = Array.from(
+    new Set(allPoLines.map((l) => l.inventoryItemId).filter((v): v is string => Boolean(v))),
   );
 
-  const [receipts, poLines, returnLines, returns, allocs, billLines, bills] =
-    await Promise.all([
-      receiptIds.length
-        ? q.PurchaseReceipt.where((r) => r.id.in(receiptIds)).all()
-        : Promise.resolve([]),
-      poLineIds.length
-        ? q.PurchaseOrderLine.where((l) => l.id.in(poLineIds)).all()
-        : Promise.resolve([]),
-      receiptLineIds.length
-        ? q.PurchaseReturnLine.where((rtl) =>
-            rtl.purchaseReceiptLineId.in(receiptLineIds),
-          ).all()
-        : Promise.resolve([]),
-      q.PurchaseReturn.where({ companyId }).all(),
-      receiptLineIds.length
-        ? q.ApBillLineReceiptAllocation.where((a) =>
-            a.purchaseReceiptLineId.in(receiptLineIds),
-          ).all()
-        : Promise.resolve([]),
-      q.ApBillLine.where({}).all(),
-      q.ApBill.where({ companyId }).all(),
-    ]);
+  const [
+    receipts,
+    items,
+    itemClasses,
+    returnLines,
+    returns,
+    receiptAllocs,
+    orderAllocs,
+    billLines,
+    bills,
+  ] = await Promise.all([
+    receiptIds.length
+      ? q.PurchaseReceipt.where((r) => r.id.in(receiptIds)).all()
+      : Promise.resolve([]),
+    itemIds.length
+      ? q.InventoryItem.where((it) => it.id.in(itemIds)).all()
+      : Promise.resolve([]),
+    q.ItemClass.where({}).all(),
+    receiptLineIds.length
+      ? q.PurchaseReturnLine.where((rtl) => rtl.purchaseReceiptLineId.in(receiptLineIds)).all()
+      : Promise.resolve([]),
+    q.PurchaseReturn.where({ companyId }).all(),
+    receiptLineIds.length
+      ? q.ApBillLineReceiptAllocation.where((a) =>
+          a.purchaseReceiptLineId.in(receiptLineIds),
+        ).all()
+      : Promise.resolve([]),
+    poLineIds.length
+      ? q.ApBillLineOrderAllocation.where((a) => a.purchaseOrderLineId.in(poLineIds)).all()
+      : Promise.resolve([]),
+    q.ApBillLine.where({}).all(),
+    q.ApBill.where({ companyId }).all(),
+  ]);
 
   const receiptMap = new Map(receipts.map((r) => [r.id, r]));
+  const itemMap = new Map(items.map((it) => [it.id, it]));
+  const classMap = new Map(itemClasses.map((ic) => [ic.id, ic]));
   const returnMap = new Map(returns.map((rt) => [rt.id, rt]));
   const billMap = new Map(bills.map((b) => [b.id, b]));
   const billLineToBillId = new Map(billLines.map((l) => [l.id, l.apBillId]));
 
-  // Return POSTED per receipt line (untuk informasi; tidak memotong billedQuantity secara langsung)
+  const resolveLineKind = (inventoryItemId: string | null): LineKind => {
+    if (!inventoryItemId) return "NON_STOCK";
+    const item = itemMap.get(inventoryItemId);
+    if (!item) return "NON_STOCK";
+    const effectiveType = item.itemTypeOverride ?? classMap.get(item.itemClassId)?.itemType;
+    return effectiveType === "STOCK" ? "STOCK" : "NON_STOCK";
+  };
+
+  // Return POSTED per receipt line
   const returnedByReceiptLine = new Map<string, BigNumber>();
   for (const rtl of returnLines) {
     const rt = returnMap.get(rtl.purchaseReturnId);
     if (!rt || !VALID_RETURN_STATUSES.has(rt.status)) continue;
-    const prev =
-      returnedByReceiptLine.get(rtl.purchaseReceiptLineId) ?? new BigNumber(0);
+    const prev = returnedByReceiptLine.get(rtl.purchaseReceiptLineId) ?? new BigNumber(0);
     returnedByReceiptLine.set(
       rtl.purchaseReceiptLineId,
       prev.plus(String(rtl.quantity)),
     );
   }
 
-  // Active billed quantity per receipt line (hanya POSTED, PARTIALLY_PAID, PAID)
+  // Active billed quantity per receipt line (Stock)
   const billedByReceiptLine = new Map<string, BigNumber>();
-  for (const a of allocs) {
+  for (const a of receiptAllocs) {
     const billId = billLineToBillId.get(a.apBillLineId);
     if (!billId) continue;
     const bill = billMap.get(billId);
     if (!bill || !ACTIVE_BILLED_STATUSES.has(bill.status)) continue;
-    const prev =
-      billedByReceiptLine.get(a.purchaseReceiptLineId) ?? new BigNumber(0);
-    billedByReceiptLine.set(
-      a.purchaseReceiptLineId,
-      prev.plus(String(a.billedQuantity)),
-    );
+    const prev = billedByReceiptLine.get(a.purchaseReceiptLineId) ?? new BigNumber(0);
+    billedByReceiptLine.set(a.purchaseReceiptLineId, prev.plus(String(a.billedQuantity)));
   }
 
-  const receiptLineSummaries: ReceiptLineProgress[] = allReceiptLines.map(
-    (rl) => {
-      const pr = receiptMap.get(rl.purchaseReceiptId);
-      const isPostedReceipt = pr
-        ? VALID_RECEIPT_STATUSES.has(pr.status)
-        : false;
-      const accepted = isPostedReceipt
-        ? new BigNumber(String(rl.acceptedQuantity))
-        : new BigNumber(0);
-      const returned = returnedByReceiptLine.get(rl.id) ?? new BigNumber(0);
-      const billed = billedByReceiptLine.get(rl.id) ?? new BigNumber(0);
-      const unbilled = BigNumber.max(new BigNumber(0), accepted.minus(billed));
+  // Active billed quantity per PO line (Non-Stock / Service direct PO)
+  const billedByOrderLine = new Map<string, BigNumber>();
+  for (const a of orderAllocs) {
+    const billId = billLineToBillId.get(a.apBillLineId);
+    if (!billId) continue;
+    const bill = billMap.get(billId);
+    if (!bill || !ACTIVE_BILLED_STATUSES.has(bill.status)) continue;
+    const prev = billedByOrderLine.get(a.purchaseOrderLineId) ?? new BigNumber(0);
+    billedByOrderLine.set(a.purchaseOrderLineId, prev.plus(String(a.billedQuantity)));
+  }
 
-      return {
-        purchaseReceiptLineId: rl.id,
-        purchaseReceiptId: rl.purchaseReceiptId,
-        purchaseOrderLineId: rl.purchaseOrderLineId,
-        acceptedQuantity: accepted.toString(),
-        returnedQuantity: returned.toString(),
-        billedQuantity: billed.toString(),
-        unbilledReceivedQuantity: unbilled.toString(),
-        billingProgressPct: toPct(billed, accepted).toString(),
-        billingState: toBillingState(billed, accepted),
-      };
-    },
-  );
+  const receiptLineSummaries: ReceiptLineProgress[] = allReceiptLines.map((rl) => {
+    const pr = receiptMap.get(rl.purchaseReceiptId);
+    const isPostedReceipt = pr ? VALID_RECEIPT_STATUSES.has(pr.status) : false;
+    const accepted = isPostedReceipt
+      ? new BigNumber(String(rl.acceptedQuantity))
+      : new BigNumber(0);
+    const returned = returnedByReceiptLine.get(rl.id) ?? new BigNumber(0);
+    const billed = billedByReceiptLine.get(rl.id) ?? new BigNumber(0);
+    const unbilled = BigNumber.max(new BigNumber(0), accepted.minus(billed));
+
+    return {
+      purchaseReceiptLineId: rl.id,
+      purchaseReceiptId: rl.purchaseReceiptId,
+      purchaseOrderLineId: rl.purchaseOrderLineId,
+      acceptedQuantity: accepted.toString(),
+      returnedQuantity: returned.toString(),
+      billedQuantity: billed.toString(),
+      unbilledReceivedQuantity: unbilled.toString(),
+      billingProgressPct: toPct(billed, accepted).toString(),
+      billingState: toBillingState(billed, accepted),
+    };
+  });
 
   const receiptLineMap = new Map(
     receiptLineSummaries.map((s) => [s.purchaseReceiptLineId, s]),
   );
 
-  // Agregasi per PurchaseOrderLine
-  const poLineSummaries: PurchaseOrderLineProgress[] = poLines.map((pol) => {
-    const relatedRls = allReceiptLines.filter(
-      (rl) => rl.purchaseOrderLineId === pol.id,
-    );
+  const poLineSummaries: PurchaseOrderLineProgress[] = allPoLines.map((pol) => {
+    const lineKind = resolveLineKind(pol.inventoryItemId ?? null);
+    const ordered = new BigNumber(String(pol.quantity));
+
+    const relatedRls = allReceiptLines.filter((rl) => rl.purchaseOrderLineId === pol.id);
     let received = new BigNumber(0);
     let returned = new BigNumber(0);
-    let billed = new BigNumber(0);
+    let receiptBilled = new BigNumber(0);
 
     for (const rl of relatedRls) {
       const s = receiptLineMap.get(rl.id);
       if (!s) continue;
       received = received.plus(s.acceptedQuantity);
       returned = returned.plus(s.returnedQuantity);
-      billed = billed.plus(s.billedQuantity);
+      receiptBilled = receiptBilled.plus(s.billedQuantity);
     }
 
-    const ordered = new BigNumber(String(pol.quantity));
-    const unbilled = BigNumber.max(new BigNumber(0), received.minus(billed));
+    const orderBilled = billedByOrderLine.get(pol.id) ?? new BigNumber(0);
+    const isCancelledLine = pol.status === "CANCELLED";
+
+    if (lineKind === "STOCK") {
+      const unbilled = BigNumber.max(new BigNumber(0), received.minus(receiptBilled));
+      const receivingState = toProgressState(received, ordered);
+      const billingState = toBillingState(receiptBilled, ordered);
+      const isComplete =
+        isCancelledLine ||
+        (ordered.gt(0) && received.gte(ordered) && receiptBilled.gte(ordered));
+
+      return {
+        purchaseOrderLineId: pol.id,
+        purchaseOrderId: pol.purchaseOrderId,
+        lineKind,
+        orderedQuantity: ordered.toString(),
+        receivedQuantity: received.toString(),
+        returnedQuantity: returned.toString(),
+        receiptBilledQuantity: receiptBilled.toString(),
+        orderBilledQuantity: "0",
+        billedQuantity: receiptBilled.toString(),
+        unbilledReceivedQuantity: unbilled.toString(),
+        receivingProgressPct: toPct(received, ordered).toString(),
+        billingProgressPct: toPct(receiptBilled, ordered).toString(),
+        receivingState,
+        billingState,
+        isComplete,
+      };
+    }
+
+    // NON_STOCK / SERVICE: receiving N/A, billing dihitung dari ApBillLineOrderAllocation
+    const billingState = toBillingState(orderBilled, ordered);
+    const isComplete = isCancelledLine || (ordered.gt(0) && orderBilled.gte(ordered));
 
     return {
       purchaseOrderLineId: pol.id,
       purchaseOrderId: pol.purchaseOrderId,
+      lineKind,
+      orderedQuantity: ordered.toString(),
+      receivedQuantity: "0",
+      returnedQuantity: "0",
+      receiptBilledQuantity: "0",
+      orderBilledQuantity: orderBilled.toString(),
+      billedQuantity: orderBilled.toString(),
+      unbilledReceivedQuantity: "0",
+      receivingProgressPct: "0",
+      billingProgressPct: toPct(orderBilled, ordered).toString(),
+      receivingState: "NONE",
+      billingState,
+      isComplete,
+    };
+  });
+
+  const orderSummaries: PurchaseOrderProgressSummary[] = purchaseOrderIds.map((poId) => {
+    const lines = poLineSummaries.filter((l) => l.purchaseOrderId === poId);
+    const stockLines = lines.filter((l) => l.lineKind === "STOCK");
+    const hasStockLines = stockLines.length > 0;
+
+    const ordered = lines.reduce((acc, l) => acc.plus(l.orderedQuantity), new BigNumber(0));
+    const received = stockLines.reduce(
+      (acc, l) => acc.plus(l.receivedQuantity),
+      new BigNumber(0),
+    );
+    const returned = stockLines.reduce(
+      (acc, l) => acc.plus(l.returnedQuantity),
+      new BigNumber(0),
+    );
+    const billed = lines.reduce((acc, l) => acc.plus(l.billedQuantity), new BigNumber(0));
+    const unbilled = stockLines.reduce(
+      (acc, l) => acc.plus(l.unbilledReceivedQuantity),
+      new BigNumber(0),
+    );
+
+    const stockOrdered = stockLines.reduce(
+      (acc, l) => acc.plus(l.orderedQuantity),
+      new BigNumber(0),
+    );
+
+    const receivingState: ProgressState = hasStockLines
+      ? toProgressState(received, stockOrdered)
+      : "NONE";
+    const billingState = toBillingState(billed, ordered);
+    const allLinesComplete = lines.length > 0 && lines.every((l) => l.isComplete);
+
+    return {
+      purchaseOrderId: poId,
+      hasStockLines,
       orderedQuantity: ordered.toString(),
       receivedQuantity: received.toString(),
       returnedQuantity: returned.toString(),
       billedQuantity: billed.toString(),
       unbilledReceivedQuantity: unbilled.toString(),
-      receivingProgressPct: toPct(received, ordered).toString(),
+      receivingProgressPct: hasStockLines ? toPct(received, stockOrdered).toString() : "0",
       billingProgressPct: toPct(billed, ordered).toString(),
-      receivingState: toProgressState(received, ordered),
-      billingState: toBillingState(billed, ordered),
+      receivingState,
+      billingState,
+      allLinesComplete,
     };
   });
-
-  const purchaseOrderIds = Array.from(
-    new Set(poLines.map((pol) => pol.purchaseOrderId)),
-  );
-
-  const orderSummaries: PurchaseOrderProgressSummary[] = purchaseOrderIds.map(
-    (poId) => {
-      const lines = poLineSummaries.filter((l) => l.purchaseOrderId === poId);
-      const ordered = lines.reduce(
-        (acc, l) => acc.plus(l.orderedQuantity),
-        new BigNumber(0),
-      );
-      const received = lines.reduce(
-        (acc, l) => acc.plus(l.receivedQuantity),
-        new BigNumber(0),
-      );
-      const returned = lines.reduce(
-        (acc, l) => acc.plus(l.returnedQuantity),
-        new BigNumber(0),
-      );
-      const billed = lines.reduce(
-        (acc, l) => acc.plus(l.billedQuantity),
-        new BigNumber(0),
-      );
-      const unbilled = BigNumber.max(new BigNumber(0), received.minus(billed));
-
-      return {
-        purchaseOrderId: poId,
-        orderedQuantity: ordered.toString(),
-        receivedQuantity: received.toString(),
-        returnedQuantity: returned.toString(),
-        billedQuantity: billed.toString(),
-        unbilledReceivedQuantity: unbilled.toString(),
-        receivingProgressPct: toPct(received, ordered).toString(),
-        billingProgressPct: toPct(billed, ordered).toString(),
-        receivingState: toProgressState(received, ordered),
-        billingState: toBillingState(billed, ordered),
-      };
-    },
-  );
 
   return {
     receiptLineIds,
@@ -301,24 +387,40 @@ export async function calculateProcurementProgress(
   };
 }
 
+export async function syncProcurementProgressForAllocations(
+  tx: { orm: typeof db.orm },
+  companyId: string,
+  seedReceiptLineIds: string[],
+  seedOrderLineIds: string[] = [],
+): Promise<ProcurementSyncResult> {
+  const sortedReceiptIds = Array.from(new Set(seedReceiptLineIds.filter(Boolean))).sort();
+  const sortedOrderLineIds = Array.from(new Set(seedOrderLineIds.filter(Boolean))).sort();
+
+  if (!sortedReceiptIds.length && !sortedOrderLineIds.length) {
+    return calculateProcurementProgress(tx, companyId, [], []);
+  }
+
+  if (sortedReceiptIds.length) {
+    await tx.orm.public.PurchaseReceiptLine.where((rl) => rl.id.in(sortedReceiptIds))
+      .forUpdate()
+      .all();
+  }
+  if (sortedOrderLineIds.length) {
+    await tx.orm.public.PurchaseOrderLine.where((pol) => pol.id.in(sortedOrderLineIds))
+      .forUpdate()
+      .all();
+  }
+
+  return calculateProcurementProgress(tx, companyId, sortedReceiptIds, sortedOrderLineIds);
+}
+
+// Alias kompatibilitas pemanggil lama
 export async function syncProcurementProgressForReceiptLines(
   tx: { orm: typeof db.orm },
   companyId: string,
   seedReceiptLineIds: string[],
 ): Promise<ProcurementSyncResult> {
-  const sortedIds = Array.from(
-    new Set(seedReceiptLineIds.filter(Boolean)),
-  ).sort();
-  if (!sortedIds.length) {
-    return calculateProcurementProgress(tx, companyId, []);
-  }
-
-  // Lock deterministik untuk mengurangi risiko deadlock pada concurrent posting/void
-  await tx.orm.public.PurchaseReceiptLine.where((rl) => rl.id.in(sortedIds))
-    .forUpdate()
-    .all();
-
-  return calculateProcurementProgress(tx, companyId, sortedIds);
+  return syncProcurementProgressForAllocations(tx, companyId, seedReceiptLineIds, []);
 }
 
 export interface PurchaseOrderAutoCloseResult {
@@ -361,14 +463,11 @@ export async function evaluatePurchaseOrderClosure(
       continue;
     }
 
-    const isReceivingCompleted = summary.receivingState === "COMPLETED";
-    const isBillingCompleted = summary.billingState === "FULLY_BILLED";
-
     if (
       opts.sourceEvent === "AP_BILL_POSTED" &&
-      po.status === "RECEIVED" &&
-      isReceivingCompleted &&
-      isBillingCompleted
+      BILLABLE_PO_STATUSES.has(po.status) &&
+      po.status !== "CLOSED" &&
+      summary.allLinesComplete
     ) {
       await q.PurchaseOrder.where({ id: po.id, companyId }).updateFirst({
         status: "CLOSED",
@@ -379,10 +478,11 @@ export async function evaluatePurchaseOrderClosure(
         module: "PROCUREMENT",
         entityName: "PurchaseOrder",
         entityId: po.id,
-        description: `Auto-close PO ${po.orderNumber} setelah AP Bill POSTED (Receiving & Billing Completed)`,
+        description: `Auto-close PO ${po.orderNumber} setelah AP Bill POSTED (semua baris selesai sesuai jenisnya)`,
         oldValues: { status: po.status },
         newValues: {
           status: "CLOSED",
+          hasStockLines: summary.hasStockLines,
           receivingProgressPct: summary.receivingProgressPct,
           billingProgressPct: summary.billingProgressPct,
         },
@@ -392,7 +492,7 @@ export async function evaluatePurchaseOrderClosure(
         previousStatus: po.status,
         nextStatus: "CLOSED",
         changed: true,
-        reason: "Receiving COMPLETED & Billing FULLY_BILLED",
+        reason: "Semua baris PO memenuhi syarat penyelesaian",
       });
       continue;
     }
@@ -400,22 +500,27 @@ export async function evaluatePurchaseOrderClosure(
     if (
       opts.sourceEvent === "AP_BILL_VOIDED" &&
       po.status === "CLOSED" &&
-      isReceivingCompleted &&
-      !isBillingCompleted
+      !summary.allLinesComplete
     ) {
+      const reopenStatus =
+        summary.hasStockLines && summary.receivingState === "COMPLETED"
+          ? "RECEIVED"
+          : "APPROVED";
+
       await q.PurchaseOrder.where({ id: po.id, companyId }).updateFirst({
-        status: "RECEIVED",
+        status: reopenStatus,
       });
       await q.AuditLog.create({
         userId: opts.actorUserId,
-        action: "REOPEN_RECEIVED",
+        action: reopenStatus === "RECEIVED" ? "REOPEN_RECEIVED" : "REOPEN_APPROVED",
         module: "PROCUREMENT",
         entityName: "PurchaseOrder",
         entityId: po.id,
-        description: `Kembalikan PO ${po.orderNumber} ke RECEIVED setelah AP Bill VOIDED`,
+        description: `Kembalikan PO ${po.orderNumber} ke ${reopenStatus} setelah AP Bill VOIDED`,
         oldValues: { status: po.status },
         newValues: {
-          status: "RECEIVED",
+          status: reopenStatus,
+          hasStockLines: summary.hasStockLines,
           receivingProgressPct: summary.receivingProgressPct,
           billingProgressPct: summary.billingProgressPct,
         },
@@ -423,9 +528,9 @@ export async function evaluatePurchaseOrderClosure(
       results.push({
         purchaseOrderId: po.id,
         previousStatus: po.status,
-        nextStatus: "RECEIVED",
+        nextStatus: reopenStatus,
         changed: true,
-        reason: "AP Bill VOIDED & Billing tidak lagi FULLY_BILLED",
+        reason: `AP Bill VOIDED & billing belum lengkap -> ${reopenStatus}`,
       });
       continue;
     }

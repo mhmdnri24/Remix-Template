@@ -2,13 +2,15 @@ import { BigNumber } from "bignumber.js";
 import { db } from "../../../../src/prisma/db";
 import { PurchaseRequestError } from "../../../.server/procurement/errors";
 import type { VendorInvoiceInput } from "./vendor-invoice.schema";
-import { evaluatePurchaseOrderClosure, syncProcurementProgressForReceiptLines } from "~/.server/procurement/procurement-progress.server";
+import {
+  evaluatePurchaseOrderClosure,
+  syncProcurementProgressForAllocations,
+} from "~/.server/procurement/procurement-progress.server";
 
 export { PurchaseRequestError };
 
 const p = db.orm.public;
 
-const ACTIVE_BILLED_STATUSES = ["POSTED", "PARTIALLY_PAID", "PAID"];
 const LOCKING_STATUSES = [
   "DRAFT",
   "PENDING_APPROVAL",
@@ -18,14 +20,31 @@ const LOCKING_STATUSES = [
   "PAID",
 ];
 
-async function collectBillReceiptLineIds(q: typeof db.orm.public, apBillId: string) {
+const DIRECT_BILLABLE_PO_STATUSES = new Set([
+  "APPROVED",
+  "PARTIALLY_RECEIVED",
+  "RECEIVED",
+  "CLOSED",
+]);
+
+async function collectBillAllocations(q: typeof db.orm.public, apBillId: string) {
   const lines = await q.ApBillLine.where({ apBillId }).all();
-  const ids: string[] = [];
+  const receiptLineIds: string[] = [];
+  const orderLineIds: string[] = [];
+
   for (const l of lines) {
-    const allocs = await q.ApBillLineReceiptAllocation.where({ apBillLineId: l.id }).all();
-    for (const a of allocs) ids.push(a.purchaseReceiptLineId);
+    const [rAllocs, oAllocs] = await Promise.all([
+      q.ApBillLineReceiptAllocation.where({ apBillLineId: l.id }).all(),
+      q.ApBillLineOrderAllocation.where({ apBillLineId: l.id }).all(),
+    ]);
+    for (const a of rAllocs) receiptLineIds.push(a.purchaseReceiptLineId);
+    for (const a of oAllocs) orderLineIds.push(a.purchaseOrderLineId);
   }
-  return Array.from(new Set(ids));
+
+  return {
+    receiptLineIds: Array.from(new Set(receiptLineIds)),
+    orderLineIds: Array.from(new Set(orderLineIds)),
+  };
 }
 
 const dateText = (v: Date | string | null | undefined) =>
@@ -189,6 +208,84 @@ export async function loadEligibleReceiptLines(
     .filter((x) => new BigNumber(x.availableQuantity).gt(0));
 }
 
+export async function loadEligibleDirectOrderLines(
+  companyId: string,
+  vendorId: string,
+  currencyId: string,
+  excludeApBillId?: string,
+) {
+  const [orders, allBills, allOrderAllocs, allItems, allClasses] = await Promise.all([
+    p.PurchaseOrder.where({ companyId, vendorId, currencyId }).all(),
+    p.ApBill.where({ companyId }).all(),
+    p.ApBillLineOrderAllocation.where({}).all(),
+    p.InventoryItem.where({}).all(),
+    p.ItemClass.where({}).all(),
+  ]);
+
+  const eligibleOrders = orders.filter((o) => DIRECT_BILLABLE_PO_STATUSES.has(o.status));
+  if (!eligibleOrders.length) return [];
+
+  const poMap = new Map(eligibleOrders.map((o) => [o.id, o]));
+  const poLines = await p.PurchaseOrderLine.where((pol) =>
+    pol.purchaseOrderId.in(eligibleOrders.map((o) => o.id)),
+  ).all();
+
+  const itemMap = new Map(allItems.map((it) => [it.id, it]));
+  const classMap = new Map(allClasses.map((ic) => [ic.id, ic]));
+
+  const nonStockPoLines = poLines.filter((pol) => {
+    if (pol.status === "CANCELLED") return false;
+    if (!pol.inventoryItemId) return true;
+    const item = itemMap.get(pol.inventoryItemId);
+    if (!item) return true;
+    const effectiveType = item.itemTypeOverride ?? classMap.get(item.itemClassId)?.itemType;
+    return effectiveType !== "STOCK";
+  });
+  if (!nonStockPoLines.length) return [];
+
+  const lockingBillIds = new Set(
+    allBills
+      .filter((b) => LOCKING_STATUSES.includes(b.status) && b.id !== excludeApBillId)
+      .map((b) => b.id),
+  );
+  const allBillLines = await p.ApBillLine.where({}).all();
+  const lineToBillId = new Map(allBillLines.map((l) => [l.id, l.apBillId]));
+
+  const billedByOrderLine = new Map<string, BigNumber>();
+  for (const alloc of allOrderAllocs) {
+    const billId = lineToBillId.get(alloc.apBillLineId);
+    if (!billId || !lockingBillIds.has(billId)) continue;
+    const prev = billedByOrderLine.get(alloc.purchaseOrderLineId) ?? new BigNumber(0);
+    billedByOrderLine.set(alloc.purchaseOrderLineId, prev.plus(String(alloc.billedQuantity)));
+  }
+
+  return nonStockPoLines
+    .map((pol) => {
+      const po = poMap.get(pol.purchaseOrderId)!;
+      const ordered = new BigNumber(String(pol.quantity));
+      const billed = billedByOrderLine.get(pol.id) ?? new BigNumber(0);
+      const available = BigNumber.max(0, ordered.minus(billed));
+      return {
+        purchaseOrderId: po.id,
+        orderNumber: po.orderNumber,
+        purchaseOrderLineId: pol.id,
+        lineNumber: pol.lineNumber,
+        inventoryItemId: pol.inventoryItemId ?? "",
+        uomId: pol.uomId,
+        branchId: pol.branchId,
+        costCenterId: po.costCenterId ?? null,
+        accountId: pol.accountId ?? "",
+        taxCodeId: pol.taxCodeId ?? "",
+        description: pol.description,
+        orderedQuantity: ordered.toString(),
+        billedQuantity: billed.toString(),
+        availableQuantity: available.toString(),
+        unitCost: String(pol.unitPrice),
+      };
+    })
+    .filter((x) => new BigNumber(x.availableQuantity).gt(0));
+}
+
 function computeTotals(input: VendorInvoiceInput) {
   const discountTotal = toBn(input.discountTotal, "Discount Total", { nonNegative: true });
   const rawSubs = input.lines.map((l) => ({
@@ -231,7 +328,10 @@ function computeTotals(input: VendorInvoiceInput) {
     };
   });
 
-  const grandTotal = subtotal.minus(discountTotal).plus(taxTotal).decimalPlaces(2, BigNumber.ROUND_HALF_UP);
+  const grandTotal = subtotal
+    .minus(discountTotal)
+    .plus(taxTotal)
+    .decimalPlaces(2, BigNumber.ROUND_HALF_UP);
   return { subtotal, discountTotal, taxTotal, grandTotal, lines };
 }
 
@@ -244,72 +344,223 @@ async function lockAndValidateAllocations(
   excludeApBillId?: string,
 ) {
   const q = tx.orm.public;
-  const allocs = input.lines.flatMap((l) => l.receiptAllocations);
-  const uniqueIds = Array.from(new Set(allocs.map((a) => a.purchaseReceiptLineId)));
+  const receiptAllocs = input.lines.flatMap((l) => l.receiptAllocations);
+  const orderAllocs = input.lines.flatMap((l) => l.orderAllocations);
 
+  const uniqueReceiptLineIds = Array.from(
+    new Set(receiptAllocs.map((a) => a.purchaseReceiptLineId)),
+  );
+  const uniqueOrderLineIds = Array.from(
+    new Set(orderAllocs.map((a) => a.purchaseOrderLineId)),
+  );
+
+  // Validasi header sources
   for (const s of input.sources) {
     if (s.sourceType === "PURCHASE_ORDER" && s.purchaseOrderId) {
       const po = await q.PurchaseOrder.where({ id: s.purchaseOrderId, companyId }).first();
-      if (!po || po.vendorId !== vendorId || po.currencyId !== currencyId) {
-        throw new PurchaseRequestError("Sumber PO tidak valid atau tidak sesuai Company/Vendor/Currency.");
+      if (
+        !po ||
+        po.vendorId !== vendorId ||
+        po.currencyId !== currencyId ||
+        !DIRECT_BILLABLE_PO_STATUSES.has(po.status)
+      ) {
+        throw new PurchaseRequestError(
+          "Sumber PO tidak valid, CANCELLED, atau tidak sesuai Company/Vendor/Currency.",
+        );
       }
     }
     if (s.sourceType === "PURCHASE_RECEIPT" && s.purchaseReceiptId) {
       const pr = await q.PurchaseReceipt.where({ id: s.purchaseReceiptId, companyId }).first();
       if (!pr || pr.vendorId !== vendorId || pr.status !== "POSTED") {
-        throw new PurchaseRequestError("Sumber Purchase Receipt wajib berstatus POSTED dan milik Vendor yang sama.");
+        throw new PurchaseRequestError(
+          "Sumber Purchase Receipt wajib berstatus POSTED dan milik Vendor yang sama.",
+        );
       }
     }
   }
 
-  if (!uniqueIds.length) return;
+  // 1. Validasi & lock Stock Receipt Allocations
+  if (uniqueReceiptLineIds.length) {
+    const receiptLines = await q.PurchaseReceiptLine.where((rl) =>
+      rl.id.in(uniqueReceiptLineIds),
+    )
+      .forUpdate()
+      .all();
+    const rlMap = new Map(receiptLines.map((r) => [r.id, r]));
 
-  const receiptLines = await q.PurchaseReceiptLine.where((rl) => rl.id.in(uniqueIds))
-    .forUpdate()
-    .all();
-  const rlMap = new Map(receiptLines.map((r) => [r.id, r]));
-
-  const allBills = await q.ApBill.where({ companyId }).all();
-  const lockingBillIds = new Set(
-    allBills
-      .filter((b) => LOCKING_STATUSES.includes(b.status) && b.id !== excludeApBillId)
-      .map((b) => b.id),
-  );
-  const allBillLines = await q.ApBillLine.where({}).all();
-  const lineToBillId = new Map(allBillLines.map((l) => [l.id, l.apBillId]));
-  const allExistingAllocs = await q.ApBillLineReceiptAllocation.where((a) =>
-    a.purchaseReceiptLineId.in(uniqueIds),
-  ).all();
-
-  const billedMap = new Map<string, BigNumber>();
-  for (const a of allExistingAllocs) {
-    const billId = lineToBillId.get(a.apBillLineId);
-    if (!billId || !lockingBillIds.has(billId)) continue;
-    billedMap.set(
-      a.purchaseReceiptLineId,
-      (billedMap.get(a.purchaseReceiptLineId) ?? new BigNumber(0)).plus(String(a.billedQuantity)),
+    const allBills = await q.ApBill.where({ companyId }).all();
+    const lockingBillIds = new Set(
+      allBills
+        .filter((b) => LOCKING_STATUSES.includes(b.status) && b.id !== excludeApBillId)
+        .map((b) => b.id),
     );
+    const allBillLines = await q.ApBillLine.where({}).all();
+    const lineToBillId = new Map(allBillLines.map((l) => [l.id, l.apBillId]));
+    const allExistingAllocs = await q.ApBillLineReceiptAllocation.where((a) =>
+      a.purchaseReceiptLineId.in(uniqueReceiptLineIds),
+    ).all();
+
+    const billedMap = new Map<string, BigNumber>();
+    for (const a of allExistingAllocs) {
+      const billId = lineToBillId.get(a.apBillLineId);
+      if (!billId || !lockingBillIds.has(billId)) continue;
+      billedMap.set(
+        a.purchaseReceiptLineId,
+        (billedMap.get(a.purchaseReceiptLineId) ?? new BigNumber(0)).plus(
+          String(a.billedQuantity),
+        ),
+      );
+    }
+
+    for (const a of receiptAllocs) {
+      const rl = rlMap.get(a.purchaseReceiptLineId);
+      if (!rl) throw new PurchaseRequestError("Purchase Receipt Line tidak ditemukan.");
+      const pr = await q.PurchaseReceipt.where({
+        id: rl.purchaseReceiptId,
+        companyId,
+      }).first();
+      if (!pr || pr.status !== "POSTED" || pr.vendorId !== vendorId) {
+        throw new PurchaseRequestError(
+          "Alokasi hanya boleh mengacu ke Purchase Receipt POSTED milik Vendor.",
+        );
+      }
+      const po = await q.PurchaseOrder.where({
+        id: pr.purchaseOrderId,
+        companyId,
+      }).first();
+      if (po && po.currencyId !== currencyId) {
+        throw new PurchaseRequestError("Currency receipt tidak kompatibel dengan header invoice.");
+      }
+
+      const billedQty = toBn(a.billedQuantity, "Billed Qty", { positive: true });
+      const accepted = new BigNumber(String(rl.acceptedQuantity));
+      const alreadyBilled = billedMap.get(rl.id) ?? new BigNumber(0);
+      if (billedQty.plus(alreadyBilled).gt(accepted)) {
+        throw new PurchaseRequestError(
+          "Billed Qty melebihi Available Qty (acceptedQuantity - billedQuantity).",
+        );
+      }
+      billedMap.set(rl.id, alreadyBilled.plus(billedQty));
+    }
   }
 
-  for (const a of allocs) {
-    const rl = rlMap.get(a.purchaseReceiptLineId);
-    if (!rl) throw new PurchaseRequestError("Purchase Receipt Line tidak ditemukan.");
-    const pr = await q.PurchaseReceipt.where({ id: rl.purchaseReceiptId, companyId }).first();
-    if (!pr || pr.status !== "POSTED" || pr.vendorId !== vendorId) {
-      throw new PurchaseRequestError("Alokasi hanya boleh mengacu ke Purchase Receipt POSTED milik Vendor.");
-    }
-    const po = await q.PurchaseOrder.where({ id: pr.purchaseOrderId, companyId }).first();
-    if (po && po.currencyId !== currencyId) {
-      throw new PurchaseRequestError("Currency receipt tidak kompatibel dengan header invoice.");
+  // 2. Validasi & lock Non-Stock Direct PO Allocations
+  if (uniqueOrderLineIds.length) {
+    const orderLines = await q.PurchaseOrderLine.where((pol) =>
+      pol.id.in(uniqueOrderLineIds),
+    )
+      .forUpdate()
+      .all();
+    const polMap = new Map(orderLines.map((l) => [l.id, l]));
+
+    const poIds = Array.from(new Set(orderLines.map((l) => l.purchaseOrderId)));
+    const orders = poIds.length
+      ? await q.PurchaseOrder.where((o) => o.id.in(poIds)).all()
+      : [];
+    const poMap = new Map(orders.map((o) => [o.id, o]));
+
+    const itemIds = Array.from(
+      new Set(
+        orderLines
+          .map((l) => l.inventoryItemId)
+          .filter((v): v is string => Boolean(v)),
+      ),
+    );
+    const [items, classes, allReceiptLinesForPoLines] = await Promise.all([
+      itemIds.length
+        ? q.InventoryItem.where((it) => it.id.in(itemIds)).all()
+        : Promise.resolve([]),
+      q.ItemClass.where({}).all(),
+      q.PurchaseReceiptLine.where((rl) =>
+        rl.purchaseOrderLineId.in(uniqueOrderLineIds),
+      ).all(),
+    ]);
+    const itemMap = new Map(items.map((it) => [it.id, it]));
+    const classMap = new Map(classes.map((ic) => [ic.id, ic]));
+    const poLinesWithReceipts = new Set(
+      allReceiptLinesForPoLines.map((rl) => rl.purchaseOrderLineId),
+    );
+
+    const allBills = await q.ApBill.where({ companyId }).all();
+    const lockingBillIds = new Set(
+      allBills
+        .filter((b) => LOCKING_STATUSES.includes(b.status) && b.id !== excludeApBillId)
+        .map((b) => b.id),
+    );
+    const allBillLines = await q.ApBillLine.where({}).all();
+    const lineToBillId = new Map(allBillLines.map((l) => [l.id, l.apBillId]));
+    const allExistingOrderAllocs = await q.ApBillLineOrderAllocation.where((a) =>
+      a.purchaseOrderLineId.in(uniqueOrderLineIds),
+    ).all();
+
+    const billedMap = new Map<string, BigNumber>();
+    for (const a of allExistingOrderAllocs) {
+      const billId = lineToBillId.get(a.apBillLineId);
+      if (!billId || !lockingBillIds.has(billId)) continue;
+      billedMap.set(
+        a.purchaseOrderLineId,
+        (billedMap.get(a.purchaseOrderLineId) ?? new BigNumber(0)).plus(
+          String(a.billedQuantity),
+        ),
+      );
     }
 
-    const billedQty = toBn(a.billedQuantity, "Billed Qty", { positive: true });
-    const accepted = new BigNumber(String(rl.acceptedQuantity));
-    const alreadyBilled = billedMap.get(rl.id) ?? new BigNumber(0);
-    if (billedQty.plus(alreadyBilled).gt(accepted)) {
-      throw new PurchaseRequestError("Billed Qty melebihi Available Qty (acceptedQuantity - billedQuantity).");
+    for (const line of input.lines) {
+      if (line.receiptAllocations.length > 0 && line.orderAllocations.length > 0) {
+        throw new PurchaseRequestError(
+          "Satu baris invoice tidak boleh mencampur Receipt Allocation dan Direct PO Allocation.",
+        );
+      }
     }
-    billedMap.set(rl.id, alreadyBilled.plus(billedQty));
+
+    for (const a of orderAllocs) {
+      const pol = polMap.get(a.purchaseOrderLineId);
+      if (!pol) throw new PurchaseRequestError("Purchase Order Line tidak ditemukan.");
+      if (pol.status === "CANCELLED") {
+        throw new PurchaseRequestError("Purchase Order Line yang CANCELLED tidak dapat ditagih.");
+      }
+
+      const po = poMap.get(pol.purchaseOrderId);
+      if (
+        !po ||
+        po.companyId !== companyId ||
+        po.vendorId !== vendorId ||
+        po.currencyId !== currencyId ||
+        !DIRECT_BILLABLE_PO_STATUSES.has(po.status)
+      ) {
+        throw new PurchaseRequestError(
+          "Direct PO Allocation hanya boleh mengacu ke PO aktif milik Vendor & Currency yang sama.",
+        );
+      }
+
+      if (pol.inventoryItemId) {
+        const item = itemMap.get(pol.inventoryItemId);
+        const effectiveType = item
+          ? (item.itemTypeOverride ?? classMap.get(item.itemClassId)?.itemType)
+          : "NON_STOCK";
+        if (effectiveType === "STOCK") {
+          throw new PurchaseRequestError(
+            "Item STOCK wajib ditagih melalui Purchase Receipt, bukan Direct PO.",
+          );
+        }
+      }
+
+      if (poLinesWithReceipts.has(pol.id)) {
+        throw new PurchaseRequestError(
+          "Baris PO yang sudah memiliki Purchase Receipt tidak boleh ditagih lewat Direct PO.",
+        );
+      }
+
+      const billedQty = toBn(a.billedQuantity, "Billed Qty", { positive: true });
+      const ordered = new BigNumber(String(pol.quantity));
+      const alreadyBilled = billedMap.get(pol.id) ?? new BigNumber(0);
+      if (billedQty.plus(alreadyBilled).gt(ordered)) {
+        throw new PurchaseRequestError(
+          "Billed Qty melebihi sisa kuantitas PO Line (quantity - billedQuantity).",
+        );
+      }
+      billedMap.set(pol.id, alreadyBilled.plus(billedQty));
+    }
   }
 }
 
@@ -383,6 +634,15 @@ export async function createVendorInvoice(
           unitCost: toBn(a.unitCost, "Unit Cost", { nonNegative: true }),
         });
       }
+
+      for (const a of line.orderAllocations) {
+        await q.ApBillLineOrderAllocation.create({
+          apBillLineId: createdLine.id,
+          purchaseOrderLineId: a.purchaseOrderLineId,
+          billedQuantity: toBn(a.billedQuantity, "Billed Qty", { positive: true }),
+          unitCost: toBn(a.unitCost, "Unit Cost", { nonNegative: true }),
+        });
+      }
     }
 
     await q.AuditLog.create({
@@ -435,9 +695,15 @@ export async function updateVendorInvoice(
 
     const oldLines = await q.ApBillLine.where({ apBillId: id }).all();
     for (const ol of oldLines) {
-      const oldAllocs = await q.ApBillLineReceiptAllocation.where({ apBillLineId: ol.id }).all();
-      for (const oa of oldAllocs) {
+      const [oldReceiptAllocs, oldOrderAllocs] = await Promise.all([
+        q.ApBillLineReceiptAllocation.where({ apBillLineId: ol.id }).all(),
+        q.ApBillLineOrderAllocation.where({ apBillLineId: ol.id }).all(),
+      ]);
+      for (const oa of oldReceiptAllocs) {
         await q.ApBillLineReceiptAllocation.where({ id: oa.id }).deleteFirst();
+      }
+      for (const oa of oldOrderAllocs) {
+        await q.ApBillLineOrderAllocation.where({ id: oa.id }).deleteFirst();
       }
       await q.ApBillLine.where({ id: ol.id }).deleteFirst();
     }
@@ -481,6 +747,15 @@ export async function updateVendorInvoice(
         await q.ApBillLineReceiptAllocation.create({
           apBillLineId: createdLine.id,
           purchaseReceiptLineId: a.purchaseReceiptLineId,
+          billedQuantity: toBn(a.billedQuantity, "Billed Qty", { positive: true }),
+          unitCost: toBn(a.unitCost, "Unit Cost", { nonNegative: true }),
+        });
+      }
+
+      for (const a of line.orderAllocations) {
+        await q.ApBillLineOrderAllocation.create({
+          apBillLineId: createdLine.id,
+          purchaseOrderLineId: a.purchaseOrderLineId,
           billedQuantity: toBn(a.billedQuantity, "Billed Qty", { positive: true }),
           unitCost: toBn(a.unitCost, "Unit Cost", { nonNegative: true }),
         });
@@ -569,7 +844,7 @@ export async function postVendorInvoice(
       throw new PurchaseRequestError("Vendor Invoice harus APPROVED sebelum di-post.");
     }
 
-    const effectiveDate = postingDate ? new Date(postingDate) : new Date(bill.billDate);    
+    const effectiveDate = postingDate ? new Date(postingDate) : new Date(bill.billDate);
     const periods = await q.AccountingPeriod.where({ companyId, status: "OPEN" }).all();
     const openPeriod = periods.find(
       (pr) => new Date(pr.startDate) <= effectiveDate && new Date(pr.endDate) >= effectiveDate,
@@ -578,8 +853,6 @@ export async function postVendorInvoice(
       throw new PurchaseRequestError("Accounting Period untuk posting date tidak terbuka.");
     }
 
-    // Catatan: gunakan AccountDeterminationEvent.AP_INVOICE & helper JournalEntry existing di repo;
-    // jangan menyentuh InventoryStockBalance / InventoryCostBalance / InventoryCostTransaction.
     const journalNumber = `JE-AP-${bill.billNumber}`;
     const je = await q.JournalEntry.create({
       companyId,
@@ -608,14 +881,19 @@ export async function postVendorInvoice(
       postedById: actorUserId,
     });
 
-const receiptLineIds = await collectBillReceiptLineIds(q, id);
-const progress = await syncProcurementProgressForReceiptLines(tx, companyId, receiptLineIds);
-const poClosures = await evaluatePurchaseOrderClosure(tx, companyId, progress, {
-  actorUserId,
-  sourceEvent: "AP_BILL_POSTED",
-});
+    const allocs = await collectBillAllocations(q, id);
+    const progress = await syncProcurementProgressForAllocations(
+      tx,
+      companyId,
+      allocs.receiptLineIds,
+      allocs.orderLineIds,
+    );
+    const poClosures = await evaluatePurchaseOrderClosure(tx, companyId, progress, {
+      actorUserId,
+      sourceEvent: "AP_BILL_POSTED",
+    });
 
-console.log(poClosures,' AP_BILL_POSTED')
+    console.log(poClosures, " AP_BILL_POSTED");
 
     await q.AuditLog.create({
       userId: actorUserId,
@@ -648,7 +926,9 @@ export async function voidVendorInvoice(
       throw new PurchaseRequestError("Vendor Invoice sudah VOIDED.");
     }
     if (["PARTIALLY_PAID", "PAID"].includes(bill.status)) {
-      throw new PurchaseRequestError("Invoice dengan pembayaran aktif tidak dapat langsung di-void.");
+      throw new PurchaseRequestError(
+        "Invoice dengan pembayaran aktif tidak dapat langsung di-void.",
+      );
     }
 
     const apps = await q.VendorPaymentApplication.where({ apBillId: id }).all();
@@ -693,14 +973,19 @@ export async function voidVendorInvoice(
       outstandingAmount: new BigNumber(0),
     });
 
-    const receiptLineIds = await collectBillReceiptLineIds(q, id);
-const progress = await syncProcurementProgressForReceiptLines(tx, companyId, receiptLineIds);
-const poClosures = await evaluatePurchaseOrderClosure(tx, companyId, progress, {
-  actorUserId,
-  sourceEvent: "AP_BILL_VOIDED",
-});
+    const allocs = await collectBillAllocations(q, id);
+    const progress = await syncProcurementProgressForAllocations(
+      tx,
+      companyId,
+      allocs.receiptLineIds,
+      allocs.orderLineIds,
+    );
+    const poClosures = await evaluatePurchaseOrderClosure(tx, companyId, progress, {
+      actorUserId,
+      sourceEvent: "AP_BILL_VOIDED",
+    });
 
-console.log(poClosures,' AP_BILL_VOIDED')
+    console.log(poClosures, " AP_BILL_VOIDED");
 
     await q.AuditLog.create({
       userId: actorUserId,
@@ -713,7 +998,11 @@ console.log(poClosures,' AP_BILL_VOIDED')
   });
 }
 
-export async function deleteVendorInvoiceDraft(companyId: string, actorUserId: string, id: string) {
+export async function deleteVendorInvoiceDraft(
+  companyId: string,
+  actorUserId: string,
+  id: string,
+) {
   return db.transaction(async (tx) => {
     const q = tx.orm.public;
     const bill = await q.ApBill.where({ id, companyId }).forUpdate().first();
@@ -724,9 +1013,15 @@ export async function deleteVendorInvoiceDraft(companyId: string, actorUserId: s
 
     const lines = await q.ApBillLine.where({ apBillId: id }).all();
     for (const l of lines) {
-      const allocs = await q.ApBillLineReceiptAllocation.where({ apBillLineId: l.id }).all();
-      for (const a of allocs) {
+      const [rAllocs, oAllocs] = await Promise.all([
+        q.ApBillLineReceiptAllocation.where({ apBillLineId: l.id }).all(),
+        q.ApBillLineOrderAllocation.where({ apBillLineId: l.id }).all(),
+      ]);
+      for (const a of rAllocs) {
         await q.ApBillLineReceiptAllocation.where({ id: a.id }).deleteFirst();
+      }
+      for (const a of oAllocs) {
+        await q.ApBillLineOrderAllocation.where({ id: a.id }).deleteFirst();
       }
       await q.ApBillLine.where({ id: l.id }).deleteFirst();
     }
@@ -795,9 +1090,14 @@ export async function loadVendorInvoice(companyId: string, id: string) {
   const accMap = new Map(accounts.map((a) => [a.id, `${a.accountCode} - ${a.accountName}`]));
   const taxMap = new Map(taxCodes.map((t) => [t.id, t.taxCode]));
 
-  const lineAllocs = await Promise.all(
-    lines.map((l) => p.ApBillLineReceiptAllocation.where({ apBillLineId: l.id }).all()),
-  );
+  const [receiptLineAllocs, orderLineAllocs] = await Promise.all([
+    Promise.all(
+      lines.map((l) => p.ApBillLineReceiptAllocation.where({ apBillLineId: l.id }).all()),
+    ),
+    Promise.all(
+      lines.map((l) => p.ApBillLineOrderAllocation.where({ apBillLineId: l.id }).all()),
+    ),
+  ]);
 
   return {
     id: bill.id,
@@ -852,9 +1152,15 @@ export async function loadVendorInvoice(companyId: string, id: string) {
         taxRate: String(l.taxRate),
         branchId: l.branchId ?? "",
         costCenterId: l.costCenterId ?? "",
-        receiptAllocations: (lineAllocs[idx] ?? []).map((a) => ({
+        receiptAllocations: (receiptLineAllocs[idx] ?? []).map((a) => ({
           id: a.id,
           purchaseReceiptLineId: a.purchaseReceiptLineId,
+          billedQuantity: String(a.billedQuantity),
+          unitCost: String(a.unitCost),
+        })),
+        orderAllocations: (orderLineAllocs[idx] ?? []).map((a) => ({
+          id: a.id,
+          purchaseOrderLineId: a.purchaseOrderLineId,
           billedQuantity: String(a.billedQuantity),
           unitCost: String(a.unitCost),
         })),

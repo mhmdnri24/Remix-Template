@@ -11,6 +11,24 @@ import type { loadVendorInvoiceOptions } from "../vendor-invoice.server";
 
 type Options = Awaited<ReturnType<typeof loadVendorInvoiceOptions>>;
 
+export type EligibleDirectOrderLine = {
+  purchaseOrderId: string;
+  orderNumber: string;
+  purchaseOrderLineId: string;
+  lineNumber: number;
+  inventoryItemId: string;
+  uomId: string;
+  branchId: string;
+  costCenterId: string | null;
+  accountId: string;
+  taxCodeId: string;
+  description: string;
+  orderedQuantity: string;
+  billedQuantity: string;
+  availableQuantity: string;
+  unitCost: string;
+};
+
 export type EligibleReceiptLine = {
   purchaseReceiptId: string;
   receiptNumber: string;
@@ -48,6 +66,11 @@ export type InvoiceFormLine = {
     billedQuantity: string;
     unitCost: string;
   }>;
+  orderAllocations: Array<{
+    purchaseOrderLineId: string;
+    billedQuantity: string;
+    unitCost: string;
+  }>;
 };
 
 export type InvoiceInitial = {
@@ -66,22 +89,29 @@ export type InvoiceInitial = {
   lines?: InvoiceFormLine[];
 };
 
+type AllocationFetcherData = {
+  eligibleReceipts?: EligibleReceiptLine[];
+  eligibleDirectOrders?: EligibleDirectOrderLine[];
+};
+
 export function VendorInvoiceForm({
   options,
   initial,
   eligibleReceipts = [],
+  eligibleDirectOrders = [],
   receiptsEndpoint,
   submitLabel,
 }: {
   options: Options;
   initial?: InvoiceInitial;
   eligibleReceipts?: EligibleReceiptLine[];
+  eligibleDirectOrders?: EligibleDirectOrderLine[];
   receiptsEndpoint?: string;
   submitLabel: string;
 }) {
   const navigate = useNavigate();
   const fetcher = useFetcher<{ success: boolean; message?: string }>();
-  const receiptsFetcher = useFetcher<{ eligibleReceipts?: EligibleReceiptLine[] }>();
+  const allocationsFetcher = useFetcher<AllocationFetcherData>();
   const submitting = fetcher.state !== "idle";
 
   const [vendorId, setVendorId] = useState(initial?.vendorId ?? "");
@@ -101,29 +131,52 @@ export function VendorInvoiceForm({
   );
   const [discountTotal, setDiscountTotal] = useState(initial?.discountTotal ?? "0");
   const [description, setDescription] = useState(initial?.description ?? "");
-  const [lines, setLines] = useState<InvoiceFormLine[]>(initial?.lines ?? []);
+  const [lines, setLines] = useState<InvoiceFormLine[]>(
+    (initial?.lines ?? []).map((l) => ({
+      ...l,
+      receiptAllocations: l.receiptAllocations ?? [],
+      orderAllocations: l.orderAllocations ?? [],
+    })),
+  );
+
+  // State picker Receipt (Stock)
   const [pickerOpen, setPickerOpen] = useState(false);
   const [selectedReceiptId, setSelectedReceiptId] = useState("");
   const [pickedIds, setPickedIds] = useState<string[]>([]);
 
+  // State picker Direct PO (Non-Stock / Service)
+  const [orderPickerOpen, setOrderPickerOpen] = useState(false);
+  const [selectedOrderId, setSelectedOrderId] = useState("");
+  const [pickedOrderIds, setPickedOrderIds] = useState<string[]>([]);
+
   useEffect(() => {
     if (!receiptsEndpoint || !vendorId || !currencyId) return;
     const params = new URLSearchParams({
-      intent: "eligible-receipts",
+      intent: "eligible-allocations",
       vendorId,
       currencyId,
       ...(initial?.id ? { excludeApBillId: initial.id } : {}),
     });
-    receiptsFetcher.load(`${receiptsEndpoint}?${params.toString()}`);
+    allocationsFetcher.load(`${receiptsEndpoint}?${params.toString()}`);
   }, [receiptsEndpoint, vendorId, currencyId, initial?.id]);
 
+  const receiptCatalog = allocationsFetcher.data?.eligibleReceipts ?? eligibleReceipts;
+  const directOrderCatalog =
+    allocationsFetcher.data?.eligibleDirectOrders ?? eligibleDirectOrders;
+
   const availableReceipts = useMemo(() => {
-    const source = receiptsFetcher.data?.eligibleReceipts ?? eligibleReceipts;
     const alreadyAllocatedIds = new Set(
       lines.flatMap((l) => l.receiptAllocations.map((a) => a.purchaseReceiptLineId)),
     );
-    return source.filter((r) => !alreadyAllocatedIds.has(r.purchaseReceiptLineId));
-  }, [receiptsFetcher.data?.eligibleReceipts, eligibleReceipts, lines]);
+    return receiptCatalog.filter((r) => !alreadyAllocatedIds.has(r.purchaseReceiptLineId));
+  }, [receiptCatalog, lines]);
+
+  const availableDirectOrders = useMemo(() => {
+    const alreadyAllocatedIds = new Set(
+      lines.flatMap((l) => l.orderAllocations.map((a) => a.purchaseOrderLineId)),
+    );
+    return directOrderCatalog.filter((r) => !alreadyAllocatedIds.has(r.purchaseOrderLineId));
+  }, [directOrderCatalog, lines]);
 
   const receiptGroups = useMemo(() => {
     const map = new Map<
@@ -150,6 +203,29 @@ export function VendorInvoiceForm({
     return Array.from(map.values());
   }, [availableReceipts]);
 
+  const orderGroups = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        purchaseOrderId: string;
+        orderNumber: string;
+        lines: EligibleDirectOrderLine[];
+      }
+    >();
+    for (const r of availableDirectOrders) {
+      const existing = map.get(r.purchaseOrderId);
+      if (existing) existing.lines.push(r);
+      else {
+        map.set(r.purchaseOrderId, {
+          purchaseOrderId: r.purchaseOrderId,
+          orderNumber: r.orderNumber,
+          lines: [r],
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, [availableDirectOrders]);
+
   const activeGroup = useMemo(
     () =>
       receiptGroups.find((g) => g.purchaseReceiptId === selectedReceiptId) ??
@@ -157,6 +233,21 @@ export function VendorInvoiceForm({
       null,
     [receiptGroups, selectedReceiptId],
   );
+
+  const activeOrderGroup = useMemo(
+    () =>
+      orderGroups.find((g) => g.purchaseOrderId === selectedOrderId) ??
+      orderGroups[0] ??
+      null,
+    [orderGroups, selectedOrderId],
+  );
+
+  const resetPickers = () => {
+    setSelectedReceiptId("");
+    setPickedIds([]);
+    setSelectedOrderId("");
+    setPickedOrderIds([]);
+  };
 
   const addSelectedReceipts = () => {
     const selected = availableReceipts.filter((r) =>
@@ -169,7 +260,7 @@ export function VendorInvoiceForm({
 
     const defaultAccountId = options.accounts[0]?.id ?? "";
     const nextLines: InvoiceFormLine[] = selected.map((r, idx) => ({
-      _key: `${r.purchaseReceiptLineId}-${Date.now()}-${idx}`,
+      _key: `pr-${r.purchaseReceiptLineId}-${Date.now()}-${idx}`,
       description: `${r.receiptNumber} — ${r.description}`,
       inventoryItemId: r.inventoryItemId,
       uomId: r.uomId,
@@ -188,11 +279,50 @@ export function VendorInvoiceForm({
           unitCost: r.unitCost,
         },
       ],
+      orderAllocations: [],
     }));
 
     setLines((prev) => [...prev, ...nextLines]);
     setPickedIds([]);
     setPickerOpen(false);
+  };
+
+  const addSelectedDirectOrders = () => {
+    const selected = availableDirectOrders.filter((r) =>
+      pickedOrderIds.includes(r.purchaseOrderLineId),
+    );
+    if (!selected.length) {
+      setOrderPickerOpen(false);
+      return;
+    }
+
+    const defaultAccountId = options.accounts[0]?.id ?? "";
+    const nextLines: InvoiceFormLine[] = selected.map((r, idx) => ({
+      _key: `po-${r.purchaseOrderLineId}-${Date.now()}-${idx}`,
+      description: `PO ${r.orderNumber} — ${r.description}`,
+      inventoryItemId: r.inventoryItemId,
+      uomId: r.uomId,
+      quantity: r.availableQuantity,
+      unitCost: r.unitCost,
+      taxRate: "0",
+      taxCodeId: r.taxCodeId || "",
+      taxAccountId: "",
+      accountId: r.accountId || defaultAccountId,
+      branchId: r.branchId,
+      costCenterId: r.costCenterId ?? "",
+      receiptAllocations: [],
+      orderAllocations: [
+        {
+          purchaseOrderLineId: r.purchaseOrderLineId,
+          billedQuantity: r.availableQuantity,
+          unitCost: r.unitCost,
+        },
+      ],
+    }));
+
+    setLines((prev) => [...prev, ...nextLines]);
+    setPickedOrderIds([]);
+    setOrderPickerOpen(false);
   };
 
   const subtotal = lines.reduce(
@@ -208,6 +338,17 @@ export function VendorInvoiceForm({
 
   const cols: ColDef<InvoiceFormLine>[] = [
     { field: "description", headerName: "Description", flex: 1, minWidth: 220 },
+    {
+      headerName: "Source",
+      width: 115,
+      editable: false,
+      valueGetter: (p) => {
+        if (!p.data) return "";
+        if (p.data.receiptAllocations.length > 0) return "Receipt";
+        if (p.data.orderAllocations.length > 0) return "Direct PO";
+        return "Manual";
+      },
+    },
     { field: "quantity", headerName: "Qty *", width: 110, type: "rightAligned" },
     {
       field: "unitCost",
@@ -242,7 +383,6 @@ export function VendorInvoiceForm({
   ];
 
   const save = () => {
-    const catalog = receiptsFetcher.data?.eligibleReceipts ?? eligibleReceipts;
     const sourceMap = new Map<
       string,
       {
@@ -254,7 +394,9 @@ export function VendorInvoiceForm({
 
     for (const l of lines) {
       for (const a of l.receiptAllocations) {
-        const match = catalog.find((r) => r.purchaseReceiptLineId === a.purchaseReceiptLineId);
+        const match = receiptCatalog.find(
+          (r) => r.purchaseReceiptLineId === a.purchaseReceiptLineId,
+        );
         if (!match) continue;
         sourceMap.set(`PO:${match.purchaseOrderId}`, {
           sourceType: "PURCHASE_ORDER",
@@ -263,6 +405,17 @@ export function VendorInvoiceForm({
         sourceMap.set(`PR:${match.purchaseReceiptId}`, {
           sourceType: "PURCHASE_RECEIPT",
           purchaseReceiptId: match.purchaseReceiptId,
+        });
+      }
+
+      for (const a of l.orderAllocations) {
+        const match = directOrderCatalog.find(
+          (o) => o.purchaseOrderLineId === a.purchaseOrderLineId,
+        );
+        if (!match) continue;
+        sourceMap.set(`PO:${match.purchaseOrderId}`, {
+          sourceType: "PURCHASE_ORDER",
+          purchaseOrderId: match.purchaseOrderId,
         });
       }
     }
@@ -294,6 +447,7 @@ export function VendorInvoiceForm({
             branchId: l.branchId,
             costCenterId: l.costCenterId,
             receiptAllocations: l.receiptAllocations,
+            orderAllocations: l.orderAllocations,
           })),
         ),
       },
@@ -332,8 +486,7 @@ export function VendorInvoiceForm({
                 onChange={(e: { target: { value: string } }) => {
                   const nextVendorId = e.target.value;
                   setVendorId(nextVendorId);
-                  setSelectedReceiptId("");
-                  setPickedIds([]);
+                  resetPickers();
                   const vendor = options.vendors.find((v) => v.id === nextVendorId);
                   if (vendor?.currencyId) setCurrencyId(vendor.currencyId);
                   if (vendor?.paymentTermId) setPaymentTermId(vendor.paymentTermId);
@@ -394,8 +547,7 @@ export function VendorInvoiceForm({
                 value={currencyId}
                 onChange={(e: { target: { value: string } }) => {
                   setCurrencyId(e.target.value);
-                  setSelectedReceiptId("");
-                  setPickedIds([]);
+                  resetPickers();
                 }}
               >
                 {options.currencies.map((c) => (
@@ -448,14 +600,24 @@ export function VendorInvoiceForm({
             <PrGrid<InvoiceFormLine>
               title={`Invoice Lines (${lines.length})`}
               actions={
-                <button
-                  type="button"
-                  className="fiori-grid-action-btn font-semibold"
-                  disabled={!vendorId || !currencyId}
-                  onClick={() => setPickerOpen(true)}
-                >
-                  + Allocate POSTED Receipt Lines
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className="fiori-grid-action-btn font-semibold"
+                    disabled={!vendorId || !currencyId}
+                    onClick={() => setPickerOpen(true)}
+                  >
+                    + Allocate POSTED Receipt Lines
+                  </button>
+                  <button
+                    type="button"
+                    className="fiori-grid-action-btn font-semibold"
+                    disabled={!vendorId || !currencyId}
+                    onClick={() => setOrderPickerOpen(true)}
+                  >
+                    + Allocate PO Lines (Non-Stock)
+                  </button>
+                </div>
               }
               height={280}
               rowData={lines}
@@ -469,13 +631,23 @@ export function VendorInvoiceForm({
                 setLines((prev) =>
                   prev.map((row) => {
                     if (row._key !== e.data._key) return row;
-                    const field = e.colDef.field!;
+                    const field = e.colDef.field;
+                    if (!field) return row;
                     const val = String(e.newValue ?? "");
-                    const nextAlloc =
+                    const nextReceiptAlloc =
                       field === "quantity" && row.receiptAllocations.length === 1
                         ? [{ ...row.receiptAllocations[0], billedQuantity: val }]
                         : row.receiptAllocations;
-                    return { ...row, [field]: val, receiptAllocations: nextAlloc };
+                    const nextOrderAlloc =
+                      field === "quantity" && row.orderAllocations.length === 1
+                        ? [{ ...row.orderAllocations[0], billedQuantity: val }]
+                        : row.orderAllocations;
+                    return {
+                      ...row,
+                      [field]: val,
+                      receiptAllocations: nextReceiptAlloc,
+                      orderAllocations: nextOrderAlloc,
+                    };
                   }),
                 )
               }
@@ -484,6 +656,7 @@ export function VendorInvoiceForm({
         }}
       />
 
+      {/* Dialog 1: Receipt Lines (Stock) */}
       <Dialog
         open={pickerOpen}
         title="Select POSTED Purchase Receipt Lines"
@@ -492,7 +665,7 @@ export function VendorInvoiceForm({
         onConfirm={addSelectedReceipts}
       >
         <div className="space-y-3 text-sm">
-          {receiptsFetcher.state === "loading" ? (
+          {allocationsFetcher.state === "loading" ? (
             <p className="py-4 text-center text-gray-500">Memuat receipt lines...</p>
           ) : !receiptGroups.length ? (
             <p className="py-4 text-center text-gray-500">
@@ -550,6 +723,89 @@ export function VendorInvoiceForm({
                             e.target.checked
                               ? [...prev, r.purchaseReceiptLineId]
                               : prev.filter((x) => x !== r.purchaseReceiptLineId),
+                          )
+                        }
+                      />
+                      <span>
+                        #{r.lineNumber} {r.description} — Avail:{" "}
+                        <b>{r.availableQuantity}</b> @ {money(r.unitCost)}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </Dialog>
+
+      {/* Dialog 2: Direct PO Lines (Non-Stock / Service) */}
+      <Dialog
+        open={orderPickerOpen}
+        title="Select Purchase Order Lines (Non-Stock / Service)"
+        confirmLabel="Add Selected"
+        onClose={() => setOrderPickerOpen(false)}
+        onConfirm={addSelectedDirectOrders}
+      >
+        <div className="space-y-3 text-sm">
+          {allocationsFetcher.state === "loading" ? (
+            <p className="py-4 text-center text-gray-500">Memuat PO lines...</p>
+          ) : !orderGroups.length ? (
+            <p className="py-4 text-center text-gray-500">
+              Tidak ada PO Non-Stock / Service yang tersedia untuk Vendor & Currency ini.
+            </p>
+          ) : (
+            <>
+              <Field label="Purchase Order">
+                <Select
+                  className={compact}
+                  value={activeOrderGroup?.purchaseOrderId ?? ""}
+                  onChange={(e: { target: { value: string } }) =>
+                    setSelectedOrderId(e.target.value)
+                  }
+                >
+                  {orderGroups.map((g) => (
+                    <option key={g.purchaseOrderId} value={g.purchaseOrderId}>
+                      {g.orderNumber} — {g.lines.length} line
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+
+              {activeOrderGroup && (
+                <div className="max-h-60 space-y-1.5 overflow-y-auto rounded border p-2">
+                  <div className="flex items-center justify-between border-b pb-1.5 text-xs text-gray-600">
+                    <span>Lines di {activeOrderGroup.orderNumber}</span>
+                    <button
+                      type="button"
+                      className="underline"
+                      onClick={() => {
+                        const ids = activeOrderGroup.lines.map((l) => l.purchaseOrderLineId);
+                        const allSelected = ids.every((id) => pickedOrderIds.includes(id));
+                        setPickedOrderIds((prev) =>
+                          allSelected
+                            ? prev.filter((id) => !ids.includes(id))
+                            : Array.from(new Set([...prev, ...ids])),
+                        );
+                      }}
+                    >
+                      Pilih / lepas semua line PO ini
+                    </button>
+                  </div>
+
+                  {activeOrderGroup.lines.map((r) => (
+                    <label
+                      key={r.purchaseOrderLineId}
+                      className="flex items-center gap-2 border-b py-1.5 last:border-b-0"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={pickedOrderIds.includes(r.purchaseOrderLineId)}
+                        onChange={(e) =>
+                          setPickedOrderIds((prev) =>
+                            e.target.checked
+                              ? [...prev, r.purchaseOrderLineId]
+                              : prev.filter((x) => x !== r.purchaseOrderLineId),
                           )
                         }
                       />

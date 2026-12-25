@@ -23,7 +23,22 @@ export const apBillApprovalAdapter: ApprovalDocumentAdapter = {
         client.orm.public.ApBillLineReceiptAllocation.where({ apBillLineId: l.id }).all(),
       ),
     );
-    const hasReceiptAllocation = allocs.some((arr) => arr.length > 0);
+    // const hasReceiptAllocation = allocs.some((arr) => arr.length > 0);
+
+    const [receiptAllocs, orderAllocs] = await Promise.all([
+      Promise.all(
+        lines.map((l) =>
+          client.orm.public.ApBillLineReceiptAllocation.where({ apBillLineId: l.id }).all(),
+        ),
+      ),
+      Promise.all(
+        lines.map((l) =>
+          client.orm.public.ApBillLineOrderAllocation.where({ apBillLineId: l.id }).all(),
+        ),
+      ),
+    ]);
+    const hasReceiptAllocation = receiptAllocs.some((arr) => arr.length > 0);
+    const hasOrderAllocation = orderAllocs.some((arr) => arr.length > 0);
 
     return {
       companyId: doc.companyId,

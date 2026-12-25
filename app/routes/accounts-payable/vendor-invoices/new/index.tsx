@@ -9,6 +9,7 @@ import { Breadcrumb } from "~/components/horizon-ui-kit";
 import { requirePermission } from "~/.server/session";
 import {
   createVendorInvoice,
+  loadEligibleDirectOrderLines,
   loadEligibleReceiptLines,
   loadVendorInvoiceOptions,
   PurchaseRequestError,
@@ -27,22 +28,28 @@ export async function loader({ request }: LoaderFunctionArgs) {
   const vendorId = url.searchParams.get("vendorId") ?? "";
   const currencyId = url.searchParams.get("currencyId") ?? "";
 
-  if (intent === "eligible-receipts") {
-    const eligibleReceipts =
+  if (intent === "eligible-allocations" || intent === "eligible-receipts") {
+    const [eligibleReceipts, eligibleDirectOrders] =
       vendorId && currencyId
-        ? await loadEligibleReceiptLines(user.companyId, vendorId, currencyId)
-        : [];
-    return { options: null, eligibleReceipts };
+        ? await Promise.all([
+            loadEligibleReceiptLines(user.companyId, vendorId, currencyId),
+            loadEligibleDirectOrderLines(user.companyId, vendorId, currencyId),
+          ])
+        : [[], []];
+    return { options: null, eligibleReceipts, eligibleDirectOrders };
   }
 
-  const [options, eligibleReceipts] = await Promise.all([
+  const [options, eligibleReceipts, eligibleDirectOrders] = await Promise.all([
     loadVendorInvoiceOptions(user.companyId),
     vendorId && currencyId
       ? loadEligibleReceiptLines(user.companyId, vendorId, currencyId)
       : Promise.resolve([]),
+    vendorId && currencyId
+      ? loadEligibleDirectOrderLines(user.companyId, vendorId, currencyId)
+      : Promise.resolve([]),
   ]);
 
-  return { options, eligibleReceipts };
+  return { options, eligibleReceipts, eligibleDirectOrders };
 }
 
 export async function action({ request }: ActionFunctionArgs) {
@@ -65,7 +72,7 @@ export async function action({ request }: ActionFunctionArgs) {
 }
 
 export default function NewVendorInvoiceRoute() {
-  const { options, eligibleReceipts } = useLoaderData<typeof loader>();
+  const { options, eligibleReceipts, eligibleDirectOrders } = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
 
   if (!options) return null;
@@ -88,6 +95,7 @@ export default function NewVendorInvoiceRoute() {
       <VendorInvoiceForm
         options={options}
         eligibleReceipts={eligibleReceipts}
+        eligibleDirectOrders={eligibleDirectOrders}
         receiptsEndpoint="/ap/vendor-invoices/new"
         submitLabel="Save Draft"
       />
