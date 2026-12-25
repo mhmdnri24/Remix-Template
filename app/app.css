@@ -320,8 +320,9 @@ body {
 }
 
 .fiori-tab-dropdown-group {
-  min-width: 200px;
-  max-width: 260px;
+  /* min-width: 200px;
+  max-width: 260px; */
+  width: 100%;
   padding: 4px 0 10px;
 }
 
@@ -332,6 +333,7 @@ body {
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
+  border-bottom: 1px solid #edecec;
 }
 
 .fiori-tab-dropdown-item {
