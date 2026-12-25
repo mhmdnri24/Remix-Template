@@ -1,4 +1,5 @@
 import { BigNumber } from "bignumber.js";
+import type { Models } from "../../../../src/prisma/contract";
 import { db } from "../../../../src/prisma/db";
 import { assertLocation } from "../../../.server/procurement/location.server";
 import { PurchaseRequestError } from "../../../.server/procurement/errors";
@@ -7,9 +8,7 @@ import type { PurchaseReturnInput } from "./purchase-return.schema";
 
 export { PurchaseRequestError };
 
-type PurchaseReceiptLineRecord = NonNullable<
-  Awaited<ReturnType<Awaited<ReturnType<typeof p.PurchaseReceiptLine.where>>["first"]>>
->;
+type PurchaseReceiptLineRecord = Models.public_PurchaseReceiptLine;
 
 type ValidatedReturnLine = {
   receiptLine: PurchaseReceiptLineRecord;
