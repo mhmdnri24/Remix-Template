@@ -47,9 +47,8 @@
     ]
   },
   {
-    "id": "column.AccountingPeriod.companyId",
-    "label": "Add column companyId to AccountingPeriod",
-    "summary": "Adds column companyId to table AccountingPeriod",
+    "id": "column.public.AccountingPeriod.companyId",
+    "label": "Add column \"companyId\" to \"AccountingPeriod\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
@@ -73,24 +72,12 @@
           "expects": "absent",
           "object": "column \"companyId\" on \"AccountingPeriod\""
         }
-      },
-      {
-        "description": "ensure table \"AccountingPeriod\" is empty before adding NOT NULL column without default",
-        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"AccountingPeriod\" LIMIT 1) AS \"result\"",
-        "params": [],
-        "meta": {
-          "requiredColumn": {
-            "table": "AccountingPeriod",
-            "column": "companyId",
-            "reason": "newField"
-          }
-        }
       }
     ],
     "execute": [
       {
         "description": "add column \"companyId\"",
-        "sql": "ALTER TABLE \"public\".\"AccountingPeriod\" ADD COLUMN \"companyId\" uuid NOT NULL"
+        "sql": "ALTER TABLE \"public\".\"AccountingPeriod\" ADD COLUMN \"companyId\" uuid"
       }
     ],
     "postcheck": [
@@ -108,16 +95,6 @@
         }
       },
       {
-        "description": "verify column \"companyId\" is NOT NULL",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
-        "params": [
-          "public",
-          "AccountingPeriod",
-          "companyId",
-          "NO"
-        ]
-      },
-      {
         "description": "verify column \"companyId\" has type \"uuid\"",
         "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
         "params": [
@@ -125,6 +102,110 @@
           "AccountingPeriod",
           "companyId",
           "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "data_migration.backfill-AccountingPeriod-companyId",
+    "label": "Data transform: backfill-AccountingPeriod-companyId",
+    "operationClass": "data",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "companyId",
+        "table": "AccountingPeriod"
+      }
+    },
+    "precheck": [
+      {
+        "description": "Check backfill-AccountingPeriod-companyId has work to do",
+        "sql": "SELECT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"AccountingPeriod\" WHERE \"AccountingPeriod\".\"companyId\" IS NULL LIMIT 1) AS ok",
+        "params": []
+      }
+    ],
+    "execute": [
+      {
+        "description": "Run backfill-AccountingPeriod-companyId",
+        "sql": "UPDATE \"public\".\"AccountingPeriod\" SET \"companyId\" = $1::uuid, \"updatedAt\" = $2 WHERE \"AccountingPeriod\".\"companyId\" IS NULL",
+        "params": [
+          "c9c3884f-d7ff-412b-a23f-3020972260cd",
+          "2026-12-25T03:44:56.299Z"
+        ]
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "Verify backfill-AccountingPeriod-companyId resolved all violations",
+        "sql": "SELECT NOT EXISTS (SELECT \"id\" AS \"id\" FROM \"public\".\"AccountingPeriod\" WHERE \"AccountingPeriod\".\"companyId\" IS NULL LIMIT 1) AS ok",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "AccountingPeriod",
+            "column": "companyId",
+            "reason": "backfillMissedRows"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.AccountingPeriod.companyId",
+    "label": "Set NOT NULL on \"AccountingPeriod\".\"companyId\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "companyId",
+        "table": "AccountingPeriod"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"companyId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AccountingPeriod",
+          "companyId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"companyId\" on \"AccountingPeriod\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"companyId\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"AccountingPeriod\" WHERE \"companyId\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "AccountingPeriod",
+            "column": "companyId",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"companyId\"",
+        "sql": "ALTER TABLE \"public\".\"AccountingPeriod\" ALTER COLUMN \"companyId\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"companyId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "AccountingPeriod",
+          "companyId",
+          "NO"
         ]
       }
     ]
