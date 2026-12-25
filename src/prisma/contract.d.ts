@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'76130eaf4e2604754766c0c9baf0d1db369aa82ec4034fef7b0486fafcea516a'>;
+  StorageHashBase<'40cc4c3f7db68d522af9f01547c6041f7d436d464c0551a74c1f62b402e9493a'>;
 export type ExecutionHash =
-  ExecutionHashBase<'74a9effdda85e6cd258a6dd582e567196f08aafb5135f42d627ea4b3b7329a9b'>;
+  ExecutionHashBase<'b03afd1ad7d00b7c9063ca6cc232b003a522636a75576b0361855ee367e4b2c1'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -2122,6 +2122,7 @@ export namespace Models {
     branch: public_Branch | null;
     costCenter: public_CostCenter | null;
     inventoryItem: public_InventoryItem | null;
+    orderAllocations: public_ApBillLineOrderAllocation[];
     receiptAllocations: public_ApBillLineReceiptAllocation[];
     taxAccount: public_ChartOfAccount | null;
     taxCode: public_TaxCode | null;
@@ -2132,10 +2133,22 @@ export namespace Models {
       | 'branch'
       | 'costCenter'
       | 'inventoryItem'
+      | 'orderAllocations'
       | 'receiptAllocations'
       | 'taxAccount'
       | 'taxCode'
       | 'uom';
+  };
+  export type public_ApBillLineOrderAllocation = {
+    apBillLineId: FieldOutputTypes['public']['ApBillLineOrderAllocation']['apBillLineId'];
+    billedQuantity: FieldOutputTypes['public']['ApBillLineOrderAllocation']['billedQuantity'];
+    createdAt: FieldOutputTypes['public']['ApBillLineOrderAllocation']['createdAt'];
+    id: FieldOutputTypes['public']['ApBillLineOrderAllocation']['id'];
+    purchaseOrderLineId: FieldOutputTypes['public']['ApBillLineOrderAllocation']['purchaseOrderLineId'];
+    unitCost: FieldOutputTypes['public']['ApBillLineOrderAllocation']['unitCost'];
+    apBillLine: public_ApBillLine;
+    purchaseOrderLine: public_PurchaseOrderLine;
+    readonly [RelationKeys]?: 'apBillLine' | 'purchaseOrderLine';
   };
   export type public_ApBillLineReceiptAllocation = {
     apBillLineId: FieldOutputTypes['public']['ApBillLineReceiptAllocation']['apBillLineId'];
@@ -3685,6 +3698,7 @@ export namespace Models {
     warehouseId: FieldOutputTypes['public']['PurchaseOrderLine']['warehouseId'];
     account: public_ChartOfAccount | null;
     amendmentLines: public_PurchaseOrderAmendmentLine[];
+    apBillOrderAllocations: public_ApBillLineOrderAllocation[];
     branch: public_Branch;
     directPurchaseLine: public_PurchaseRequisitionDirectPurchaseLine | null;
     inventoryItem: public_InventoryItem | null;
@@ -3698,6 +3712,7 @@ export namespace Models {
     readonly [RelationKeys]?:
       | 'account'
       | 'amendmentLines'
+      | 'apBillOrderAllocations'
       | 'branch'
       | 'directPurchaseLine'
       | 'inventoryItem'
@@ -4598,6 +4613,7 @@ export declare const models: {
     AccountingPeriod: Models.public_AccountingPeriod;
     ApBill: Models.public_ApBill;
     ApBillLine: Models.public_ApBillLine;
+    ApBillLineOrderAllocation: Models.public_ApBillLineOrderAllocation;
     ApBillLineReceiptAllocation: Models.public_ApBillLineReceiptAllocation;
     ApBillSource: Models.public_ApBillSource;
     AppUser: Models.public_AppUser;
@@ -10237,6 +10253,94 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Workgroup';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ap_bill_line_order_allocations: {
+              columns: {
+                readonly apBillLineId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly billedQuantity: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly purchaseOrderLineId: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly unitCost: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                {
+                  readonly columns: readonly ['apBillLineId', 'purchaseOrderLineId'];
+                  readonly name: 'abiloa_line_pol_uq';
+                },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'abiloa_po_line_idx';
+                  readonly columns: readonly ['purchaseOrderLineId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ap_bill_line_order_allocations_apBillLineId_idx_cca6da57';
+                  readonly prefix: 'ap_bill_line_order_allocations_apBillLineId_idx';
+                  readonly columns: readonly ['apBillLineId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ap_bill_line_order_allocations';
+                    readonly columns: readonly ['purchaseOrderLineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'purchase_order_lines';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ap_bill_line_order_allocations';
+                    readonly columns: readonly ['apBillLineId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ApBillLine';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -22513,6 +22617,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'WorkgroupMember';
     };
+    readonly ap_bill_line_order_allocations: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ApBillLineOrderAllocation';
+    };
     readonly ap_bill_line_receipt_allocations: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ApBillLineReceiptAllocation';
@@ -23609,6 +23717,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly orderAllocations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLineOrderAllocation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['apBillLineId'];
+                };
+              };
               readonly receiptAllocations: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -23679,6 +23798,82 @@ type ContractBase = Omit<
                 readonly taxRate: { readonly column: 'taxRate' };
                 readonly unitCost: { readonly column: 'unitCost' };
                 readonly uomId: { readonly column: 'uomId' };
+              };
+            };
+          };
+          readonly ApBillLineOrderAllocation: {
+            readonly fields: {
+              readonly apBillLineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly billedQuantity: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly purchaseOrderLineId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly unitCost: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric-bignumber@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly apBillLine: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLine';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['apBillLineId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly purchaseOrderLine: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PurchaseOrderLine';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['purchaseOrderLineId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ap_bill_line_order_allocations';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly apBillLineId: { readonly column: 'apBillLineId' };
+                readonly billedQuantity: { readonly column: 'billedQuantity' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly purchaseOrderLineId: { readonly column: 'purchaseOrderLineId' };
+                readonly unitCost: { readonly column: 'unitCost' };
               };
             };
           };
@@ -33680,6 +33875,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['purchaseOrderLineId'];
                 };
               };
+              readonly apBillOrderAllocations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ApBillLineOrderAllocation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['purchaseOrderLineId'];
+                };
+              };
               readonly branch: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -41570,6 +41776,26 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'WorkgroupMember';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ap_bill_line_order_allocations';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ap_bill_line_order_allocations';
             readonly field: 'id';
             readonly namespace: 'public';
           };

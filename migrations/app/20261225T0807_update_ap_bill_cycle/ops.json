@@ -1,0 +1,301 @@
+[
+  {
+    "id": "table.ap_bill_line_order_allocations",
+    "label": "Create table \"ap_bill_line_order_allocations\"",
+    "summary": "Creates table \"ap_bill_line_order_allocations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ap_bill_line_order_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ap_bill_line_order_allocations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_line_order_allocations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ap_bill_line_order_allocations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ap_bill_line_order_allocations\"",
+        "sql": "CREATE TABLE \"public\".\"ap_bill_line_order_allocations\" (\n  \"apBillLineId\" uuid NOT NULL,\n  \"billedQuantity\" numeric NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"purchaseOrderLineId\" uuid NOT NULL,\n  \"unitCost\" numeric NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ap_bill_line_order_allocations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_line_order_allocations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ap_bill_line_order_allocations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.ap_bill_line_order_allocations.abiloa_line_pol_uq",
+    "label": "Add unique constraint on \"ap_bill_line_order_allocations\" (apBillLineId, purchaseOrderLineId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "abiloa_line_pol_uq",
+        "table": "ap_bill_line_order_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"abiloa_line_pol_uq\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "abiloa_line_pol_uq",
+          "public",
+          "\"public\".\"ap_bill_line_order_allocations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"abiloa_line_pol_uq\" on \"ap_bill_line_order_allocations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"abiloa_line_pol_uq\"",
+        "sql": "ALTER TABLE \"public\".\"ap_bill_line_order_allocations\" ADD CONSTRAINT \"abiloa_line_pol_uq\" UNIQUE (\"apBillLineId\", \"purchaseOrderLineId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"abiloa_line_pol_uq\" exists on (apBillLineId, purchaseOrderLineId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "abiloa_line_pol_uq",
+          "public",
+          "\"public\".\"ap_bill_line_order_allocations\"",
+          "u",
+          "[\"apBillLineId\",\"purchaseOrderLineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ap_bill_line_order_allocations.abiloa_po_line_idx",
+    "label": "Create index \"abiloa_po_line_idx\" on \"ap_bill_line_order_allocations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "abiloa_po_line_idx",
+        "table": "ap_bill_line_order_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"abiloa_po_line_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"abiloa_po_line_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"abiloa_po_line_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"abiloa_po_line_idx\"",
+        "sql": "CREATE INDEX \"abiloa_po_line_idx\" ON \"public\".\"ap_bill_line_order_allocations\" (\"purchaseOrderLineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"abiloa_po_line_idx\" exists on \"ap_bill_line_order_allocations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"abiloa_po_line_idx\"",
+          "i",
+          "I",
+          "\"public\".\"ap_bill_line_order_allocations\"",
+          "btree",
+          "[\"purchaseOrderLineId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ap_bill_line_order_allocations.ap_bill_line_order_allocations_apBillLineId_idx_cca6da57",
+    "label": "Create index \"ap_bill_line_order_allocations_apBillLineId_idx_cca6da57\" on \"ap_bill_line_order_allocations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ap_bill_line_order_allocations_apBillLineId_idx_cca6da57",
+        "table": "ap_bill_line_order_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ap_bill_line_order_allocations_apBillLineId_idx_cca6da57\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_line_order_allocations_apBillLineId_idx_cca6da57\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ap_bill_line_order_allocations_apBillLineId_idx_cca6da57\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ap_bill_line_order_allocations_apBillLineId_idx_cca6da57\"",
+        "sql": "CREATE INDEX \"ap_bill_line_order_allocations_apBillLineId_idx_cca6da57\" ON \"public\".\"ap_bill_line_order_allocations\" (\"apBillLineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ap_bill_line_order_allocations_apBillLineId_idx_cca6da57\" exists on \"ap_bill_line_order_allocations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_line_order_allocations_apBillLineId_idx_cca6da57\"",
+          "i",
+          "I",
+          "\"public\".\"ap_bill_line_order_allocations\"",
+          "btree",
+          "[\"apBillLineId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ap_bill_line_order_allocations.ap_bill_line_order_allocations_purchaseOrderLineId_fkey",
+    "label": "Add foreign key \"ap_bill_line_order_allocations_purchaseOrderLineId_fkey\" on \"ap_bill_line_order_allocations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ap_bill_line_order_allocations_purchaseOrderLineId_fkey",
+        "table": "ap_bill_line_order_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ap_bill_line_order_allocations_purchaseOrderLineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ap_bill_line_order_allocations_purchaseOrderLineId_fkey",
+          "public",
+          "\"public\".\"ap_bill_line_order_allocations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ap_bill_line_order_allocations_purchaseOrderLineId_fkey\" on \"ap_bill_line_order_allocations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ap_bill_line_order_allocations_purchaseOrderLineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ap_bill_line_order_allocations\"\nADD CONSTRAINT \"ap_bill_line_order_allocations_purchaseOrderLineId_fkey\"\nFOREIGN KEY (\"purchaseOrderLineId\")\nREFERENCES \"public\".\"purchase_order_lines\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ap_bill_line_order_allocations_purchaseOrderLineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ap_bill_line_order_allocations_purchaseOrderLineId_fkey",
+          "public",
+          "\"public\".\"ap_bill_line_order_allocations\"",
+          "f",
+          "[\"purchaseOrderLineId\"]",
+          "\"public\".\"purchase_order_lines\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ap_bill_line_order_allocations.ap_bill_line_order_allocations_apBillLineId_fkey",
+    "label": "Add foreign key \"ap_bill_line_order_allocations_apBillLineId_fkey\" on \"ap_bill_line_order_allocations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ap_bill_line_order_allocations_apBillLineId_fkey",
+        "table": "ap_bill_line_order_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ap_bill_line_order_allocations_apBillLineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ap_bill_line_order_allocations_apBillLineId_fkey",
+          "public",
+          "\"public\".\"ap_bill_line_order_allocations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ap_bill_line_order_allocations_apBillLineId_fkey\" on \"ap_bill_line_order_allocations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ap_bill_line_order_allocations_apBillLineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ap_bill_line_order_allocations\"\nADD CONSTRAINT \"ap_bill_line_order_allocations_apBillLineId_fkey\"\nFOREIGN KEY (\"apBillLineId\")\nREFERENCES \"public\".\"ApBillLine\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ap_bill_line_order_allocations_apBillLineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ap_bill_line_order_allocations_apBillLineId_fkey",
+          "public",
+          "\"public\".\"ap_bill_line_order_allocations\"",
+          "f",
+          "[\"apBillLineId\"]",
+          "\"public\".\"ApBillLine\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -144,6 +144,10 @@
       "model": "WorkgroupMember",
       "namespace": "public"
     },
+    "ap_bill_line_order_allocations": {
+      "model": "ApBillLineOrderAllocation",
+      "namespace": "public"
+    },
     "ap_bill_line_receipt_allocations": {
       "model": "ApBillLineReceiptAllocation",
       "namespace": "public"
@@ -3379,6 +3383,21 @@
                   "namespace": "public"
                 }
               },
+              "orderAllocations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "apBillLineId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillLineOrderAllocation",
+                  "namespace": "public"
+                }
+              },
               "receiptAllocations": {
                 "cardinality": "1:N",
                 "on": {
@@ -3502,6 +3521,113 @@
               },
               "namespaceId": "public",
               "table": "ApBillLine"
+            }
+          },
+          "ApBillLineOrderAllocation": {
+            "fields": {
+              "apBillLineId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "billedQuantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "purchaseOrderLineId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "unitCost": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "apBillLine": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "apBillLineId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillLine",
+                  "namespace": "public"
+                }
+              },
+              "purchaseOrderLine": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "purchaseOrderLineId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseOrderLine",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "apBillLineId": {
+                  "column": "apBillLineId"
+                },
+                "billedQuantity": {
+                  "column": "billedQuantity"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "purchaseOrderLineId": {
+                  "column": "purchaseOrderLineId"
+                },
+                "unitCost": {
+                  "column": "unitCost"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ap_bill_line_order_allocations"
             }
           },
           "ApBillLineReceiptAllocation": {
@@ -18766,6 +18892,21 @@
                 },
                 "to": {
                   "model": "PurchaseOrderAmendmentLine",
+                  "namespace": "public"
+                }
+              },
+              "apBillOrderAllocations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "purchaseOrderLineId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillLineOrderAllocation",
                   "namespace": "public"
                 }
               },
@@ -34845,6 +34986,118 @@
                 }
               ]
             },
+            "ap_bill_line_order_allocations": {
+              "columns": {
+                "apBillLineId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "billedQuantity": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "purchaseOrderLineId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "unitCost": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "abiloa_po_line_idx"
+                  },
+                  "source": {
+                    "columns": [
+                      "purchaseOrderLineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ap_bill_line_order_allocations"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_order_lines"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ap_bill_line_order_allocations_apBillLineId_idx_cca6da57"
+                  },
+                  "source": {
+                    "columns": [
+                      "apBillLineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ap_bill_line_order_allocations"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApBillLine"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "purchaseOrderLineId"
+                  ],
+                  "name": "abiloa_po_line_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "apBillLineId"
+                  ],
+                  "name": "ap_bill_line_order_allocations_apBillLineId_idx_cca6da57",
+                  "prefix": "ap_bill_line_order_allocations_apBillLineId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "apBillLineId",
+                    "purchaseOrderLineId"
+                  ],
+                  "name": "abiloa_line_pol_uq"
+                }
+              ]
+            },
             "ap_bill_line_receipt_allocations": {
               "columns": {
                 "apBillLineId": {
@@ -50470,10 +50723,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "76130eaf4e2604754766c0c9baf0d1db369aa82ec4034fef7b0486fafcea516a"
+    "storageHash": "40cc4c3f7db68d522af9f01547c6041f7d436d464c0551a74c1f62b402e9493a"
   },
   "execution": {
-    "executionHash": "74a9effdda85e6cd258a6dd582e567196f08aafb5135f42d627ea4b3b7329a9b",
+    "executionHash": "b03afd1ad7d00b7c9063ca6cc232b003a522636a75576b0361855ee367e4b2c1",
     "mutations": {
       "defaults": [
         {
@@ -51564,6 +51817,31 @@
           },
           "ref": {
             "entry": "WorkgroupMember",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ap_bill_line_order_allocations",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ap_bill_line_order_allocations",
             "field": "id",
             "namespace": "public"
           }

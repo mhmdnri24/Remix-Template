@@ -1940,6 +1940,8 @@ model ApBillLine {
   costCenter      CostCenter?                     @relation(fields: [costCenterId], references: [id])
 
   receiptAllocations ApBillLineReceiptAllocation[]
+  orderAllocations ApBillLineOrderAllocation[]
+  
 
   createdAt       DateTime                        @default(now()) @onCreate(now())
 
@@ -2849,6 +2851,9 @@ model PurchaseOrderLine {
   receiptLines         PurchaseReceiptLine[]
   
   amendmentLines       PurchaseOrderAmendmentLine[]
+  apBillOrderAllocations ApBillLineOrderAllocation[]
+
+  
 
   createdAt            DateTime                               @default(now()) @onCreate(now())
   updatedAt            temporal.UpdatedAt
@@ -4048,4 +4053,23 @@ model StockOpnameLine {
 
   @@unique([stockOpnameId, lineNumber], map: "sopl_opn_line_uq")
   @@map("stock_opname_lines")
+}
+
+// Alokasi kuantitas invoice langsung ke PO line (khusus NON_STOCK / SERVICE tanpa Purchase Receipt).
+model ApBillLineOrderAllocation {
+  id                  Uuid                 @id @onCreate(uuid())
+  apBillLineId        Uuid
+  purchaseOrderLineId Uuid
+
+  billedQuantity      Decimal(as: bigNumber)
+  unitCost            Decimal(as: bigNumber)
+
+  apBillLine          ApBillLine           @relation(fields: [apBillLineId], references: [id])
+  purchaseOrderLine   PurchaseOrderLine    @relation(fields: [purchaseOrderLineId], references: [id])
+
+  createdAt           DateTime             @default(now()) @onCreate(now())
+
+  @@unique([apBillLineId, purchaseOrderLineId], map: "abiloa_line_pol_uq")
+  @@index([purchaseOrderLineId], map: "abiloa_po_line_idx")
+  @@map("ap_bill_line_order_allocations")
 }
