@@ -2,7 +2,7 @@ import { BigNumber } from "bignumber.js";
 import { db } from "../../../../src/prisma/db";
 import { PurchaseRequestError } from "../../../.server/procurement/errors";
 import type { VendorInvoiceInput } from "./vendor-invoice.schema";
-import { syncProcurementProgressForReceiptLines } from "~/.server/procurement/procurement-progress.server";
+import { evaluatePurchaseOrderClosure, syncProcurementProgressForReceiptLines } from "~/.server/procurement/procurement-progress.server";
 
 export { PurchaseRequestError };
 
@@ -608,8 +608,14 @@ export async function postVendorInvoice(
       postedById: actorUserId,
     });
 
-    const receiptLineIds = await collectBillReceiptLineIds(q, id);
+const receiptLineIds = await collectBillReceiptLineIds(q, id);
 const progress = await syncProcurementProgressForReceiptLines(tx, companyId, receiptLineIds);
+const poClosures = await evaluatePurchaseOrderClosure(tx, companyId, progress, {
+  actorUserId,
+  sourceEvent: "AP_BILL_POSTED",
+});
+
+console.log(poClosures,' AP_BILL_POSTED')
 
     await q.AuditLog.create({
       userId: actorUserId,
@@ -689,6 +695,12 @@ export async function voidVendorInvoice(
 
     const receiptLineIds = await collectBillReceiptLineIds(q, id);
 const progress = await syncProcurementProgressForReceiptLines(tx, companyId, receiptLineIds);
+const poClosures = await evaluatePurchaseOrderClosure(tx, companyId, progress, {
+  actorUserId,
+  sourceEvent: "AP_BILL_VOIDED",
+});
+
+console.log(poClosures,' AP_BILL_VOIDED')
 
     await q.AuditLog.create({
       userId: actorUserId,
