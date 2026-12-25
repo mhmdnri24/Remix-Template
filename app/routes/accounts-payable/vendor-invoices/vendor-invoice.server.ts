@@ -27,6 +27,25 @@ const DIRECT_BILLABLE_PO_STATUSES = new Set([
   "CLOSED",
 ]);
 
+function resolveLineRequiresReceipt(
+  pol: { inventoryItemId?: string | null; requiresReceipt?: boolean | null },
+  itemMap: Map<string, { itemClassId: string; itemTypeOverride?: string | null; requiresReceiptOverride?: boolean | null }>,
+  classMap: Map<string, { itemType?: string | null; requiresReceiptByDefault?: boolean | null }>,
+): boolean {
+  if (typeof pol.requiresReceipt === "boolean") return pol.requiresReceipt;
+  if (!pol.inventoryItemId) return false;
+  const item = itemMap.get(pol.inventoryItemId);
+  if (!item) return false;
+  if (typeof item.requiresReceiptOverride === "boolean") {
+    return item.requiresReceiptOverride;
+  }
+  const cls = classMap.get(item.itemClassId);
+  if (typeof cls?.requiresReceiptByDefault === "boolean") {
+    return cls.requiresReceiptByDefault;
+  }
+  return (item.itemTypeOverride ?? cls?.itemType) === "STOCK";
+}
+
 async function collectBillAllocations(q: typeof db.orm.public, apBillId: string) {
   const lines = await q.ApBillLine.where({ apBillId }).all();
   const receiptLineIds: string[] = [];
@@ -233,15 +252,11 @@ export async function loadEligibleDirectOrderLines(
   const itemMap = new Map(allItems.map((it) => [it.id, it]));
   const classMap = new Map(allClasses.map((ic) => [ic.id, ic]));
 
-  const nonStockPoLines = poLines.filter((pol) => {
+  const directBillableLines = poLines.filter((pol) => {
     if (pol.status === "CANCELLED") return false;
-    if (!pol.inventoryItemId) return true;
-    const item = itemMap.get(pol.inventoryItemId);
-    if (!item) return true;
-    const effectiveType = item.itemTypeOverride ?? classMap.get(item.itemClassId)?.itemType;
-    return effectiveType !== "STOCK";
+    return !resolveLineRequiresReceipt(pol, itemMap, classMap);
   });
-  if (!nonStockPoLines.length) return [];
+  if (!directBillableLines.length) return [];
 
   const lockingBillIds = new Set(
     allBills
@@ -259,7 +274,7 @@ export async function loadEligibleDirectOrderLines(
     billedByOrderLine.set(alloc.purchaseOrderLineId, prev.plus(String(alloc.billedQuantity)));
   }
 
-  return nonStockPoLines
+  return directBillableLines
     .map((pol) => {
       const po = poMap.get(pol.purchaseOrderId)!;
       const ordered = new BigNumber(String(pol.quantity));
@@ -354,7 +369,6 @@ async function lockAndValidateAllocations(
     new Set(orderAllocs.map((a) => a.purchaseOrderLineId)),
   );
 
-  // Validasi header sources
   for (const s of input.sources) {
     if (s.sourceType === "PURCHASE_ORDER" && s.purchaseOrderId) {
       const po = await q.PurchaseOrder.where({ id: s.purchaseOrderId, companyId }).first();
@@ -379,7 +393,6 @@ async function lockAndValidateAllocations(
     }
   }
 
-  // 1. Validasi & lock Stock Receipt Allocations
   if (uniqueReceiptLineIds.length) {
     const receiptLines = await q.PurchaseReceiptLine.where((rl) =>
       rl.id.in(uniqueReceiptLineIds),
@@ -444,7 +457,6 @@ async function lockAndValidateAllocations(
     }
   }
 
-  // 2. Validasi & lock Non-Stock Direct PO Allocations
   if (uniqueOrderLineIds.length) {
     const orderLines = await q.PurchaseOrderLine.where((pol) =>
       pol.id.in(uniqueOrderLineIds),
@@ -533,16 +545,10 @@ async function lockAndValidateAllocations(
         );
       }
 
-      if (pol.inventoryItemId) {
-        const item = itemMap.get(pol.inventoryItemId);
-        const effectiveType = item
-          ? (item.itemTypeOverride ?? classMap.get(item.itemClassId)?.itemType)
-          : "NON_STOCK";
-        if (effectiveType === "STOCK") {
-          throw new PurchaseRequestError(
-            "Item STOCK wajib ditagih melalui Purchase Receipt, bukan Direct PO.",
-          );
-        }
+      if (resolveLineRequiresReceipt(pol, itemMap, classMap)) {
+        throw new PurchaseRequestError(
+          "Baris PO ini mewajibkan Receipt (requiresReceipt=true) dan harus ditagih melalui Purchase Receipt.",
+        );
       }
 
       if (poLinesWithReceipts.has(pol.id)) {

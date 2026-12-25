@@ -31,6 +31,7 @@ export interface PurchaseOrderLineProgress {
   purchaseOrderLineId: string;
   purchaseOrderId: string;
   lineKind: LineKind;
+  requiresReceipt: boolean;
   orderedQuantity: string;
   receivedQuantity: string;
   returnedQuantity: string;
@@ -48,6 +49,7 @@ export interface PurchaseOrderLineProgress {
 export interface PurchaseOrderProgressSummary {
   purchaseOrderId: string;
   hasStockLines: boolean;
+  hasReceiptLines: boolean;
   orderedQuantity: string;
   receivedQuantity: string;
   returnedQuantity: string;
@@ -113,7 +115,6 @@ export async function calculateProcurementProgress(
     };
   }
 
-  // 1. Expand PO lines dari receipt lines maupun seed order lines
   const seedReceiptLines = initialReceiptLineIds.length
     ? await q.PurchaseReceiptLine.where((rl) => rl.id.in(initialReceiptLineIds)).all()
     : [];
@@ -131,7 +132,6 @@ export async function calculateProcurementProgress(
 
   const purchaseOrderIds = Array.from(new Set(seedPoLines.map((pol) => pol.purchaseOrderId)));
 
-  // Expand ke seluruh baris PO pada PO yang terdampak agar evaluasi auto-close PO campuran akurat
   const allPoLines = purchaseOrderIds.length
     ? await q.PurchaseOrderLine.where((l) => l.purchaseOrderId.in(purchaseOrderIds)).all()
     : seedPoLines;
@@ -198,19 +198,32 @@ export async function calculateProcurementProgress(
     return effectiveType === "STOCK" ? "STOCK" : "NON_STOCK";
   };
 
-  // Return POSTED per receipt line
+  const resolveRequiresReceipt = (
+    pol: (typeof allPoLines)[number],
+    lineKind: LineKind,
+  ): boolean => {
+    if (typeof pol.requiresReceipt === "boolean") return pol.requiresReceipt;
+    if (pol.inventoryItemId) {
+      const item = itemMap.get(pol.inventoryItemId);
+      if (item && typeof item.requiresReceiptOverride === "boolean") {
+        return item.requiresReceiptOverride;
+      }
+      const cls = item ? classMap.get(item.itemClassId) : undefined;
+      if (cls && typeof cls.requiresReceiptByDefault === "boolean") {
+        return cls.requiresReceiptByDefault;
+      }
+    }
+    return lineKind === "STOCK";
+  };
+
   const returnedByReceiptLine = new Map<string, BigNumber>();
   for (const rtl of returnLines) {
     const rt = returnMap.get(rtl.purchaseReturnId);
     if (!rt || !VALID_RETURN_STATUSES.has(rt.status)) continue;
     const prev = returnedByReceiptLine.get(rtl.purchaseReceiptLineId) ?? new BigNumber(0);
-    returnedByReceiptLine.set(
-      rtl.purchaseReceiptLineId,
-      prev.plus(String(rtl.quantity)),
-    );
+    returnedByReceiptLine.set(rtl.purchaseReceiptLineId, prev.plus(String(rtl.quantity)));
   }
 
-  // Active billed quantity per receipt line (Stock)
   const billedByReceiptLine = new Map<string, BigNumber>();
   for (const a of receiptAllocs) {
     const billId = billLineToBillId.get(a.apBillLineId);
@@ -221,7 +234,6 @@ export async function calculateProcurementProgress(
     billedByReceiptLine.set(a.purchaseReceiptLineId, prev.plus(String(a.billedQuantity)));
   }
 
-  // Active billed quantity per PO line (Non-Stock / Service direct PO)
   const billedByOrderLine = new Map<string, BigNumber>();
   for (const a of orderAllocs) {
     const billId = billLineToBillId.get(a.apBillLineId);
@@ -261,6 +273,7 @@ export async function calculateProcurementProgress(
 
   const poLineSummaries: PurchaseOrderLineProgress[] = allPoLines.map((pol) => {
     const lineKind = resolveLineKind(pol.inventoryItemId ?? null);
+    const requiresReceipt = resolveRequiresReceipt(pol, lineKind);
     const ordered = new BigNumber(String(pol.quantity));
 
     const relatedRls = allReceiptLines.filter((rl) => rl.purchaseOrderLineId === pol.id);
@@ -279,7 +292,7 @@ export async function calculateProcurementProgress(
     const orderBilled = billedByOrderLine.get(pol.id) ?? new BigNumber(0);
     const isCancelledLine = pol.status === "CANCELLED";
 
-    if (lineKind === "STOCK") {
+    if (requiresReceipt) {
       const unbilled = BigNumber.max(new BigNumber(0), received.minus(receiptBilled));
       const receivingState = toProgressState(received, ordered);
       const billingState = toBillingState(receiptBilled, ordered);
@@ -291,6 +304,7 @@ export async function calculateProcurementProgress(
         purchaseOrderLineId: pol.id,
         purchaseOrderId: pol.purchaseOrderId,
         lineKind,
+        requiresReceipt,
         orderedQuantity: ordered.toString(),
         receivedQuantity: received.toString(),
         returnedQuantity: returned.toString(),
@@ -306,7 +320,6 @@ export async function calculateProcurementProgress(
       };
     }
 
-    // NON_STOCK / SERVICE: receiving N/A, billing dihitung dari ApBillLineOrderAllocation
     const billingState = toBillingState(orderBilled, ordered);
     const isComplete = isCancelledLine || (ordered.gt(0) && orderBilled.gte(ordered));
 
@@ -314,6 +327,7 @@ export async function calculateProcurementProgress(
       purchaseOrderLineId: pol.id,
       purchaseOrderId: pol.purchaseOrderId,
       lineKind,
+      requiresReceipt,
       orderedQuantity: ordered.toString(),
       receivedQuantity: "0",
       returnedQuantity: "0",
@@ -332,30 +346,32 @@ export async function calculateProcurementProgress(
   const orderSummaries: PurchaseOrderProgressSummary[] = purchaseOrderIds.map((poId) => {
     const lines = poLineSummaries.filter((l) => l.purchaseOrderId === poId);
     const stockLines = lines.filter((l) => l.lineKind === "STOCK");
+    const receiptLinesForPo = lines.filter((l) => l.requiresReceipt);
     const hasStockLines = stockLines.length > 0;
+    const hasReceiptLines = receiptLinesForPo.length > 0;
 
     const ordered = lines.reduce((acc, l) => acc.plus(l.orderedQuantity), new BigNumber(0));
-    const received = stockLines.reduce(
+    const received = receiptLinesForPo.reduce(
       (acc, l) => acc.plus(l.receivedQuantity),
       new BigNumber(0),
     );
-    const returned = stockLines.reduce(
+    const returned = receiptLinesForPo.reduce(
       (acc, l) => acc.plus(l.returnedQuantity),
       new BigNumber(0),
     );
     const billed = lines.reduce((acc, l) => acc.plus(l.billedQuantity), new BigNumber(0));
-    const unbilled = stockLines.reduce(
+    const unbilled = receiptLinesForPo.reduce(
       (acc, l) => acc.plus(l.unbilledReceivedQuantity),
       new BigNumber(0),
     );
 
-    const stockOrdered = stockLines.reduce(
+    const receiptOrdered = receiptLinesForPo.reduce(
       (acc, l) => acc.plus(l.orderedQuantity),
       new BigNumber(0),
     );
 
-    const receivingState: ProgressState = hasStockLines
-      ? toProgressState(received, stockOrdered)
+    const receivingState: ProgressState = hasReceiptLines
+      ? toProgressState(received, receiptOrdered)
       : "NONE";
     const billingState = toBillingState(billed, ordered);
     const allLinesComplete = lines.length > 0 && lines.every((l) => l.isComplete);
@@ -363,12 +379,13 @@ export async function calculateProcurementProgress(
     return {
       purchaseOrderId: poId,
       hasStockLines,
+      hasReceiptLines,
       orderedQuantity: ordered.toString(),
       receivedQuantity: received.toString(),
       returnedQuantity: returned.toString(),
       billedQuantity: billed.toString(),
       unbilledReceivedQuantity: unbilled.toString(),
-      receivingProgressPct: hasStockLines ? toPct(received, stockOrdered).toString() : "0",
+      receivingProgressPct: hasReceiptLines ? toPct(received, receiptOrdered).toString() : "0",
       billingProgressPct: toPct(billed, ordered).toString(),
       receivingState,
       billingState,
@@ -414,7 +431,6 @@ export async function syncProcurementProgressForAllocations(
   return calculateProcurementProgress(tx, companyId, sortedReceiptIds, sortedOrderLineIds);
 }
 
-// Alias kompatibilitas pemanggil lama
 export async function syncProcurementProgressForReceiptLines(
   tx: { orm: typeof db.orm },
   companyId: string,
@@ -463,14 +479,29 @@ export async function evaluatePurchaseOrderClosure(
       continue;
     }
 
+    const closureMode = po.closureMode ?? "AUTOMATIC";
+    if (closureMode !== "AUTOMATIC") {
+      results.push({
+        purchaseOrderId: po.id,
+        previousStatus: po.status,
+        nextStatus: po.status,
+        changed: false,
+        reason: "PO menggunakan closureMode MANUAL",
+      });
+      continue;
+    }
+
     if (
       opts.sourceEvent === "AP_BILL_POSTED" &&
       BILLABLE_PO_STATUSES.has(po.status) &&
       po.status !== "CLOSED" &&
       summary.allLinesComplete
     ) {
+      const now = new Date();
       await q.PurchaseOrder.where({ id: po.id, companyId }).updateFirst({
         status: "CLOSED",
+        closedAt: now,
+        closedById: opts.actorUserId,
       });
       await q.AuditLog.create({
         userId: opts.actorUserId,
@@ -478,11 +509,13 @@ export async function evaluatePurchaseOrderClosure(
         module: "PROCUREMENT",
         entityName: "PurchaseOrder",
         entityId: po.id,
-        description: `Auto-close PO ${po.orderNumber} setelah AP Bill POSTED (semua baris selesai sesuai jenisnya)`,
+        description: `Auto-close PO ${po.orderNumber} setelah AP Bill POSTED`,
         oldValues: { status: po.status },
         newValues: {
           status: "CLOSED",
-          hasStockLines: summary.hasStockLines,
+          closedAt: now.toISOString(),
+          closedById: opts.actorUserId,
+          hasReceiptLines: summary.hasReceiptLines,
           receivingProgressPct: summary.receivingProgressPct,
           billingProgressPct: summary.billingProgressPct,
         },
@@ -503,12 +536,14 @@ export async function evaluatePurchaseOrderClosure(
       !summary.allLinesComplete
     ) {
       const reopenStatus =
-        summary.hasStockLines && summary.receivingState === "COMPLETED"
+        summary.hasReceiptLines && summary.receivingState === "COMPLETED"
           ? "RECEIVED"
           : "APPROVED";
 
       await q.PurchaseOrder.where({ id: po.id, companyId }).updateFirst({
         status: reopenStatus,
+        closedAt: null,
+        closedById: null,
       });
       await q.AuditLog.create({
         userId: opts.actorUserId,
@@ -520,7 +555,9 @@ export async function evaluatePurchaseOrderClosure(
         oldValues: { status: po.status },
         newValues: {
           status: reopenStatus,
-          hasStockLines: summary.hasStockLines,
+          closedAt: null,
+          closedById: null,
+          hasReceiptLines: summary.hasReceiptLines,
           receivingProgressPct: summary.receivingProgressPct,
           billingProgressPct: summary.billingProgressPct,
         },
