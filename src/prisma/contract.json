@@ -1594,6 +1594,19 @@
               }
             ]
           },
+          "PurchaseOrderClosureMode": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "AUTOMATIC",
+                "value": "AUTOMATIC"
+              },
+              {
+                "name": "MANUAL",
+                "value": "MANUAL"
+              }
+            ]
+          },
           "PurchaseOrderStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -12999,6 +13012,13 @@
                   }
                 }
               },
+              "requiresReceiptOverride": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "trackingMethodOverride": {
                 "nullable": true,
                 "type": {
@@ -13327,6 +13347,9 @@
                 },
                 "manufacturer": {
                   "column": "manufacturer"
+                },
+                "requiresReceiptOverride": {
+                  "column": "requiresReceiptOverride"
                 },
                 "trackingMethodOverride": {
                   "column": "trackingMethodOverride"
@@ -15634,6 +15657,13 @@
                   "plane": "domain"
                 }
               },
+              "requiresReceiptByDefault": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "trackingMethod": {
                 "nullable": false,
                 "type": {
@@ -15746,6 +15776,9 @@
                 },
                 "itemType": {
                   "column": "itemType"
+                },
+                "requiresReceiptByDefault": {
+                  "column": "requiresReceiptByDefault"
                 },
                 "trackingMethod": {
                   "column": "trackingMethod"
@@ -17776,6 +17809,36 @@
                   "kind": "scalar"
                 }
               },
+              "closedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "closedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "closureMode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PurchaseOrderClosureMode",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "companyId": {
                 "nullable": false,
                 "type": {
@@ -18195,6 +18258,15 @@
                 },
                 "buyerId": {
                   "column": "buyerId"
+                },
+                "closedAt": {
+                  "column": "closedAt"
+                },
+                "closedById": {
+                  "column": "closedById"
+                },
+                "closureMode": {
+                  "column": "closureMode"
                 },
                 "companyId": {
                   "column": "companyId"
@@ -18783,6 +18855,13 @@
                   "kind": "scalar"
                 }
               },
+              "requiresReceipt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "requisitionLineId": {
                 "nullable": true,
                 "type": {
@@ -19118,6 +19197,9 @@
                 },
                 "requiredDate": {
                   "column": "requiredDate"
+                },
+                "requiresReceipt": {
+                  "column": "requiresReceipt"
                 },
                 "requisitionLineId": {
                   "column": "requisitionLineId"
@@ -38501,6 +38583,11 @@
                     "length": 150
                   }
                 },
+                "requiresReceiptOverride": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": true
+                },
                 "trackingMethodOverride": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -41084,6 +41171,11 @@
                     "plane": "storage"
                   }
                 },
+                "requiresReceiptByDefault": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "nullable": true
+                },
                 "trackingMethod": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -42301,6 +42393,15 @@
                   "dataType": "pg/date",
                   "nullable": true
                 },
+                "requiresReceipt": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "requisitionLineId": {
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
@@ -42666,6 +42767,11 @@
             "purchase_orders": {
               "checks": [
                 {
+                  "expression": "\"closureMode\" IN ('AUTOMATIC', 'MANUAL')",
+                  "name": "purchase_orders_closureMode_check_afac599f",
+                  "prefix": "purchase_orders_closureMode_check"
+                },
+                {
                   "expression": "\"status\" IN ('DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'PARTIALLY_RECEIVED', 'RECEIVED', 'CLOSED', 'CANCELLED')",
                   "name": "purchase_orders_status_check_e49100e9",
                   "prefix": "purchase_orders_status_check"
@@ -42681,6 +42787,30 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": true
+                },
+                "closedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "closedById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "closureMode": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PurchaseOrderClosureMode",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
                 },
                 "companyId": {
                   "codecId": "pg/uuid@1",
@@ -50483,6 +50613,13 @@
                 "CANCELLED"
               ]
             },
+            "PurchaseOrderClosureMode": {
+              "kind": "valueSet",
+              "values": [
+                "AUTOMATIC",
+                "MANUAL"
+              ]
+            },
             "PurchaseOrderStatus": {
               "kind": "valueSet",
               "values": [
@@ -50723,7 +50860,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "40cc4c3f7db68d522af9f01547c6041f7d436d464c0551a74c1f62b402e9493a"
+    "storageHash": "415ee586259eead84641b4e5cffabdfef561269d5853e211f4514e7df01d280b"
   },
   "execution": {
     "executionHash": "b03afd1ad7d00b7c9063ca6cc232b003a522636a75576b0361855ee367e4b2c1",

@@ -1,0 +1,419 @@
+[
+  {
+    "id": "column.public.inventory_items.requiresReceiptOverride",
+    "label": "Add column \"requiresReceiptOverride\" to \"inventory_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "requiresReceiptOverride",
+        "table": "inventory_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"requiresReceiptOverride\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_items",
+          "requiresReceiptOverride"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"requiresReceiptOverride\" on \"inventory_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"requiresReceiptOverride\"",
+        "sql": "ALTER TABLE \"public\".\"inventory_items\" ADD COLUMN \"requiresReceiptOverride\" bool"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"requiresReceiptOverride\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_items",
+          "requiresReceiptOverride"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"requiresReceiptOverride\" on \"inventory_items\""
+        }
+      },
+      {
+        "description": "verify column \"requiresReceiptOverride\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "inventory_items",
+          "requiresReceiptOverride",
+          "boolean"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.item_classes.requiresReceiptByDefault",
+    "label": "Add column \"requiresReceiptByDefault\" to \"item_classes\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "requiresReceiptByDefault",
+        "table": "item_classes"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"requiresReceiptByDefault\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "item_classes",
+          "requiresReceiptByDefault"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"requiresReceiptByDefault\" on \"item_classes\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"requiresReceiptByDefault\"",
+        "sql": "ALTER TABLE \"public\".\"item_classes\" ADD COLUMN \"requiresReceiptByDefault\" bool"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"requiresReceiptByDefault\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "item_classes",
+          "requiresReceiptByDefault"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"requiresReceiptByDefault\" on \"item_classes\""
+        }
+      },
+      {
+        "description": "verify column \"requiresReceiptByDefault\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "item_classes",
+          "requiresReceiptByDefault",
+          "boolean"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_order_lines.requiresReceipt",
+    "label": "Add column \"requiresReceipt\" to \"purchase_order_lines\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "requiresReceipt",
+        "table": "purchase_order_lines"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"requiresReceipt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "requiresReceipt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"requiresReceipt\" on \"purchase_order_lines\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"requiresReceipt\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_order_lines\" ADD COLUMN \"requiresReceipt\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"requiresReceipt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "requiresReceipt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"requiresReceipt\" on \"purchase_order_lines\""
+        }
+      },
+      {
+        "description": "verify column \"requiresReceipt\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "requiresReceipt",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"requiresReceipt\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_order_lines",
+          "requiresReceipt",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_orders.closedAt",
+    "label": "Add column \"closedAt\" to \"purchase_orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "closedAt",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"closedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "closedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"closedAt\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"closedAt\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" ADD COLUMN \"closedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"closedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "closedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"closedAt\" on \"purchase_orders\""
+        }
+      },
+      {
+        "description": "verify column \"closedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "closedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_orders.closedById",
+    "label": "Add column \"closedById\" to \"purchase_orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "closedById",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"closedById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "closedById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"closedById\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"closedById\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" ADD COLUMN \"closedById\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"closedById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "closedById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"closedById\" on \"purchase_orders\""
+        }
+      },
+      {
+        "description": "verify column \"closedById\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "closedById",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.purchase_orders.closureMode",
+    "label": "Add column \"closureMode\" to \"purchase_orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "closureMode",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"closureMode\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "closureMode"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"closureMode\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"closureMode\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" ADD COLUMN \"closureMode\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"closureMode\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "closureMode"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"closureMode\" on \"purchase_orders\""
+        }
+      },
+      {
+        "description": "verify column \"closureMode\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "purchase_orders",
+          "closureMode",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.purchase_orders.purchase_orders_closureMode_check_afac599f",
+    "label": "Add check constraint \"purchase_orders_closureMode_check_afac599f\" on \"purchase_orders\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "purchase_orders_closureMode_check_afac599f",
+        "table": "purchase_orders"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"purchase_orders_closureMode_check_afac599f\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "purchase_orders_closureMode_check_afac599f",
+          "public",
+          "\"public\".\"purchase_orders\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"purchase_orders_closureMode_check_afac599f\" on \"purchase_orders\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"purchase_orders_closureMode_check_afac599f\"",
+        "sql": "ALTER TABLE \"public\".\"purchase_orders\" ADD CONSTRAINT \"purchase_orders_closureMode_check_afac599f\" CHECK (\"closureMode\" IN ('AUTOMATIC', 'MANUAL'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"purchase_orders_closureMode_check_afac599f\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "purchase_orders_closureMode_check_afac599f",
+          "public",
+          "\"public\".\"purchase_orders\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]
