@@ -170,6 +170,12 @@ enum ApBillStatus {
   VOIDED
 }
 
+// Dokumen procurement yang menjadi referensi Vendor Invoice.
+enum ApBillSourceType {
+  PURCHASE_ORDER
+  PURCHASE_RECEIPT
+}
+
 enum VendorPaymentStatus {
   DRAFT
   POSTED
@@ -351,6 +357,7 @@ enum ApprovalDocumentType {
   PURCHASE_RETURN
   PURCHASE_ORDER_AMENDMENT
   PURCHASE_REQUISITION_AWARD
+  AP_BILL
 }
 
 enum ApprovalCycleStatus {
@@ -627,6 +634,7 @@ model Branch {
   requisitionLines          PurchaseRequisitionLine[]
   orderLines                PurchaseOrderLine[]
   receiptLines              PurchaseReceiptLine[]
+  apBillLines               ApBillLine[]
 
    
   journalLines              JournalEntryLine[]
@@ -732,6 +740,7 @@ model Currency {
   bankAccounts         BankAccount[]
   vendorQuotations     VendorQuotation[]
   purchaseOrders       PurchaseOrder[]
+  apBills              ApBill[]
   journalLines         JournalEntryLine[]
 
   purchaseRequisitions PurchaseRequisition[]
@@ -778,6 +787,7 @@ model UnitOfMeasure {
   purchaseOrderLines       PurchaseOrderLine[]
   purchaseReceiptLines     PurchaseReceiptLine[]
   purchaseReturnLines      PurchaseReturnLine[]
+  apBillLines              ApBillLine[]
 
   directPurchaseLines      PurchaseRequisitionDirectPurchaseLine[]
 
@@ -871,6 +881,7 @@ model InventoryItem {
   purchaseOrderLines        PurchaseOrderLine[]
   purchaseReceiptLines      PurchaseReceiptLine[]
   purchaseReturnLines       PurchaseReturnLine[]
+  apBillLines               ApBillLine[]
 
   @@index([itemClassId])
   @@index([categoryId])
@@ -1000,6 +1011,7 @@ model CostCenter {
   purchaseRequests     PurchaseRequest[]
   purchaseRequisitions PurchaseRequisition[]
   purchaseOrders       PurchaseOrder[]
+  apBillLines          ApBillLine[]
   journalLines         JournalEntryLine[]
 
   @@unique([companyId, costCenterCode])
@@ -1204,6 +1216,7 @@ model PaymentTerm {
   customers        Customer[]
   vendorQuotations VendorQuotation[]
   purchaseOrders   PurchaseOrder[]
+  apBills          ApBill[]
 
   @@unique([companyId, termCode])
   @@map("payment_terms")
@@ -1811,6 +1824,7 @@ model ApBill {
   dueDate             Date
 
   currencyId          Uuid
+  paymentTermId       Uuid?
   exchangeRate        Decimal(as: bigNumber)     @default(1)
 
   subtotal            Decimal(as: bigNumber)     @default(0)
@@ -1829,8 +1843,11 @@ model ApBill {
 
   company             Company                    @relation(fields: [companyId], references: [id])
   vendor              Vendor                     @relation(fields: [vendorId], references: [id])
+  currency            Currency                   @relation(fields: [currencyId], references: [id])
+  paymentTerm         PaymentTerm?               @relation(fields: [paymentTermId], references: [id])
 
   lines               ApBillLine[]
+  sources             ApBillSource[]
   paymentApplications VendorPaymentApplication[]
 
   createdAt           DateTime                   @default(now()) @onCreate(now())
@@ -1843,6 +1860,30 @@ model ApBill {
   @@unique([companyId, vendorId, vendorInvoiceNumber])
   @@index([companyId, vendorId, billDate])
   @@index([companyId, dueDate, status])
+  @@index([currencyId])
+  @@index([paymentTermId])
+}
+
+// Satu invoice dapat mengacu ke beberapa PO dan/atau beberapa Receipt.
+// Konsistensi sourceType dengan FK wajib divalidasi pada service/database constraint.
+model ApBillSource {
+  id                Uuid             @id @onCreate(uuid())
+  apBillId          Uuid
+  sourceType        ApBillSourceType
+  purchaseOrderId   Uuid?
+  purchaseReceiptId Uuid?
+
+  apBill            ApBill           @relation(fields: [apBillId], references: [id])
+  purchaseOrder     PurchaseOrder?   @relation(fields: [purchaseOrderId], references: [id])
+  purchaseReceipt   PurchaseReceipt? @relation(fields: [purchaseReceiptId], references: [id])
+
+  createdAt         DateTime         @default(now()) @onCreate(now())
+
+  @@unique([apBillId, purchaseOrderId])
+  @@unique([apBillId, purchaseReceiptId])
+  @@index([purchaseOrderId])
+  @@index([purchaseReceiptId])
+  @@map("ap_bill_sources")
 }
 
 model ApBillLine {
@@ -1854,6 +1895,7 @@ model ApBillLine {
   description     String?
 
   inventoryItemId Uuid?
+  uomId           Uuid?
   quantity        Decimal(as: bigNumber)          @default(0)
   unitCost        Decimal(as: bigNumber)          @default(0)
 
@@ -1864,19 +1906,22 @@ model ApBillLine {
   accountId       Uuid
   taxAccountId    Uuid?
   taxCodeId       Uuid?
-
   taxRate         Decimal(precision: 8, scale: 4) @default(0)
 
-  sourceType      String?
-  sourceId        Uuid?
+  // Dimensi akuntansi opsional; warehouse tidak diwajibkan untuk biaya/jasa.
+  branchId        Uuid?
+  costCenterId    Uuid?
 
   apBill          ApBill                          @relation(fields: [apBillId], references: [id])
-
   account         ChartOfAccount                  @relation("ApBillLineAccount", fields: [accountId], references: [id])
-
   taxAccount      ChartOfAccount?                 @relation("ApBillLineTaxAccount", fields: [taxAccountId], references: [id])
-
   taxCode         TaxCode?                        @relation(fields: [taxCodeId], references: [id])
+  inventoryItem   InventoryItem?                  @relation(fields: [inventoryItemId], references: [id])
+  uom             UnitOfMeasure?                   @relation(fields: [uomId], references: [id])
+  branch          Branch?                         @relation(fields: [branchId], references: [id])
+  costCenter      CostCenter?                     @relation(fields: [costCenterId], references: [id])
+
+  receiptAllocations ApBillLineReceiptAllocation[]
 
   createdAt       DateTime                        @default(now()) @onCreate(now())
 
@@ -1884,6 +1929,30 @@ model ApBillLine {
   @@index([accountId])
   @@index([taxAccountId])
   @@index([taxCodeId])
+  @@index([inventoryItemId])
+  @@index([uomId])
+  @@index([branchId])
+  @@index([costCenterId])
+}
+
+// Alokasi kuantitas invoice ke receipt line yang telah diterima/diterima QC.
+// Billed quantity tidak boleh melebihi accepted quantity yang belum ditagihkan.
+model ApBillLineReceiptAllocation {
+  id                    Uuid                 @id @onCreate(uuid())
+  apBillLineId          Uuid
+  purchaseReceiptLineId Uuid
+
+  billedQuantity        Decimal(as: bigNumber)
+  unitCost              Decimal(as: bigNumber)
+
+  apBillLine            ApBillLine           @relation(fields: [apBillLineId], references: [id])
+  purchaseReceiptLine   PurchaseReceiptLine  @relation(fields: [purchaseReceiptLineId], references: [id])
+
+  createdAt             DateTime             @default(now()) @onCreate(now())
+
+  @@unique([apBillLineId, purchaseReceiptLineId])
+  @@index([purchaseReceiptLineId], map: "abilla_receipt_line_idx")
+  @@map("ap_bill_line_receipt_allocations")
 }
 
 model VendorPayment {
@@ -2691,6 +2760,7 @@ model PurchaseOrder {
   receipts              PurchaseReceipt[]
   returns               PurchaseReturn[]
   amendments            PurchaseOrderAmendment[]
+  apBillSources         ApBillSource[]
 
   createdAt             DateTime                           @default(now()) @onCreate(now())
   updatedAt             temporal.UpdatedAt
@@ -2800,6 +2870,7 @@ model PurchaseReceipt {
   vendor            Vendor                @relation(fields: [vendorId], references: [id])
 
   lines             PurchaseReceiptLine[]
+  apBillSources     ApBillSource[]
   inventoryReceipts InventoryReceipt[]
   createdAt         DateTime              @default(now()) @onCreate(now())
   updatedAt         temporal.UpdatedAt
@@ -2847,6 +2918,7 @@ model PurchaseReceiptLine {
   location            WarehouseLocation?     @relation(fields: [locationId], references: [id])
 
   returnLines         PurchaseReturnLine[]
+  apBillAllocations   ApBillLineReceiptAllocation[]
   inventoryReceiptLines InventoryReceiptLine[]
 
   createdAt           DateTime               @default(now()) @onCreate(now())

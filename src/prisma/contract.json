@@ -144,6 +144,14 @@
       "model": "WorkgroupMember",
       "namespace": "public"
     },
+    "ap_bill_line_receipt_allocations": {
+      "model": "ApBillLineReceiptAllocation",
+      "namespace": "public"
+    },
+    "ap_bill_sources": {
+      "model": "ApBillSource",
+      "namespace": "public"
+    },
     "app_users": {
       "model": "AppUser",
       "namespace": "public"
@@ -653,6 +661,19 @@
               }
             ]
           },
+          "ApBillSourceType": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PURCHASE_ORDER",
+                "value": "PURCHASE_ORDER"
+              },
+              {
+                "name": "PURCHASE_RECEIPT",
+                "value": "PURCHASE_RECEIPT"
+              }
+            ]
+          },
           "ApBillStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -841,6 +862,10 @@
               {
                 "name": "PURCHASE_REQUISITION_AWARD",
                 "value": "PURCHASE_REQUISITION_AWARD"
+              },
+              {
+                "name": "AP_BILL",
+                "value": "AP_BILL"
               }
             ]
           },
@@ -2741,6 +2766,13 @@
                   "kind": "scalar"
                 }
               },
+              "paymentTermId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "postedAt": {
                 "nullable": true,
                 "type": {
@@ -2827,6 +2859,22 @@
                   "namespace": "public"
                 }
               },
+              "currency": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "currencyId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Currency",
+                  "namespace": "public"
+                }
+              },
               "journalEntry": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -2870,6 +2918,37 @@
                 },
                 "to": {
                   "model": "VendorPaymentApplication",
+                  "namespace": "public"
+                }
+              },
+              "paymentTerm": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "paymentTermId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PaymentTerm",
+                  "namespace": "public"
+                }
+              },
+              "sources": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "apBillId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillSource",
                   "namespace": "public"
                 }
               },
@@ -2934,6 +3013,9 @@
                 "paidAmount": {
                   "column": "paidAmount"
                 },
+                "paymentTermId": {
+                  "column": "paymentTermId"
+                },
                 "postedAt": {
                   "column": "postedAt"
                 },
@@ -2974,6 +3056,20 @@
               },
               "apBillId": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "branchId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "costCenterId": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/uuid@1",
                   "kind": "scalar"
@@ -3031,20 +3127,6 @@
                   "kind": "scalar"
                 }
               },
-              "sourceId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
-              "sourceType": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "subtotal": {
                 "nullable": false,
                 "type": {
@@ -3090,6 +3172,13 @@
                   "codecId": "pg/numeric-bignumber@1",
                   "kind": "scalar"
                 }
+              },
+              "uomId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -3125,6 +3214,69 @@
                   "namespace": "public"
                 }
               },
+              "branch": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "branchId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Branch",
+                  "namespace": "public"
+                }
+              },
+              "costCenter": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "costCenterId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "CostCenter",
+                  "namespace": "public"
+                }
+              },
+              "inventoryItem": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "inventoryItemId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "InventoryItem",
+                  "namespace": "public"
+                }
+              },
+              "receiptAllocations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "apBillLineId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillLineReceiptAllocation",
+                  "namespace": "public"
+                }
+              },
               "taxAccount": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -3156,6 +3308,22 @@
                   "model": "TaxCode",
                   "namespace": "public"
                 }
+              },
+              "uom": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "uomId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "UnitOfMeasure",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -3165,6 +3333,12 @@
                 },
                 "apBillId": {
                   "column": "apBillId"
+                },
+                "branchId": {
+                  "column": "branchId"
+                },
+                "costCenterId": {
+                  "column": "costCenterId"
                 },
                 "createdAt": {
                   "column": "createdAt"
@@ -3187,12 +3361,6 @@
                 "quantity": {
                   "column": "quantity"
                 },
-                "sourceId": {
-                  "column": "sourceId"
-                },
-                "sourceType": {
-                  "column": "sourceType"
-                },
                 "subtotal": {
                   "column": "subtotal"
                 },
@@ -3210,10 +3378,249 @@
                 },
                 "unitCost": {
                   "column": "unitCost"
+                },
+                "uomId": {
+                  "column": "uomId"
                 }
               },
               "namespaceId": "public",
               "table": "ApBillLine"
+            }
+          },
+          "ApBillLineReceiptAllocation": {
+            "fields": {
+              "apBillLineId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "billedQuantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "purchaseReceiptLineId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "unitCost": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "apBillLine": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "apBillLineId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillLine",
+                  "namespace": "public"
+                }
+              },
+              "purchaseReceiptLine": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "purchaseReceiptLineId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseReceiptLine",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "apBillLineId": {
+                  "column": "apBillLineId"
+                },
+                "billedQuantity": {
+                  "column": "billedQuantity"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "purchaseReceiptLineId": {
+                  "column": "purchaseReceiptLineId"
+                },
+                "unitCost": {
+                  "column": "unitCost"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ap_bill_line_receipt_allocations"
+            }
+          },
+          "ApBillSource": {
+            "fields": {
+              "apBillId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "purchaseOrderId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "purchaseReceiptId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "sourceType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ApBillSourceType",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "apBill": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "apBillId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "ApBill",
+                  "namespace": "public"
+                }
+              },
+              "purchaseOrder": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "purchaseOrderId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseOrder",
+                  "namespace": "public"
+                }
+              },
+              "purchaseReceipt": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "purchaseReceiptId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "PurchaseReceipt",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "apBillId": {
+                  "column": "apBillId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "purchaseOrderId": {
+                  "column": "purchaseOrderId"
+                },
+                "purchaseReceiptId": {
+                  "column": "purchaseReceiptId"
+                },
+                "sourceType": {
+                  "column": "sourceType"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ap_bill_sources"
             }
           },
           "AppUser": {
@@ -7044,6 +7451,21 @@
                   "namespace": "public"
                 }
               },
+              "apBillLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "branchId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillLine",
+                  "namespace": "public"
+                }
+              },
               "company": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -8764,6 +9186,21 @@
               }
             },
             "relations": {
+              "apBillLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "costCenterId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillLine",
+                  "namespace": "public"
+                }
+              },
               "branch": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -8956,6 +9393,21 @@
               }
             },
             "relations": {
+              "apBills": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "currencyId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBill",
+                  "namespace": "public"
+                }
+              },
               "bankAccounts": {
                 "cardinality": "1:N",
                 "on": {
@@ -12354,6 +12806,21 @@
                 },
                 "to": {
                   "model": "ItemAccountOverride",
+                  "namespace": "public"
+                }
+              },
+              "apBillLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "inventoryItemId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillLine",
                   "namespace": "public"
                 }
               },
@@ -16798,6 +17265,21 @@
               }
             },
             "relations": {
+              "apBills": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "paymentTermId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBill",
+                  "namespace": "public"
+                }
+              },
               "company": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -17240,6 +17722,21 @@
                 },
                 "to": {
                   "model": "PurchaseOrderAmendment",
+                  "namespace": "public"
+                }
+              },
+              "apBillSources": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "purchaseOrderId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillSource",
                   "namespace": "public"
                 }
               },
@@ -18504,6 +19001,21 @@
               }
             },
             "relations": {
+              "apBillSources": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "purchaseReceiptId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillSource",
+                  "namespace": "public"
+                }
+              },
               "company": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -18744,6 +19256,21 @@
               }
             },
             "relations": {
+              "apBillAllocations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "purchaseReceiptLineId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillLineReceiptAllocation",
+                  "namespace": "public"
+                }
+              },
               "branch": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -23868,6 +24395,21 @@
               }
             },
             "relations": {
+              "apBillLines": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "uomId"
+                  ]
+                },
+                "to": {
+                  "model": "ApBillLine",
+                  "namespace": "public"
+                }
+              },
               "baseItems": {
                 "cardinality": "1:N",
                 "on": {
@@ -27685,6 +28227,11 @@
                   },
                   "nullable": false
                 },
+                "paymentTermId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "postedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
@@ -27772,6 +28319,25 @@
                 },
                 {
                   "index": {
+                    "name": "ApBill_currencyId_idx_807c74e9"
+                  },
+                  "source": {
+                    "columns": [
+                      "currencyId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApBill"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "currencies"
+                  }
+                },
+                {
+                  "index": {
                     "name": "ApBill_journalEntryId_idx_9f65b209"
                   },
                   "source": {
@@ -27787,6 +28353,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "JournalEntry"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApBill_paymentTermId_idx_a2b54c11"
+                  },
+                  "source": {
+                    "columns": [
+                      "paymentTermId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApBill"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "payment_terms"
                   }
                 },
                 {
@@ -27840,10 +28425,26 @@
                 },
                 {
                   "columns": [
+                    "currencyId"
+                  ],
+                  "name": "ApBill_currencyId_idx_807c74e9",
+                  "prefix": "ApBill_currencyId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "journalEntryId"
                   ],
                   "name": "ApBill_journalEntryId_idx_9f65b209",
                   "prefix": "ApBill_journalEntryId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "paymentTermId"
+                  ],
+                  "name": "ApBill_paymentTermId_idx_a2b54c11",
+                  "prefix": "ApBill_paymentTermId_idx",
                   "unique": false
                 },
                 {
@@ -27887,6 +28488,16 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "branchId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "costCenterId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -27938,16 +28549,6 @@
                   },
                   "nullable": false
                 },
-                "sourceId": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": true
-                },
-                "sourceType": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
                 "subtotal": {
                   "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
@@ -27997,6 +28598,11 @@
                     "value": "0"
                   },
                   "nullable": false
+                },
+                "uomId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -28040,6 +28646,63 @@
                 },
                 {
                   "index": {
+                    "name": "ApBillLine_branchId_idx_d04da5bb"
+                  },
+                  "source": {
+                    "columns": [
+                      "branchId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApBillLine"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "branches"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApBillLine_costCenterId_idx_a7546a54"
+                  },
+                  "source": {
+                    "columns": [
+                      "costCenterId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApBillLine"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "cost_centers"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ApBillLine_inventoryItemId_idx_ddbb7ccf"
+                  },
+                  "source": {
+                    "columns": [
+                      "inventoryItemId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApBillLine"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "inventory_items"
+                  }
+                },
+                {
+                  "index": {
                     "name": "ApBillLine_taxAccountId_idx_9ce45d95"
                   },
                   "source": {
@@ -28075,6 +28738,25 @@
                     "namespaceId": "public",
                     "tableName": "tax_codes"
                   }
+                },
+                {
+                  "index": {
+                    "name": "ApBillLine_uomId_idx_46afba66"
+                  },
+                  "source": {
+                    "columns": [
+                      "uomId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApBillLine"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "units_of_measure"
+                  }
                 }
               ],
               "indexes": [
@@ -28096,6 +28778,30 @@
                 },
                 {
                   "columns": [
+                    "branchId"
+                  ],
+                  "name": "ApBillLine_branchId_idx_d04da5bb",
+                  "prefix": "ApBillLine_branchId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "costCenterId"
+                  ],
+                  "name": "ApBillLine_costCenterId_idx_a7546a54",
+                  "prefix": "ApBillLine_costCenterId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "inventoryItemId"
+                  ],
+                  "name": "ApBillLine_inventoryItemId_idx_ddbb7ccf",
+                  "prefix": "ApBillLine_inventoryItemId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "taxAccountId"
                   ],
                   "name": "ApBillLine_taxAccountId_idx_9ce45d95",
@@ -28108,6 +28814,14 @@
                   ],
                   "name": "ApBillLine_taxCodeId_idx_5c262fd4",
                   "prefix": "ApBillLine_taxCodeId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "uomId"
+                  ],
+                  "name": "ApBillLine_uomId_idx_46afba66",
+                  "prefix": "ApBillLine_uomId_idx",
                   "unique": false
                 }
               ],
@@ -28128,8 +28842,8 @@
             "ApprovalCycle": {
               "checks": [
                 {
-                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD')",
-                  "name": "ApprovalCycle_documentType_check_57e3b6a7",
+                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD', 'AP_BILL')",
+                  "name": "ApprovalCycle_documentType_check_7aae4e27",
                   "prefix": "ApprovalCycle_documentType_check"
                 },
                 {
@@ -28564,8 +29278,8 @@
             "ApprovalEntitySetting": {
               "checks": [
                 {
-                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD')",
-                  "name": "ApprovalEntitySetting_documentType_check_57e3b6a7",
+                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD', 'AP_BILL')",
+                  "name": "ApprovalEntitySetting_documentType_check_7aae4e27",
                   "prefix": "ApprovalEntitySetting_documentType_check"
                 }
               ],
@@ -28849,8 +29563,8 @@
             "ApprovalMap": {
               "checks": [
                 {
-                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD')",
-                  "name": "ApprovalMap_documentType_check_57e3b6a7",
+                  "expression": "\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD', 'AP_BILL')",
+                  "name": "ApprovalMap_documentType_check_7aae4e27",
                   "prefix": "ApprovalMap_documentType_check"
                 },
                 {
@@ -33910,6 +34624,275 @@
                   "columns": [
                     "workgroupId",
                     "userCompanyId"
+                  ]
+                }
+              ]
+            },
+            "ap_bill_line_receipt_allocations": {
+              "columns": {
+                "apBillLineId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "billedQuantity": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "purchaseReceiptLineId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "unitCost": {
+                  "codecId": "pg/numeric-bignumber@1",
+                  "dataType": "pg/numeric",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "abilla_receipt_line_idx"
+                  },
+                  "source": {
+                    "columns": [
+                      "purchaseReceiptLineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ap_bill_line_receipt_allocations"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_receipt_lines"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57"
+                  },
+                  "source": {
+                    "columns": [
+                      "apBillLineId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ap_bill_line_receipt_allocations"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApBillLine"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "purchaseReceiptLineId"
+                  ],
+                  "name": "abilla_receipt_line_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "apBillLineId"
+                  ],
+                  "name": "ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57",
+                  "prefix": "ap_bill_line_receipt_allocations_apBillLineId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "apBillLineId",
+                    "purchaseReceiptLineId"
+                  ]
+                }
+              ]
+            },
+            "ap_bill_sources": {
+              "checks": [
+                {
+                  "expression": "\"sourceType\" IN ('PURCHASE_ORDER', 'PURCHASE_RECEIPT')",
+                  "name": "ap_bill_sources_sourceType_check_22b2c862",
+                  "prefix": "ap_bill_sources_sourceType_check"
+                }
+              ],
+              "columns": {
+                "apBillId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "purchaseOrderId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "purchaseReceiptId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "sourceType": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ApBillSourceType",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ap_bill_sources_apBillId_idx_8647122e"
+                  },
+                  "source": {
+                    "columns": [
+                      "apBillId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ap_bill_sources"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ApBill"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ap_bill_sources_purchaseOrderId_idx_3e3a8c45"
+                  },
+                  "source": {
+                    "columns": [
+                      "purchaseOrderId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ap_bill_sources"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_orders"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ap_bill_sources_purchaseReceiptId_idx_ffe25907"
+                  },
+                  "source": {
+                    "columns": [
+                      "purchaseReceiptId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ap_bill_sources"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "purchase_receipts"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "apBillId"
+                  ],
+                  "name": "ap_bill_sources_apBillId_idx_8647122e",
+                  "prefix": "ap_bill_sources_apBillId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "purchaseOrderId"
+                  ],
+                  "name": "ap_bill_sources_purchaseOrderId_idx_3e3a8c45",
+                  "prefix": "ap_bill_sources_purchaseOrderId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "purchaseReceiptId"
+                  ],
+                  "name": "ap_bill_sources_purchaseReceiptId_idx_ffe25907",
+                  "prefix": "ap_bill_sources_purchaseReceiptId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "apBillId",
+                    "purchaseOrderId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "apBillId",
+                    "purchaseReceiptId"
                   ]
                 }
               ]
@@ -48659,6 +49642,13 @@
                 "LOCKED"
               ]
             },
+            "ApBillSourceType": {
+              "kind": "valueSet",
+              "values": [
+                "PURCHASE_ORDER",
+                "PURCHASE_RECEIPT"
+              ]
+            },
             "ApBillStatus": {
               "kind": "valueSet",
               "values": [
@@ -48730,7 +49720,8 @@
                 "PURCHASE_RECEIPT",
                 "PURCHASE_RETURN",
                 "PURCHASE_ORDER_AMENDMENT",
-                "PURCHASE_REQUISITION_AWARD"
+                "PURCHASE_REQUISITION_AWARD",
+                "AP_BILL"
               ]
             },
             "ApprovalHistoryAction": {
@@ -49259,10 +50250,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "47c53a8a25bd660dba6a9b3beab19f1c65c7ecf751b65b82bd70ccb0ffe47739"
+    "storageHash": "232be728129732e488d5ee5312d7d09585e2e15de4f389c51ee4de15ec1ef638"
   },
   "execution": {
-    "executionHash": "36292e3c73aebf5935c4fb0ac7282e428c42b197aff1a100c3a38f40695a9f49",
+    "executionHash": "74a9effdda85e6cd258a6dd582e567196f08aafb5135f42d627ea4b3b7329a9b",
     "mutations": {
       "defaults": [
         {
@@ -50353,6 +51344,56 @@
           },
           "ref": {
             "entry": "WorkgroupMember",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ap_bill_line_receipt_allocations",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ap_bill_line_receipt_allocations",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ap_bill_sources",
+            "field": "createdAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ap_bill_sources",
             "field": "id",
             "namespace": "public"
           }

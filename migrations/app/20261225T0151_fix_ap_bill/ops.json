@@ -1,0 +1,1986 @@
+[
+  {
+    "id": "dropColumn.ApBillLine.sourceId",
+    "label": "Drop column \"sourceId\" from \"ApBillLine\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sourceId",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sourceId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "sourceId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sourceId\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"sourceId\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\" DROP COLUMN \"sourceId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sourceId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "sourceId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sourceId\" on \"ApBillLine\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.ApBillLine.sourceType",
+    "label": "Drop column \"sourceType\" from \"ApBillLine\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "sourceType",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"sourceType\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "sourceType"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"sourceType\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"sourceType\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\" DROP COLUMN \"sourceType\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"sourceType\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "sourceType"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"sourceType\" on \"ApBillLine\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.ApprovalCycle.ApprovalCycle_documentType_check_57e3b6a7",
+    "label": "Drop check constraint \"ApprovalCycle_documentType_check_57e3b6a7\" on \"ApprovalCycle\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalCycle_documentType_check_57e3b6a7",
+        "table": "ApprovalCycle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalCycle_documentType_check_57e3b6a7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalCycle_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalCycle\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"ApprovalCycle_documentType_check_57e3b6a7\" on \"ApprovalCycle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"ApprovalCycle_documentType_check_57e3b6a7\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalCycle\" DROP CONSTRAINT \"ApprovalCycle_documentType_check_57e3b6a7\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ApprovalCycle_documentType_check_57e3b6a7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalCycle_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalCycle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalCycle_documentType_check_57e3b6a7\" on \"ApprovalCycle\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.ApprovalEntitySetting.ApprovalEntitySetting_documentType_check_57e3b6a7",
+    "label": "Drop check constraint \"ApprovalEntitySetting_documentType_check_57e3b6a7\" on \"ApprovalEntitySetting\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalEntitySetting_documentType_check_57e3b6a7",
+        "table": "ApprovalEntitySetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalEntitySetting_documentType_check_57e3b6a7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalEntitySetting_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalEntitySetting\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"ApprovalEntitySetting_documentType_check_57e3b6a7\" on \"ApprovalEntitySetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"ApprovalEntitySetting_documentType_check_57e3b6a7\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalEntitySetting\" DROP CONSTRAINT \"ApprovalEntitySetting_documentType_check_57e3b6a7\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ApprovalEntitySetting_documentType_check_57e3b6a7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalEntitySetting_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalEntitySetting\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalEntitySetting_documentType_check_57e3b6a7\" on \"ApprovalEntitySetting\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropCheckConstraint.ApprovalMap.ApprovalMap_documentType_check_57e3b6a7",
+    "label": "Drop check constraint \"ApprovalMap_documentType_check_57e3b6a7\" on \"ApprovalMap\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalMap_documentType_check_57e3b6a7",
+        "table": "ApprovalMap"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalMap_documentType_check_57e3b6a7\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalMap_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalMap\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"ApprovalMap_documentType_check_57e3b6a7\" on \"ApprovalMap\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"ApprovalMap_documentType_check_57e3b6a7\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalMap\" DROP CONSTRAINT \"ApprovalMap_documentType_check_57e3b6a7\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ApprovalMap_documentType_check_57e3b6a7\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalMap_documentType_check_57e3b6a7",
+          "public",
+          "\"public\".\"ApprovalMap\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalMap_documentType_check_57e3b6a7\" on \"ApprovalMap\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ap_bill_line_receipt_allocations",
+    "label": "Create table \"ap_bill_line_receipt_allocations\"",
+    "summary": "Creates table \"ap_bill_line_receipt_allocations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ap_bill_line_receipt_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ap_bill_line_receipt_allocations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_line_receipt_allocations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ap_bill_line_receipt_allocations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ap_bill_line_receipt_allocations\"",
+        "sql": "CREATE TABLE \"public\".\"ap_bill_line_receipt_allocations\" (\n  \"apBillLineId\" uuid NOT NULL,\n  \"billedQuantity\" numeric NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"purchaseReceiptLineId\" uuid NOT NULL,\n  \"unitCost\" numeric NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ap_bill_line_receipt_allocations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_line_receipt_allocations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ap_bill_line_receipt_allocations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ap_bill_sources",
+    "label": "Create table \"ap_bill_sources\"",
+    "summary": "Creates table \"ap_bill_sources\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ap_bill_sources"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ap_bill_sources\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_sources\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ap_bill_sources\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ap_bill_sources\"",
+        "sql": "CREATE TABLE \"public\".\"ap_bill_sources\" (\n  \"apBillId\" uuid NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"purchaseOrderId\" uuid,\n  \"purchaseReceiptId\" uuid,\n  \"sourceType\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ap_bill_sources_sourceType_check_22b2c862\" CHECK (\"sourceType\" IN ('PURCHASE_ORDER', 'PURCHASE_RECEIPT'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ap_bill_sources\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_sources\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ap_bill_sources\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBill.paymentTermId",
+    "label": "Add column \"paymentTermId\" to \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "paymentTermId",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"paymentTermId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "paymentTermId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"paymentTermId\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"paymentTermId\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\" ADD COLUMN \"paymentTermId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"paymentTermId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "paymentTermId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"paymentTermId\" on \"ApBill\""
+        }
+      },
+      {
+        "description": "verify column \"paymentTermId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "paymentTermId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBillLine.branchId",
+    "label": "Add column \"branchId\" to \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "branchId",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"branchId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "branchId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"branchId\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"branchId\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\" ADD COLUMN \"branchId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"branchId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "branchId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"branchId\" on \"ApBillLine\""
+        }
+      },
+      {
+        "description": "verify column \"branchId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "branchId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBillLine.costCenterId",
+    "label": "Add column \"costCenterId\" to \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "costCenterId",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"costCenterId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "costCenterId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"costCenterId\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"costCenterId\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\" ADD COLUMN \"costCenterId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"costCenterId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "costCenterId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"costCenterId\" on \"ApBillLine\""
+        }
+      },
+      {
+        "description": "verify column \"costCenterId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "costCenterId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBillLine.uomId",
+    "label": "Add column \"uomId\" to \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "uomId",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"uomId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "uomId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"uomId\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"uomId\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\" ADD COLUMN \"uomId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"uomId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "uomId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"uomId\" on \"ApBillLine\""
+        }
+      },
+      {
+        "description": "verify column \"uomId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBillLine",
+          "uomId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ApprovalCycle.ApprovalCycle_documentType_check_7aae4e27",
+    "label": "Add check constraint \"ApprovalCycle_documentType_check_7aae4e27\" on \"ApprovalCycle\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalCycle_documentType_check_7aae4e27",
+        "table": "ApprovalCycle"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalCycle_documentType_check_7aae4e27\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalCycle_documentType_check_7aae4e27",
+          "public",
+          "\"public\".\"ApprovalCycle\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalCycle_documentType_check_7aae4e27\" on \"ApprovalCycle\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ApprovalCycle_documentType_check_7aae4e27\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalCycle\" ADD CONSTRAINT \"ApprovalCycle_documentType_check_7aae4e27\" CHECK (\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD', 'AP_BILL'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ApprovalCycle_documentType_check_7aae4e27\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ApprovalCycle_documentType_check_7aae4e27",
+          "public",
+          "\"public\".\"ApprovalCycle\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ApprovalEntitySetting.ApprovalEntitySetting_documentType_check_7aae4e27",
+    "label": "Add check constraint \"ApprovalEntitySetting_documentType_check_7aae4e27\" on \"ApprovalEntitySetting\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalEntitySetting_documentType_check_7aae4e27",
+        "table": "ApprovalEntitySetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalEntitySetting_documentType_check_7aae4e27\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalEntitySetting_documentType_check_7aae4e27",
+          "public",
+          "\"public\".\"ApprovalEntitySetting\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalEntitySetting_documentType_check_7aae4e27\" on \"ApprovalEntitySetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ApprovalEntitySetting_documentType_check_7aae4e27\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalEntitySetting\" ADD CONSTRAINT \"ApprovalEntitySetting_documentType_check_7aae4e27\" CHECK (\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD', 'AP_BILL'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ApprovalEntitySetting_documentType_check_7aae4e27\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ApprovalEntitySetting_documentType_check_7aae4e27",
+          "public",
+          "\"public\".\"ApprovalEntitySetting\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ApprovalMap.ApprovalMap_documentType_check_7aae4e27",
+    "label": "Add check constraint \"ApprovalMap_documentType_check_7aae4e27\" on \"ApprovalMap\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApprovalMap_documentType_check_7aae4e27",
+        "table": "ApprovalMap"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApprovalMap_documentType_check_7aae4e27\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApprovalMap_documentType_check_7aae4e27",
+          "public",
+          "\"public\".\"ApprovalMap\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApprovalMap_documentType_check_7aae4e27\" on \"ApprovalMap\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ApprovalMap_documentType_check_7aae4e27\"",
+        "sql": "ALTER TABLE \"public\".\"ApprovalMap\" ADD CONSTRAINT \"ApprovalMap_documentType_check_7aae4e27\" CHECK (\"documentType\" IN ('PURCHASE_REQUEST', 'PURCHASE_REQUISITION', 'REQUEST_FOR_QUOTATION', 'VENDOR_QUOTATION', 'QUOTATION_COMPARISON', 'PURCHASE_ORDER', 'PURCHASE_RECEIPT', 'PURCHASE_RETURN', 'PURCHASE_ORDER_AMENDMENT', 'PURCHASE_REQUISITION_AWARD', 'AP_BILL'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ApprovalMap_documentType_check_7aae4e27\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ApprovalMap_documentType_check_7aae4e27",
+          "public",
+          "\"public\".\"ApprovalMap\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ap_bill_line_receipt_allocations.ap_bill_line_receipt_allocations_apBillLineId_purchaseReceiptLi",
+    "label": "Add unique constraint on \"ap_bill_line_receipt_allocations\" (apBillLineId, purchaseReceiptLineId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ap_bill_line_receipt_allocations_apBillLineId_purchaseReceiptLi",
+        "table": "ap_bill_line_receipt_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ap_bill_line_receipt_allocations_apBillLineId_purchaseReceiptLi\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ap_bill_line_receipt_allocations_apBillLineId_purchaseReceiptLi",
+          "public",
+          "\"public\".\"ap_bill_line_receipt_allocations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ap_bill_line_receipt_allocations_apBillLineId_purchaseReceiptLi\" on \"ap_bill_line_receipt_allocations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ap_bill_line_receipt_allocations_apBillLineId_purchaseReceiptLi\"",
+        "sql": "ALTER TABLE \"public\".\"ap_bill_line_receipt_allocations\" ADD CONSTRAINT \"ap_bill_line_receipt_allocations_apBillLineId_purchaseReceiptLi\" UNIQUE (\"apBillLineId\", \"purchaseReceiptLineId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ap_bill_line_receipt_allocations_apBillLineId_purchaseReceiptLi\" exists on (apBillLineId, purchaseReceiptLineId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ap_bill_line_receipt_allocations_apBillLineId_purchaseReceiptLi",
+          "public",
+          "\"public\".\"ap_bill_line_receipt_allocations\"",
+          "u",
+          "[\"apBillLineId\",\"purchaseReceiptLineId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ap_bill_sources.ap_bill_sources_apBillId_purchaseOrderId_key",
+    "label": "Add unique constraint on \"ap_bill_sources\" (apBillId, purchaseOrderId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ap_bill_sources_apBillId_purchaseOrderId_key",
+        "table": "ap_bill_sources"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ap_bill_sources_apBillId_purchaseOrderId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ap_bill_sources_apBillId_purchaseOrderId_key",
+          "public",
+          "\"public\".\"ap_bill_sources\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ap_bill_sources_apBillId_purchaseOrderId_key\" on \"ap_bill_sources\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ap_bill_sources_apBillId_purchaseOrderId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ap_bill_sources\" ADD CONSTRAINT \"ap_bill_sources_apBillId_purchaseOrderId_key\" UNIQUE (\"apBillId\", \"purchaseOrderId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ap_bill_sources_apBillId_purchaseOrderId_key\" exists on (apBillId, purchaseOrderId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ap_bill_sources_apBillId_purchaseOrderId_key",
+          "public",
+          "\"public\".\"ap_bill_sources\"",
+          "u",
+          "[\"apBillId\",\"purchaseOrderId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ap_bill_sources.ap_bill_sources_apBillId_purchaseReceiptId_key",
+    "label": "Add unique constraint on \"ap_bill_sources\" (apBillId, purchaseReceiptId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ap_bill_sources_apBillId_purchaseReceiptId_key",
+        "table": "ap_bill_sources"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ap_bill_sources_apBillId_purchaseReceiptId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ap_bill_sources_apBillId_purchaseReceiptId_key",
+          "public",
+          "\"public\".\"ap_bill_sources\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ap_bill_sources_apBillId_purchaseReceiptId_key\" on \"ap_bill_sources\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ap_bill_sources_apBillId_purchaseReceiptId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ap_bill_sources\" ADD CONSTRAINT \"ap_bill_sources_apBillId_purchaseReceiptId_key\" UNIQUE (\"apBillId\", \"purchaseReceiptId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ap_bill_sources_apBillId_purchaseReceiptId_key\" exists on (apBillId, purchaseReceiptId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ap_bill_sources_apBillId_purchaseReceiptId_key",
+          "public",
+          "\"public\".\"ap_bill_sources\"",
+          "u",
+          "[\"apBillId\",\"purchaseReceiptId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApBill.ApBill_currencyId_idx_807c74e9",
+    "label": "Create index \"ApBill_currencyId_idx_807c74e9\" on \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApBill_currencyId_idx_807c74e9",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApBill_currencyId_idx_807c74e9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApBill_currencyId_idx_807c74e9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApBill_currencyId_idx_807c74e9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApBill_currencyId_idx_807c74e9\"",
+        "sql": "CREATE INDEX \"ApBill_currencyId_idx_807c74e9\" ON \"public\".\"ApBill\" (\"currencyId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApBill_currencyId_idx_807c74e9\" exists on \"ApBill\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApBill_currencyId_idx_807c74e9\"",
+          "i",
+          "I",
+          "\"public\".\"ApBill\"",
+          "btree",
+          "[\"currencyId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApBill.ApBill_paymentTermId_idx_a2b54c11",
+    "label": "Create index \"ApBill_paymentTermId_idx_a2b54c11\" on \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApBill_paymentTermId_idx_a2b54c11",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApBill_paymentTermId_idx_a2b54c11\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApBill_paymentTermId_idx_a2b54c11\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApBill_paymentTermId_idx_a2b54c11\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApBill_paymentTermId_idx_a2b54c11\"",
+        "sql": "CREATE INDEX \"ApBill_paymentTermId_idx_a2b54c11\" ON \"public\".\"ApBill\" (\"paymentTermId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApBill_paymentTermId_idx_a2b54c11\" exists on \"ApBill\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApBill_paymentTermId_idx_a2b54c11\"",
+          "i",
+          "I",
+          "\"public\".\"ApBill\"",
+          "btree",
+          "[\"paymentTermId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApBillLine.ApBillLine_branchId_idx_d04da5bb",
+    "label": "Create index \"ApBillLine_branchId_idx_d04da5bb\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApBillLine_branchId_idx_d04da5bb",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApBillLine_branchId_idx_d04da5bb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_branchId_idx_d04da5bb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApBillLine_branchId_idx_d04da5bb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApBillLine_branchId_idx_d04da5bb\"",
+        "sql": "CREATE INDEX \"ApBillLine_branchId_idx_d04da5bb\" ON \"public\".\"ApBillLine\" (\"branchId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApBillLine_branchId_idx_d04da5bb\" exists on \"ApBillLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_branchId_idx_d04da5bb\"",
+          "i",
+          "I",
+          "\"public\".\"ApBillLine\"",
+          "btree",
+          "[\"branchId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApBillLine.ApBillLine_costCenterId_idx_a7546a54",
+    "label": "Create index \"ApBillLine_costCenterId_idx_a7546a54\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApBillLine_costCenterId_idx_a7546a54",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApBillLine_costCenterId_idx_a7546a54\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_costCenterId_idx_a7546a54\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApBillLine_costCenterId_idx_a7546a54\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApBillLine_costCenterId_idx_a7546a54\"",
+        "sql": "CREATE INDEX \"ApBillLine_costCenterId_idx_a7546a54\" ON \"public\".\"ApBillLine\" (\"costCenterId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApBillLine_costCenterId_idx_a7546a54\" exists on \"ApBillLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_costCenterId_idx_a7546a54\"",
+          "i",
+          "I",
+          "\"public\".\"ApBillLine\"",
+          "btree",
+          "[\"costCenterId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApBillLine.ApBillLine_inventoryItemId_idx_ddbb7ccf",
+    "label": "Create index \"ApBillLine_inventoryItemId_idx_ddbb7ccf\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApBillLine_inventoryItemId_idx_ddbb7ccf",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApBillLine_inventoryItemId_idx_ddbb7ccf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_inventoryItemId_idx_ddbb7ccf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApBillLine_inventoryItemId_idx_ddbb7ccf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApBillLine_inventoryItemId_idx_ddbb7ccf\"",
+        "sql": "CREATE INDEX \"ApBillLine_inventoryItemId_idx_ddbb7ccf\" ON \"public\".\"ApBillLine\" (\"inventoryItemId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApBillLine_inventoryItemId_idx_ddbb7ccf\" exists on \"ApBillLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_inventoryItemId_idx_ddbb7ccf\"",
+          "i",
+          "I",
+          "\"public\".\"ApBillLine\"",
+          "btree",
+          "[\"inventoryItemId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ApBillLine.ApBillLine_uomId_idx_46afba66",
+    "label": "Create index \"ApBillLine_uomId_idx_46afba66\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ApBillLine_uomId_idx_46afba66",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ApBillLine_uomId_idx_46afba66\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_uomId_idx_46afba66\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ApBillLine_uomId_idx_46afba66\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ApBillLine_uomId_idx_46afba66\"",
+        "sql": "CREATE INDEX \"ApBillLine_uomId_idx_46afba66\" ON \"public\".\"ApBillLine\" (\"uomId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ApBillLine_uomId_idx_46afba66\" exists on \"ApBillLine\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ApBillLine_uomId_idx_46afba66\"",
+          "i",
+          "I",
+          "\"public\".\"ApBillLine\"",
+          "btree",
+          "[\"uomId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ap_bill_line_receipt_allocations.abilla_receipt_line_idx",
+    "label": "Create index \"abilla_receipt_line_idx\" on \"ap_bill_line_receipt_allocations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "abilla_receipt_line_idx",
+        "table": "ap_bill_line_receipt_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"abilla_receipt_line_idx\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"abilla_receipt_line_idx\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"abilla_receipt_line_idx\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"abilla_receipt_line_idx\"",
+        "sql": "CREATE INDEX \"abilla_receipt_line_idx\" ON \"public\".\"ap_bill_line_receipt_allocations\" (\"purchaseReceiptLineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"abilla_receipt_line_idx\" exists on \"ap_bill_line_receipt_allocations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"abilla_receipt_line_idx\"",
+          "i",
+          "I",
+          "\"public\".\"ap_bill_line_receipt_allocations\"",
+          "btree",
+          "[\"purchaseReceiptLineId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ap_bill_line_receipt_allocations.ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57",
+    "label": "Create index \"ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57\" on \"ap_bill_line_receipt_allocations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57",
+        "table": "ap_bill_line_receipt_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57\"",
+        "sql": "CREATE INDEX \"ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57\" ON \"public\".\"ap_bill_line_receipt_allocations\" (\"apBillLineId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57\" exists on \"ap_bill_line_receipt_allocations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_line_receipt_allocations_apBillLineId_idx_cca6da57\"",
+          "i",
+          "I",
+          "\"public\".\"ap_bill_line_receipt_allocations\"",
+          "btree",
+          "[\"apBillLineId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ap_bill_sources.ap_bill_sources_apBillId_idx_8647122e",
+    "label": "Create index \"ap_bill_sources_apBillId_idx_8647122e\" on \"ap_bill_sources\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ap_bill_sources_apBillId_idx_8647122e",
+        "table": "ap_bill_sources"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ap_bill_sources_apBillId_idx_8647122e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_sources_apBillId_idx_8647122e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ap_bill_sources_apBillId_idx_8647122e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ap_bill_sources_apBillId_idx_8647122e\"",
+        "sql": "CREATE INDEX \"ap_bill_sources_apBillId_idx_8647122e\" ON \"public\".\"ap_bill_sources\" (\"apBillId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ap_bill_sources_apBillId_idx_8647122e\" exists on \"ap_bill_sources\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_sources_apBillId_idx_8647122e\"",
+          "i",
+          "I",
+          "\"public\".\"ap_bill_sources\"",
+          "btree",
+          "[\"apBillId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ap_bill_sources.ap_bill_sources_purchaseOrderId_idx_3e3a8c45",
+    "label": "Create index \"ap_bill_sources_purchaseOrderId_idx_3e3a8c45\" on \"ap_bill_sources\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ap_bill_sources_purchaseOrderId_idx_3e3a8c45",
+        "table": "ap_bill_sources"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ap_bill_sources_purchaseOrderId_idx_3e3a8c45\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_sources_purchaseOrderId_idx_3e3a8c45\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ap_bill_sources_purchaseOrderId_idx_3e3a8c45\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ap_bill_sources_purchaseOrderId_idx_3e3a8c45\"",
+        "sql": "CREATE INDEX \"ap_bill_sources_purchaseOrderId_idx_3e3a8c45\" ON \"public\".\"ap_bill_sources\" (\"purchaseOrderId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ap_bill_sources_purchaseOrderId_idx_3e3a8c45\" exists on \"ap_bill_sources\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_sources_purchaseOrderId_idx_3e3a8c45\"",
+          "i",
+          "I",
+          "\"public\".\"ap_bill_sources\"",
+          "btree",
+          "[\"purchaseOrderId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ap_bill_sources.ap_bill_sources_purchaseReceiptId_idx_ffe25907",
+    "label": "Create index \"ap_bill_sources_purchaseReceiptId_idx_ffe25907\" on \"ap_bill_sources\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ap_bill_sources_purchaseReceiptId_idx_ffe25907",
+        "table": "ap_bill_sources"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ap_bill_sources_purchaseReceiptId_idx_ffe25907\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_sources_purchaseReceiptId_idx_ffe25907\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ap_bill_sources_purchaseReceiptId_idx_ffe25907\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ap_bill_sources_purchaseReceiptId_idx_ffe25907\"",
+        "sql": "CREATE INDEX \"ap_bill_sources_purchaseReceiptId_idx_ffe25907\" ON \"public\".\"ap_bill_sources\" (\"purchaseReceiptId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ap_bill_sources_purchaseReceiptId_idx_ffe25907\" exists on \"ap_bill_sources\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ap_bill_sources_purchaseReceiptId_idx_ffe25907\"",
+          "i",
+          "I",
+          "\"public\".\"ap_bill_sources\"",
+          "btree",
+          "[\"purchaseReceiptId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApBill.ApBill_currencyId_fkey",
+    "label": "Add foreign key \"ApBill_currencyId_fkey\" on \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApBill_currencyId_fkey",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApBill_currencyId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApBill_currencyId_fkey",
+          "public",
+          "\"public\".\"ApBill\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApBill_currencyId_fkey\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApBill_currencyId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\"\nADD CONSTRAINT \"ApBill_currencyId_fkey\"\nFOREIGN KEY (\"currencyId\")\nREFERENCES \"public\".\"currencies\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApBill_currencyId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApBill_currencyId_fkey",
+          "public",
+          "\"public\".\"ApBill\"",
+          "f",
+          "[\"currencyId\"]",
+          "\"public\".\"currencies\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApBill.ApBill_paymentTermId_fkey",
+    "label": "Add foreign key \"ApBill_paymentTermId_fkey\" on \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApBill_paymentTermId_fkey",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApBill_paymentTermId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApBill_paymentTermId_fkey",
+          "public",
+          "\"public\".\"ApBill\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApBill_paymentTermId_fkey\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApBill_paymentTermId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\"\nADD CONSTRAINT \"ApBill_paymentTermId_fkey\"\nFOREIGN KEY (\"paymentTermId\")\nREFERENCES \"public\".\"payment_terms\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApBill_paymentTermId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApBill_paymentTermId_fkey",
+          "public",
+          "\"public\".\"ApBill\"",
+          "f",
+          "[\"paymentTermId\"]",
+          "\"public\".\"payment_terms\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApBillLine.ApBillLine_branchId_fkey",
+    "label": "Add foreign key \"ApBillLine_branchId_fkey\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApBillLine_branchId_fkey",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApBillLine_branchId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApBillLine_branchId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApBillLine_branchId_fkey\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApBillLine_branchId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\"\nADD CONSTRAINT \"ApBillLine_branchId_fkey\"\nFOREIGN KEY (\"branchId\")\nREFERENCES \"public\".\"branches\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApBillLine_branchId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApBillLine_branchId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\"",
+          "f",
+          "[\"branchId\"]",
+          "\"public\".\"branches\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApBillLine.ApBillLine_costCenterId_fkey",
+    "label": "Add foreign key \"ApBillLine_costCenterId_fkey\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApBillLine_costCenterId_fkey",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApBillLine_costCenterId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApBillLine_costCenterId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApBillLine_costCenterId_fkey\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApBillLine_costCenterId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\"\nADD CONSTRAINT \"ApBillLine_costCenterId_fkey\"\nFOREIGN KEY (\"costCenterId\")\nREFERENCES \"public\".\"cost_centers\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApBillLine_costCenterId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApBillLine_costCenterId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\"",
+          "f",
+          "[\"costCenterId\"]",
+          "\"public\".\"cost_centers\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApBillLine.ApBillLine_inventoryItemId_fkey",
+    "label": "Add foreign key \"ApBillLine_inventoryItemId_fkey\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApBillLine_inventoryItemId_fkey",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApBillLine_inventoryItemId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApBillLine_inventoryItemId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApBillLine_inventoryItemId_fkey\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApBillLine_inventoryItemId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\"\nADD CONSTRAINT \"ApBillLine_inventoryItemId_fkey\"\nFOREIGN KEY (\"inventoryItemId\")\nREFERENCES \"public\".\"inventory_items\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApBillLine_inventoryItemId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApBillLine_inventoryItemId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\"",
+          "f",
+          "[\"inventoryItemId\"]",
+          "\"public\".\"inventory_items\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ApBillLine.ApBillLine_uomId_fkey",
+    "label": "Add foreign key \"ApBillLine_uomId_fkey\" on \"ApBillLine\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ApBillLine_uomId_fkey",
+        "table": "ApBillLine"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ApBillLine_uomId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApBillLine_uomId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ApBillLine_uomId_fkey\" on \"ApBillLine\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ApBillLine_uomId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ApBillLine\"\nADD CONSTRAINT \"ApBillLine_uomId_fkey\"\nFOREIGN KEY (\"uomId\")\nREFERENCES \"public\".\"units_of_measure\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ApBillLine_uomId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ApBillLine_uomId_fkey",
+          "public",
+          "\"public\".\"ApBillLine\"",
+          "f",
+          "[\"uomId\"]",
+          "\"public\".\"units_of_measure\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ap_bill_line_receipt_allocations.ap_bill_line_receipt_allocations_purchaseReceiptLineId_fkey",
+    "label": "Add foreign key \"ap_bill_line_receipt_allocations_purchaseReceiptLineId_fkey\" on \"ap_bill_line_receipt_allocations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ap_bill_line_receipt_allocations_purchaseReceiptLineId_fkey",
+        "table": "ap_bill_line_receipt_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ap_bill_line_receipt_allocations_purchaseReceiptLineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ap_bill_line_receipt_allocations_purchaseReceiptLineId_fkey",
+          "public",
+          "\"public\".\"ap_bill_line_receipt_allocations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ap_bill_line_receipt_allocations_purchaseReceiptLineId_fkey\" on \"ap_bill_line_receipt_allocations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ap_bill_line_receipt_allocations_purchaseReceiptLineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ap_bill_line_receipt_allocations\"\nADD CONSTRAINT \"ap_bill_line_receipt_allocations_purchaseReceiptLineId_fkey\"\nFOREIGN KEY (\"purchaseReceiptLineId\")\nREFERENCES \"public\".\"purchase_receipt_lines\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ap_bill_line_receipt_allocations_purchaseReceiptLineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ap_bill_line_receipt_allocations_purchaseReceiptLineId_fkey",
+          "public",
+          "\"public\".\"ap_bill_line_receipt_allocations\"",
+          "f",
+          "[\"purchaseReceiptLineId\"]",
+          "\"public\".\"purchase_receipt_lines\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ap_bill_line_receipt_allocations.ap_bill_line_receipt_allocations_apBillLineId_fkey",
+    "label": "Add foreign key \"ap_bill_line_receipt_allocations_apBillLineId_fkey\" on \"ap_bill_line_receipt_allocations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ap_bill_line_receipt_allocations_apBillLineId_fkey",
+        "table": "ap_bill_line_receipt_allocations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ap_bill_line_receipt_allocations_apBillLineId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ap_bill_line_receipt_allocations_apBillLineId_fkey",
+          "public",
+          "\"public\".\"ap_bill_line_receipt_allocations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ap_bill_line_receipt_allocations_apBillLineId_fkey\" on \"ap_bill_line_receipt_allocations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ap_bill_line_receipt_allocations_apBillLineId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ap_bill_line_receipt_allocations\"\nADD CONSTRAINT \"ap_bill_line_receipt_allocations_apBillLineId_fkey\"\nFOREIGN KEY (\"apBillLineId\")\nREFERENCES \"public\".\"ApBillLine\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ap_bill_line_receipt_allocations_apBillLineId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ap_bill_line_receipt_allocations_apBillLineId_fkey",
+          "public",
+          "\"public\".\"ap_bill_line_receipt_allocations\"",
+          "f",
+          "[\"apBillLineId\"]",
+          "\"public\".\"ApBillLine\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ap_bill_sources.ap_bill_sources_apBillId_fkey",
+    "label": "Add foreign key \"ap_bill_sources_apBillId_fkey\" on \"ap_bill_sources\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ap_bill_sources_apBillId_fkey",
+        "table": "ap_bill_sources"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ap_bill_sources_apBillId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ap_bill_sources_apBillId_fkey",
+          "public",
+          "\"public\".\"ap_bill_sources\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ap_bill_sources_apBillId_fkey\" on \"ap_bill_sources\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ap_bill_sources_apBillId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ap_bill_sources\"\nADD CONSTRAINT \"ap_bill_sources_apBillId_fkey\"\nFOREIGN KEY (\"apBillId\")\nREFERENCES \"public\".\"ApBill\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ap_bill_sources_apBillId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ap_bill_sources_apBillId_fkey",
+          "public",
+          "\"public\".\"ap_bill_sources\"",
+          "f",
+          "[\"apBillId\"]",
+          "\"public\".\"ApBill\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ap_bill_sources.ap_bill_sources_purchaseOrderId_fkey",
+    "label": "Add foreign key \"ap_bill_sources_purchaseOrderId_fkey\" on \"ap_bill_sources\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ap_bill_sources_purchaseOrderId_fkey",
+        "table": "ap_bill_sources"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ap_bill_sources_purchaseOrderId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ap_bill_sources_purchaseOrderId_fkey",
+          "public",
+          "\"public\".\"ap_bill_sources\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ap_bill_sources_purchaseOrderId_fkey\" on \"ap_bill_sources\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ap_bill_sources_purchaseOrderId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ap_bill_sources\"\nADD CONSTRAINT \"ap_bill_sources_purchaseOrderId_fkey\"\nFOREIGN KEY (\"purchaseOrderId\")\nREFERENCES \"public\".\"purchase_orders\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ap_bill_sources_purchaseOrderId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ap_bill_sources_purchaseOrderId_fkey",
+          "public",
+          "\"public\".\"ap_bill_sources\"",
+          "f",
+          "[\"purchaseOrderId\"]",
+          "\"public\".\"purchase_orders\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ap_bill_sources.ap_bill_sources_purchaseReceiptId_fkey",
+    "label": "Add foreign key \"ap_bill_sources_purchaseReceiptId_fkey\" on \"ap_bill_sources\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ap_bill_sources_purchaseReceiptId_fkey",
+        "table": "ap_bill_sources"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ap_bill_sources_purchaseReceiptId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ap_bill_sources_purchaseReceiptId_fkey",
+          "public",
+          "\"public\".\"ap_bill_sources\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ap_bill_sources_purchaseReceiptId_fkey\" on \"ap_bill_sources\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ap_bill_sources_purchaseReceiptId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ap_bill_sources\"\nADD CONSTRAINT \"ap_bill_sources_purchaseReceiptId_fkey\"\nFOREIGN KEY (\"purchaseReceiptId\")\nREFERENCES \"public\".\"purchase_receipts\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ap_bill_sources_purchaseReceiptId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ap_bill_sources_purchaseReceiptId_fkey",
+          "public",
+          "\"public\".\"ap_bill_sources\"",
+          "f",
+          "[\"purchaseReceiptId\"]",
+          "\"public\".\"purchase_receipts\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
