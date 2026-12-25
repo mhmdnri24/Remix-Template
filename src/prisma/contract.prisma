@@ -164,6 +164,9 @@ enum AccountDeterminationEvent {
 
 enum ApBillStatus {
   DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
   POSTED
   PARTIALLY_PAID
   PAID
@@ -1835,11 +1838,22 @@ model ApBill {
   paidAmount          Decimal(as: bigNumber)     @default(0)
   outstandingAmount   Decimal(as: bigNumber)     @default(0)
 
+  
+
   status              ApBillStatus               @default(DRAFT)
 
   description         String?
   postedAt            DateTime?
   postedById          Uuid?
+  submittedAt  DateTime?
+submittedById Uuid?
+
+approvedAt   DateTime?
+approvedById Uuid?
+
+voidedAt     DateTime?
+voidedById   Uuid?
+voidReason   String?
 
   company             Company                    @relation(fields: [companyId], references: [id])
   vendor              Vendor                     @relation(fields: [vendorId], references: [id])

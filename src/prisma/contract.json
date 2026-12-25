@@ -682,6 +682,18 @@
                 "value": "DRAFT"
               },
               {
+                "name": "PENDING_APPROVAL",
+                "value": "PENDING_APPROVAL"
+              },
+              {
+                "name": "APPROVED",
+                "value": "APPROVED"
+              },
+              {
+                "name": "REJECTED",
+                "value": "REJECTED"
+              },
+              {
                 "name": "POSTED",
                 "value": "POSTED"
               },
@@ -2665,6 +2677,23 @@
           },
           "ApBill": {
             "fields": {
+              "approvedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "approvedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "billDate": {
                 "nullable": false,
                 "type": {
@@ -2803,6 +2832,23 @@
                   "plane": "domain"
                 }
               },
+              "submittedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "submittedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "subtotal": {
                 "nullable": false,
                 "type": {
@@ -2838,6 +2884,30 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "voidReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "voidedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "voidedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               }
@@ -2971,6 +3041,12 @@
             },
             "storage": {
               "fields": {
+                "approvedAt": {
+                  "column": "approvedAt"
+                },
+                "approvedById": {
+                  "column": "approvedById"
+                },
                 "billDate": {
                   "column": "billDate"
                 },
@@ -3025,6 +3101,12 @@
                 "status": {
                   "column": "status"
                 },
+                "submittedAt": {
+                  "column": "submittedAt"
+                },
+                "submittedById": {
+                  "column": "submittedById"
+                },
                 "subtotal": {
                   "column": "subtotal"
                 },
@@ -3039,6 +3121,15 @@
                 },
                 "vendorInvoiceNumber": {
                   "column": "vendorInvoiceNumber"
+                },
+                "voidReason": {
+                  "column": "voidReason"
+                },
+                "voidedAt": {
+                  "column": "voidedAt"
+                },
+                "voidedById": {
+                  "column": "voidedById"
                 }
               },
               "namespaceId": "public",
@@ -28124,12 +28215,25 @@
             "ApBill": {
               "checks": [
                 {
-                  "expression": "\"status\" IN ('DRAFT', 'POSTED', 'PARTIALLY_PAID', 'PAID', 'VOIDED')",
-                  "name": "ApBill_status_check_fc14dd42",
+                  "expression": "\"status\" IN ('DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'POSTED', 'PARTIALLY_PAID', 'PAID', 'VOIDED')",
+                  "name": "ApBill_status_check_c3c57346",
                   "prefix": "ApBill_status_check"
                 }
               ],
               "columns": {
+                "approvedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "approvedById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "billDate": {
                   "codecId": "pg/date-string@1",
                   "dataType": "pg/date",
@@ -28260,6 +28364,19 @@
                     "plane": "storage"
                   }
                 },
+                "submittedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "submittedById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
                 "subtotal": {
                   "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
@@ -28295,6 +28412,24 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "voidReason": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "voidedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "voidedById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -49653,6 +49788,9 @@
               "kind": "valueSet",
               "values": [
                 "DRAFT",
+                "PENDING_APPROVAL",
+                "APPROVED",
+                "REJECTED",
                 "POSTED",
                 "PARTIALLY_PAID",
                 "PAID",
@@ -50250,7 +50388,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "232be728129732e488d5ee5312d7d09585e2e15de4f389c51ee4de15ec1ef638"
+    "storageHash": "814c069ccb974599abea7c8b97fd71fc695a940390b873302fcc136049bea4f5"
   },
   "execution": {
     "executionHash": "74a9effdda85e6cd258a6dd582e567196f08aafb5135f42d627ea4b3b7329a9b",

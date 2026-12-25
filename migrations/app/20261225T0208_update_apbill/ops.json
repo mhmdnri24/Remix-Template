@@ -1,0 +1,519 @@
+[
+  {
+    "id": "dropCheckConstraint.ApBill.ApBill_status_check_fc14dd42",
+    "label": "Drop check constraint \"ApBill_status_check_fc14dd42\" on \"ApBill\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApBill_status_check_fc14dd42",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApBill_status_check_fc14dd42\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApBill_status_check_fc14dd42",
+          "public",
+          "\"public\".\"ApBill\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"ApBill_status_check_fc14dd42\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop check constraint \"ApBill_status_check_fc14dd42\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\" DROP CONSTRAINT \"ApBill_status_check_fc14dd42\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"ApBill_status_check_fc14dd42\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApBill_status_check_fc14dd42",
+          "public",
+          "\"public\".\"ApBill\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApBill_status_check_fc14dd42\" on \"ApBill\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBill.approvedAt",
+    "label": "Add column \"approvedAt\" to \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "approvedAt",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"approvedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "approvedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"approvedAt\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"approvedAt\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\" ADD COLUMN \"approvedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"approvedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "approvedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"approvedAt\" on \"ApBill\""
+        }
+      },
+      {
+        "description": "verify column \"approvedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "approvedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBill.approvedById",
+    "label": "Add column \"approvedById\" to \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "approvedById",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"approvedById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "approvedById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"approvedById\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"approvedById\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\" ADD COLUMN \"approvedById\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"approvedById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "approvedById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"approvedById\" on \"ApBill\""
+        }
+      },
+      {
+        "description": "verify column \"approvedById\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "approvedById",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBill.submittedAt",
+    "label": "Add column \"submittedAt\" to \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "submittedAt",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"submittedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "submittedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"submittedAt\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"submittedAt\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\" ADD COLUMN \"submittedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"submittedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "submittedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"submittedAt\" on \"ApBill\""
+        }
+      },
+      {
+        "description": "verify column \"submittedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "submittedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBill.submittedById",
+    "label": "Add column \"submittedById\" to \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "submittedById",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"submittedById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "submittedById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"submittedById\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"submittedById\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\" ADD COLUMN \"submittedById\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"submittedById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "submittedById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"submittedById\" on \"ApBill\""
+        }
+      },
+      {
+        "description": "verify column \"submittedById\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "submittedById",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBill.voidReason",
+    "label": "Add column \"voidReason\" to \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "voidReason",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"voidReason\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "voidReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"voidReason\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"voidReason\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\" ADD COLUMN \"voidReason\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"voidReason\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "voidReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"voidReason\" on \"ApBill\""
+        }
+      },
+      {
+        "description": "verify column \"voidReason\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "voidReason",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBill.voidedAt",
+    "label": "Add column \"voidedAt\" to \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "voidedAt",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"voidedAt\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "voidedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"voidedAt\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"voidedAt\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\" ADD COLUMN \"voidedAt\" timestamptz(3)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"voidedAt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "voidedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"voidedAt\" on \"ApBill\""
+        }
+      },
+      {
+        "description": "verify column \"voidedAt\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "voidedAt",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ApBill.voidedById",
+    "label": "Add column \"voidedById\" to \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "voidedById",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"voidedById\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "voidedById"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"voidedById\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"voidedById\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\" ADD COLUMN \"voidedById\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"voidedById\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "voidedById"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"voidedById\" on \"ApBill\""
+        }
+      },
+      {
+        "description": "verify column \"voidedById\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ApBill",
+          "voidedById",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.ApBill.ApBill_status_check_c3c57346",
+    "label": "Add check constraint \"ApBill_status_check_c3c57346\" on \"ApBill\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "ApBill_status_check_c3c57346",
+        "table": "ApBill"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ApBill_status_check_c3c57346\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ApBill_status_check_c3c57346",
+          "public",
+          "\"public\".\"ApBill\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ApBill_status_check_c3c57346\" on \"ApBill\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"ApBill_status_check_c3c57346\"",
+        "sql": "ALTER TABLE \"public\".\"ApBill\" ADD CONSTRAINT \"ApBill_status_check_c3c57346\" CHECK (\"status\" IN ('DRAFT', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED', 'POSTED', 'PARTIALLY_PAID', 'PAID', 'VOIDED'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"ApBill_status_check_c3c57346\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "ApBill_status_check_c3c57346",
+          "public",
+          "\"public\".\"ApBill\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

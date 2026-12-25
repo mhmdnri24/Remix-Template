@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'232be728129732e488d5ee5312d7d09585e2e15de4f389c51ee4de15ec1ef638'>;
+  StorageHashBase<'814c069ccb974599abea7c8b97fd71fc695a940390b873302fcc136049bea4f5'>;
 export type ExecutionHash =
   ExecutionHashBase<'74a9effdda85e6cd258a6dd582e567196f08aafb5135f42d627ea4b3b7329a9b'>;
 export type ProfileHash =
@@ -381,8 +381,24 @@ type FieldTypeOverrides = {
       };
       readonly ApBill: {
         readonly status: {
-          readonly output: 'DRAFT' | 'POSTED' | 'PARTIALLY_PAID' | 'PAID' | 'VOIDED';
-          readonly input: 'DRAFT' | 'POSTED' | 'PARTIALLY_PAID' | 'PAID' | 'VOIDED';
+          readonly output:
+            | 'DRAFT'
+            | 'PENDING_APPROVAL'
+            | 'APPROVED'
+            | 'REJECTED'
+            | 'POSTED'
+            | 'PARTIALLY_PAID'
+            | 'PAID'
+            | 'VOIDED';
+          readonly input:
+            | 'DRAFT'
+            | 'PENDING_APPROVAL'
+            | 'APPROVED'
+            | 'REJECTED'
+            | 'POSTED'
+            | 'PARTIALLY_PAID'
+            | 'PAID'
+            | 'VOIDED';
         };
       };
       readonly ApBillSource: {
@@ -1224,8 +1240,24 @@ type ColumnTypeOverrides = {
     };
     readonly ApBill: {
       readonly status: {
-        readonly output: 'DRAFT' | 'POSTED' | 'PARTIALLY_PAID' | 'PAID' | 'VOIDED';
-        readonly input: 'DRAFT' | 'POSTED' | 'PARTIALLY_PAID' | 'PAID' | 'VOIDED';
+        readonly output:
+          | 'DRAFT'
+          | 'PENDING_APPROVAL'
+          | 'APPROVED'
+          | 'REJECTED'
+          | 'POSTED'
+          | 'PARTIALLY_PAID'
+          | 'PAID'
+          | 'VOIDED';
+        readonly input:
+          | 'DRAFT'
+          | 'PENDING_APPROVAL'
+          | 'APPROVED'
+          | 'REJECTED'
+          | 'POSTED'
+          | 'PARTIALLY_PAID'
+          | 'PAID'
+          | 'VOIDED';
       };
     };
     readonly ApprovalCycle: {
@@ -2016,6 +2048,8 @@ export namespace Models {
     readonly [RelationKeys]?: 'fiscalYear' | 'glBalances' | 'journalEntries';
   };
   export type public_ApBill = {
+    approvedAt: FieldOutputTypes['public']['ApBill']['approvedAt'];
+    approvedById: FieldOutputTypes['public']['ApBill']['approvedById'];
     billDate: FieldOutputTypes['public']['ApBill']['billDate'];
     billNumber: FieldOutputTypes['public']['ApBill']['billNumber'];
     companyId: FieldOutputTypes['public']['ApBill']['companyId'];
@@ -2034,11 +2068,16 @@ export namespace Models {
     postedAt: FieldOutputTypes['public']['ApBill']['postedAt'];
     postedById: FieldOutputTypes['public']['ApBill']['postedById'];
     status: FieldOutputTypes['public']['ApBill']['status'];
+    submittedAt: FieldOutputTypes['public']['ApBill']['submittedAt'];
+    submittedById: FieldOutputTypes['public']['ApBill']['submittedById'];
     subtotal: FieldOutputTypes['public']['ApBill']['subtotal'];
     taxTotal: FieldOutputTypes['public']['ApBill']['taxTotal'];
     updatedAt: FieldOutputTypes['public']['ApBill']['updatedAt'];
     vendorId: FieldOutputTypes['public']['ApBill']['vendorId'];
     vendorInvoiceNumber: FieldOutputTypes['public']['ApBill']['vendorInvoiceNumber'];
+    voidReason: FieldOutputTypes['public']['ApBill']['voidReason'];
+    voidedAt: FieldOutputTypes['public']['ApBill']['voidedAt'];
+    voidedById: FieldOutputTypes['public']['ApBill']['voidedById'];
     company: public_Company;
     currency: public_Currency;
     journalEntry: public_JournalEntry | null;
@@ -5074,6 +5113,19 @@ type ContractBase = Omit<
             };
             readonly ApBill: {
               columns: {
+                readonly approvedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly approvedById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly billDate: {
                   readonly dataType: 'pg/date';
                   readonly codecId: 'pg/date-string@1';
@@ -5209,6 +5261,19 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly submittedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly submittedById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly subtotal: {
                   readonly dataType: 'pg/numeric';
                   readonly codecId: 'pg/numeric-bignumber@1';
@@ -5246,6 +5311,25 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly voidReason: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly voidedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly voidedById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -21796,7 +21880,16 @@ type ContractBase = Omit<
             };
             readonly ApBillStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['DRAFT', 'POSTED', 'PARTIALLY_PAID', 'PAID', 'VOIDED'];
+              readonly values: readonly [
+                'DRAFT',
+                'PENDING_APPROVAL',
+                'APPROVED',
+                'REJECTED',
+                'POSTED',
+                'PARTIALLY_PAID',
+                'PAID',
+                'VOIDED',
+              ];
             };
             readonly ApprovalApproverType: {
               readonly kind: 'valueSet';
@@ -23008,6 +23101,18 @@ type ContractBase = Omit<
           };
           readonly ApBill: {
             readonly fields: {
+              readonly approvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly approvedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly billDate: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
@@ -23103,6 +23208,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly submittedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly submittedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly subtotal: {
                 readonly nullable: false;
                 readonly type: {
@@ -23132,6 +23249,22 @@ type ContractBase = Omit<
               readonly vendorInvoiceNumber: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly voidReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly voidedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly voidedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
             readonly relations: {
@@ -23233,6 +23366,8 @@ type ContractBase = Omit<
               readonly table: 'ApBill';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly approvedAt: { readonly column: 'approvedAt' };
+                readonly approvedById: { readonly column: 'approvedById' };
                 readonly billDate: { readonly column: 'billDate' };
                 readonly billNumber: { readonly column: 'billNumber' };
                 readonly companyId: { readonly column: 'companyId' };
@@ -23251,11 +23386,16 @@ type ContractBase = Omit<
                 readonly postedAt: { readonly column: 'postedAt' };
                 readonly postedById: { readonly column: 'postedById' };
                 readonly status: { readonly column: 'status' };
+                readonly submittedAt: { readonly column: 'submittedAt' };
+                readonly submittedById: { readonly column: 'submittedById' };
                 readonly subtotal: { readonly column: 'subtotal' };
                 readonly taxTotal: { readonly column: 'taxTotal' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly vendorId: { readonly column: 'vendorId' };
                 readonly vendorInvoiceNumber: { readonly column: 'vendorInvoiceNumber' };
+                readonly voidReason: { readonly column: 'voidReason' };
+                readonly voidedAt: { readonly column: 'voidedAt' };
+                readonly voidedById: { readonly column: 'voidedById' };
               };
             };
           };
@@ -39396,6 +39536,9 @@ type ContractBase = Omit<
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
               { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+              { readonly name: 'PENDING_APPROVAL'; readonly value: 'PENDING_APPROVAL' },
+              { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
               { readonly name: 'POSTED'; readonly value: 'POSTED' },
               { readonly name: 'PARTIALLY_PAID'; readonly value: 'PARTIALLY_PAID' },
               { readonly name: 'PAID'; readonly value: 'PAID' },
@@ -40052,6 +40195,9 @@ type ContractBase = Omit<
           ];
           readonly ApBillStatus: readonly [
             { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+            { readonly name: 'PENDING_APPROVAL'; readonly value: 'PENDING_APPROVAL' },
+            { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
+            { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
             { readonly name: 'POSTED'; readonly value: 'POSTED' },
             { readonly name: 'PARTIALLY_PAID'; readonly value: 'PARTIALLY_PAID' },
             { readonly name: 'PAID'; readonly value: 'PAID' },
