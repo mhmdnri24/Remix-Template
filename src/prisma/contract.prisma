@@ -550,6 +550,11 @@ enum InventoryIssueSourceType {
   SCRAP
 }
 
+enum PurchaseOrderClosureMode {
+  AUTOMATIC
+  MANUAL
+}
+
 // ============================================================
 // COMPANY & ORGANIZATION
 // ============================================================
@@ -830,7 +835,7 @@ model ItemClass {
   isSellable                Boolean                               @default(false)
   description               String?
   isActive                  Boolean                               @default(true)
-
+    requiresReceiptByDefault Boolean?
   createdAt                 DateTime                              @default(now()) @onCreate(now())
   updatedAt                 temporal.UpdatedAt
 
@@ -863,6 +868,7 @@ model InventoryItem {
   barcode                   String(storage: varchar, length: 100)?
 
   isActive                  Boolean                                @default(true)
+   requiresReceiptOverride Boolean?
 
   createdAt                 DateTime                               @default(now()) @onCreate(now())
   updatedAt                 temporal.UpdatedAt
@@ -2784,6 +2790,9 @@ model PurchaseOrder {
 
   createdAt             DateTime                           @default(now()) @onCreate(now())
   updatedAt             temporal.UpdatedAt
+   closureMode PurchaseOrderClosureMode?
+  closedAt    DateTime?
+  closedById  Uuid?
 
   @@unique([companyId, orderNumber])
   @@unique([companyId, idempotencyKey])
@@ -2802,7 +2811,7 @@ model PurchaseOrderLine {
   purchaseOrderId      Uuid
   lineNumber           Int
 
-  // Referensi sumber baris.
+  // Referensi sumber baris..
   requisitionLineId    Uuid?
   quotationLineId      Uuid?
   directPurchaseLineId Uuid?
@@ -2829,6 +2838,7 @@ model PurchaseOrderLine {
   taxCodeId            Uuid?
 
   status               ProcurementLineStatus                  @default(OPEN)
+   requiresReceipt Boolean @default(true)
 
   branchId             Uuid
   warehouseId          Uuid
