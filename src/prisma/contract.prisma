@@ -2811,7 +2811,7 @@ model PurchaseOrderLine {
   purchaseOrderId      Uuid
   lineNumber           Int
 
-  // Referensi sumber baris.
+  // Referensi sumber baris..
   requisitionLineId    Uuid?
   quotationLineId      Uuid?
   directPurchaseLineId Uuid?
