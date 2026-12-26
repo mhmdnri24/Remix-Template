@@ -1,0 +1,119 @@
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --fiori-text: #eaecee;
+  --fiori-label: #a9b4be;
+  --fiori-brand: #4db1ff;
+  --fiori-bg: #12171c;
+  --fiori-line: #333f4b;
+  --fiori-field: #8396a8;
+  --fiori-hover: #2a3642;
+
+  --sap-brand: #4db1ff;
+  --sap-brand-hover: #7cc8ff;
+  --sap-selected-bg: #14344f;
+  --sap-selected-border: #4db1ff;
+  --sap-hover-bg: #2a3642;
+  --sap-shell-bg: #1d232a;
+  --sap-text: #eaecee;
+  --sap-text-muted: #a9b4be;
+  --sap-border: #333f4b;
+
+  --brand: #0070f2;
+  --brand-dark: #4db1ff;
+  --focus: #7cc8ff;
+  --text: #eaecee;
+  --label: #a9b4be;
+  --field-border: #8396a8;
+  --field-border-soft: #3a4753;
+  --btn-border: #46535f;
+  --hover: #2a3642;
+  --sel: #14344f;
+  --line: #333f4b;
+  --rowline: #2c3742;
+  --page: #12171c;
+  --surface: #1d232a;
+  --surface-2: #232b33;
+  --pos: #97dd40;
+  --pos-bg: #1c2b17;
+  --pos-line: #3d5c2a;
+  --pos-strong: #6dad1f;
+  --crit: #ffb300;
+  --crit-bg: #2f2610;
+  --crit-line: #6b5415;
+  --crit-strong: #e9a100;
+  --neg: #ff8888;
+  --neg-bg: #331a20;
+  --neg-line: #6e2f38;
+  --neg-strong: #fa6161;
+  --info-bg: #132c42;
+  --info-line: #1f5278;
+  --info-strong: #4db1ff;
+  --neutral-bg: #2a323a;
+
+  body { background: var(--page); color: var(--text); }
+
+  /* Button */
+  .btn { background: var(--surface-2); }
+  .btn:hover { background: var(--hover); }
+  .btn:active { background: #33414e; }
+  .btn-emph { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn-emph:hover { background: #0064d9; border-color: #0064d9; }
+  .btn-emph:active { background: #0058b8; }
+  .btn-accept { background: var(--pos-bg); border-color: var(--pos-line); }
+  .btn-accept:hover, .btn-accept:active { background: #273d1f; }
+  .btn-reject { background: var(--neg-bg); border-color: var(--neg-line); }
+  .btn-reject:hover, .btn-reject:active { background: #45222a; }
+  .btn-attn { background: var(--crit-bg); border-color: var(--crit-line); }
+  .btn-attn:hover { background: #3f3313; }
+  .btn-ghost { background: transparent; border-color: transparent; }
+  .btn-ghost:hover { background: var(--sel); }
+  .btn-neutral { background: var(--neutral-bg); border-color: var(--btn-border); }
+  .btn-soon { background: var(--surface); border-color: var(--line); color: #5b7590; }
+
+  /* Field */
+  .field { background-color: #161c22; }
+  .field:hover { background-color: #1a2128; border-color: #4a5865; border-bottom-color: var(--field-border); }
+  .field-ok, .field-ok:hover { background-color: var(--pos-bg); border-color: var(--pos-line); border-bottom-color: var(--pos-strong); }
+  .field-info, .field-info:hover { background-color: var(--info-bg); border-color: var(--info-line); border-bottom-color: var(--info-strong); }
+  .field-warn, .field-warn:hover { background-color: var(--crit-bg); border-color: var(--crit-line); border-bottom-color: var(--crit-strong); }
+  .field-err, .field-err:hover { background-color: #161c22; border-color: var(--neg-strong); }
+  .sel-native {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eaecee' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l8 8 8-8'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px;
+  }
+
+  /* Surface */
+  .popup, .hz-menu, .panel, .dt, .dlg-box, .toast, .tabs, .dt-bar { background: var(--surface); }
+  .popup, .hz-menu, .dt-bar, .panel-h { border-color: #4a5865; }
+  .mi { background: var(--surface); }
+  .mi:hover, .popup .opt:hover, .li:hover, .tab:hover { background: var(--hover); }
+  .popup .opt.sel, .li.sel { background: var(--sel); }
+  .cbx .cbx-btn:hover { border-color: var(--info-line); }
+
+  /* Table */
+  .dt-table th { background: var(--surface-2); border-bottom-color: #4a5865; }
+  .dt-table tbody tr:hover td { background: var(--hover); }
+  .dt-table tbody tr.dt-picked td { background: var(--sel); }
+
+  /* Checkbox, radio, switch */
+  .chk input, .rad input, .sw .tr { background: #161c22; }
+  .chk input:hover, .rad input:hover { background: var(--sel); }
+  .chk.warn input { background: var(--crit-bg); }
+  .chk.err input { background: var(--neg-bg); }
+  .chk.info input { background: var(--info-bg); }
+  .sw input:checked + .tr { background: var(--brand-dark); }
+  .sw input:checked + .tr::before { color: #0b1a27; }
+  .sw input:checked + .tr::after { background: #0b1a27; }
+
+  /* Lain-lain */
+  .strip-info, .b-info { color: #8fd0ff; }
+  .b-none { border-color: var(--btn-border); }
+  .strip .x:hover { background: rgba(255, 255, 255, 0.1); }
+  .avatar { background: #12456b; color: #d1efff; }
+  .prog { background: var(--neutral-bg); }
+  .dlg-backdrop { background: rgba(0, 0, 0, 0.65); }
+  code.k { background: var(--neutral-bg); }
+}

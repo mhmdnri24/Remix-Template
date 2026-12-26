@@ -1,0 +1,89 @@
+:root[data-theme="dark"] {
+  /* Variabel app.css */
+  --fiori-text: #eaecee;
+  --fiori-label: #a9b4be;
+  --fiori-brand: #4db1ff;
+  --fiori-bg: #12171c;
+  --fiori-line: #333f4b;
+  --fiori-field: #8396a8;
+  --fiori-hover: #2a3642;
+  --sap-brand-hover: #7cc8ff;
+  --sap-selected-bg: #14344f;
+  --sap-selected-border: #4db1ff;
+  --sap-hover-bg: #2a3642;
+  --sap-shell-bg: #1d232a;
+  --sap-text: #eaecee;
+  --sap-text-muted: #a9b4be;
+  --sap-border: #333f4b;
+  --sap-accent-teal: #5eead4;
+
+  /* Permukaan putih */
+  .fiori-shell,
+  .fiori-tabbar,
+  .fiori-search,
+  .fiori-popover,
+  .fiori-nav-popover,
+  .fiori-nav-popover::before,
+  .fiori-tab-dropdown,
+  .fiori-footer { background: #1d232a; }
+
+  .fiori-popover,
+  .fiori-popover-head,
+  .fiori-nav-popover,
+  .fiori-nav-popover::before,
+  .fiori-nav-footer,
+  .fiori-tab-dropdown,
+  .fiori-tab-dropdown-group,
+  .fiori-tab-dropdown-heading,
+  .fiori-dropdown-group,
+  .fiori-nav-nested > .fiori-nav-list,
+  .fiori-footer,
+  .fiori-footer-clock { border-color: #333f4b; }
+
+  /* Teks */
+  .fiori-tab-dropdown-item,
+  .fiori-tab-dropdown-heading,
+  .fiori-dropdown-item,
+  .fiori-dropdown-heading { color: #eaecee; }
+  .fiori-footer { color: #a9b4be; }
+
+  /* Hover dan aktif */
+  .fiori-tab:hover,
+  .fiori-tab-dropdown-item:hover,
+  .fiori-dropdown-item:hover { background: #2a3642; }
+
+  .fiori-tab.is-open,
+  .fiori-tab-dropdown-item.is-active,
+  .fiori-tab-dropdown-heading.is-active,
+  .fiori-dropdown-item.is-active,
+  .fiori-dropdown-heading.is-active { background: #14344f; color: #7cc8ff; }
+
+  .fiori-popover-item:hover { background: #331a20; color: #ff8888; }
+
+  /* Latar konten dan overlay */
+  .fiori-content--with-bg { background-color: #12171c; }
+  .fiori-content--with-bg::after { background: rgba(18, 23, 28, 0.94); }
+
+  /* Card dan header halaman */
+  .fiori-card,
+  .fiori-page-header,
+  .fiori-content-inner .ag-root-wrapper,
+  form.space-y-6,
+  .rounded-xl.border.bg-white {
+    background-color: #1d232a !important;
+    border-color: #333f4b !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+  }
+  .fiori-page-title-section { background: #1d232a; border-color: #333f4b; }
+
+  /* Class Tailwind yang umum dipakai di TSX */
+  .bg-white { background-color: #1d232a; }
+  .bg-gray-50, .bg-slate-50, .bg-gray-100, .bg-slate-100 { background-color: #232b33; }
+  .text-black, .text-gray-900, .text-gray-800, .text-gray-700,
+  .text-slate-900, .text-slate-800, .text-slate-700 { color: #eaecee; }
+  .text-gray-600, .text-gray-500, .text-slate-600, .text-slate-500 { color: #a9b4be; }
+  .border-gray-100, .border-gray-200, .border-gray-300,
+  .border-slate-100, .border-slate-200, .border-slate-300 { border-color: #333f4b; }
+
+ 
+}

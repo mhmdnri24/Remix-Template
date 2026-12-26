@@ -258,6 +258,7 @@ export default [
       "ap/vendor-invoices/edit/:id",
       "routes/accounts-payable/vendor-invoices/edit/$id.tsx",
     ), 
+    route("set-theme", "routes/set-theme.ts"),
 
     route("ui-kit", "routes/ui-kit.tsx"),
   ]),
