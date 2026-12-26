@@ -1,4 +1,4 @@
-import { useFetcher, useLoaderData, useNavigate } from "react-router";
+import { Link, useFetcher, useLoaderData, useNavigate } from "react-router";
 import type { ColDef } from "ag-grid-community";
 import { Breadcrumb, Button } from "~/components/horizon-ui-kit";
 import { Input } from "~/components/horizon-ui-kit/components/Field";
@@ -17,6 +17,7 @@ const base = "procurement.purchase_receipts";
 const tabs = [
   { id: "details", label: "Details" },
   { id: "orders", label: "Orders" },
+  { id: "apBills", label: "AP Bills" },
   { id: "audit", label: "Audit Information" },
 ];
 
@@ -112,6 +113,21 @@ export default function PurchaseReceiptDetailRoute() {
     { field: "receivedQuantity", headerName: "Received Qty", width: 125, type: "rightAligned" },
     { field: "acceptedQuantity", headerName: "Accepted Qty", width: 125, type: "rightAligned" },
     { field: "rejectedQuantity", headerName: "Rejected Qty", width: 125, type: "rightAligned" },
+    { field: "returnedQuantity", headerName: "Returned Qty", width: 125, type: "rightAligned" },
+    { field: "netReceivedQuantity", headerName: "Net Received Qty", width: 140, type: "rightAligned" },
+    { field: "billedQuantity", headerName: "Billed Qty", width: 115, type: "rightAligned" },
+    {
+      field: "outstandingBillingQuantity",
+      headerName: "Outstanding Billing Qty",
+      width: 165,
+      type: "rightAligned",
+    },
+    {
+      field: "billingStatus",
+      headerName: "Billing Status",
+      width: 150,
+      cellRenderer: (p: { value?: string }) => (p.value ? <StatusBadge status={p.value} /> : "—"),
+    },
     { field: "uom", headerName: "UOM", width: 85 },
     { field: "warehouse", headerName: "Warehouse", width: 155 },
     { field: "location", headerName: "Location", width: 130 },
@@ -255,6 +271,16 @@ export default function PurchaseReceiptDetailRoute() {
             {ro("Receipt Date", record.receiptDate)}
             {ro("Purchase Order", record.orderNumber)}
             {ro("Vendor", `${record.vendorCode} - ${record.vendorName}`)}
+            <Field label="Receipt Status">
+              <div className="pt-1">
+                <StatusBadge status={record.status} />
+              </div>
+            </Field>
+            <Field label="Billing Status">
+              <div className="pt-1">
+                <StatusBadge status={record.billingStatus} />
+              </div>
+            </Field>
           </>,
           <>
             {ro("PO Date", record.orderDate)}
@@ -264,10 +290,12 @@ export default function PurchaseReceiptDetailRoute() {
           </>,
           <>
             {ro("Total Ordered", record.summary.totalOrdered)}
-            {ro("Previously Received", record.summary.previouslyReceived)}
             {ro("Current Received", record.summary.currentReceived)}
             {ro("Accepted Qty", record.summary.acceptedQuantity)}
-            {ro("Rejected Qty", record.summary.rejectedQuantity)}
+            {ro("Returned Qty", record.summary.returnedQuantity)}
+            {ro("Net Received Qty", record.summary.netReceivedQuantity)}
+            {ro("Billed Qty", record.summary.billedQuantity)}
+            {ro("Outstanding Billing Qty", record.summary.outstandingBillingQuantity)}
           </>,
         ]}
         panels={{
@@ -292,6 +320,56 @@ export default function PurchaseReceiptDetailRoute() {
                 columnDefs={poLineCols}
                 getRowId={(p) => p.data.id}
               />
+            </div>
+          ),
+          apBills: (
+            <div className="overflow-x-auto rounded border border-[#E2E8F0]">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-[#E2E8F0] bg-[#F7FAFC] text-left text-xs font-medium text-[#4A5568]">
+                    <th className="px-3 py-2">Bill #</th>
+                    <th className="px-3 py-2">Vendor Invoice #</th>
+                    <th className="px-3 py-2">Bill Date</th>
+                    <th className="px-3 py-2 text-right">Allocated Qty</th>
+                    <th className="px-3 py-2 text-right">Allocated Amount</th>
+                    <th className="px-3 py-2 text-right">Bill Grand Total</th>
+                    <th className="px-3 py-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0]">
+                  {record.apBills.length ? (
+                    record.apBills.map((b) => (
+                      <tr key={b.id} className="hover:bg-[#F7FAFC]">
+                        <td className="px-3 py-2 font-medium text-[#0070f2]">
+                          <Link to={`/ap/vendor-invoices/${b.id}`} className="hover:underline">
+                            {b.billNumber}
+                          </Link>
+                        </td>
+                        <td className="px-3 py-2 text-[#4A5568]">{b.vendorInvoiceNumber}</td>
+                        <td className="px-3 py-2 text-[#4A5568]">{b.billDate ?? "—"}</td>
+                        <td className="px-3 py-2 text-right text-[#1A202C]">
+                          {b.allocatedQuantity}
+                        </td>
+                        <td className="px-3 py-2 text-right text-[#1A202C]">
+                          {money(b.allocatedAmount)}
+                        </td>
+                        <td className="px-3 py-2 text-right text-[#1A202C]">
+                          {money(b.grandTotal)}
+                        </td>
+                        <td className="px-3 py-2">
+                          <StatusBadge status={b.status} />
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={7} className="px-3 py-4 text-center text-[#718096]">
+                        Belum ada AP Bill yang menggunakan Receipt ini.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           ),
           audit: (

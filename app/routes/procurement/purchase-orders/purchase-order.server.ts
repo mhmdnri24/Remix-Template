@@ -3,6 +3,10 @@ import { db } from "../../../../src/prisma/db";
 import { assertLocation } from "../../../.server/procurement/location.server";
 import { submitForApproval } from "../../../.server/approval-engine/approval-engine.server";
 import { PurchaseRequestError } from "../../../.server/procurement/errors";
+import {
+  calculateProcurementProgress,
+  type BillingState,
+} from "../../../.server/procurement/procurement-progress.server";
 import { purchaseOrderApprovalAdapter } from "./purchase-order.adapter";
 
 export { PurchaseRequestError };
@@ -606,6 +610,100 @@ export async function getPurchaseOrder(companyId: string, id: string) {
     ? await p.VendorQuotation.where((q) => q.id.in(quotIds)).all()
     : [];
 
+  const poLineIds = lines.map((l) => l.id);
+  const progress = await calculateProcurementProgress({ orm: db.orm }, companyId, [], poLineIds);
+  const lineProgressMap = new Map(progress.orderLines.map((pl) => [pl.purchaseOrderLineId, pl]));
+  const orderProgress = progress.orders[0];
+
+  const receiptIds = receipts.map((r) => r.id);
+  const allReceiptLines = receiptIds.length
+    ? await p.PurchaseReceiptLine.where((rl) => rl.purchaseReceiptId.in(receiptIds)).all()
+    : [];
+  const receiptLineIds = allReceiptLines.map((rl) => rl.id);
+
+  const [poSources, receiptSources, receiptAllocs, orderAllocs] = await Promise.all([
+    p.ApBillSource.where({ purchaseOrderId: id }).all(),
+    receiptIds.length
+      ? p.ApBillSource.where((s) => s.purchaseReceiptId.in(receiptIds)).all()
+      : Promise.resolve([]),
+    receiptLineIds.length
+      ? p.ApBillLineReceiptAllocation.where((a) =>
+          a.purchaseReceiptLineId.in(receiptLineIds),
+        ).all()
+      : Promise.resolve([]),
+    poLineIds.length
+      ? p.ApBillLineOrderAllocation.where((a) => a.purchaseOrderLineId.in(poLineIds)).all()
+      : Promise.resolve([]),
+  ]);
+
+  const allocBillLineIds = Array.from(
+    new Set([
+      ...receiptAllocs.map((a) => a.apBillLineId),
+      ...orderAllocs.map((a) => a.apBillLineId),
+    ]),
+  );
+  const allocBillLines = allocBillLineIds.length
+    ? await p.ApBillLine.where((l) => l.id.in(allocBillLineIds)).all()
+    : [];
+  const billLineToBillId = new Map(allocBillLines.map((l) => [l.id, l.apBillId]));
+
+  const relatedBillIds = Array.from(
+    new Set([
+      ...poSources.map((s) => s.apBillId),
+      ...receiptSources.map((s) => s.apBillId),
+      ...allocBillLines.map((l) => l.apBillId),
+    ]),
+  );
+  const relatedBills = relatedBillIds.length
+    ? await p.ApBill.where((b) => b.id.in(relatedBillIds)).all()
+    : [];
+
+  const activePostedBillStatuses = new Set(["POSTED", "PARTIALLY_PAID", "PAID"]);
+  const activePostedBillIds = new Set(
+    relatedBills.filter((b) => activePostedBillStatuses.has(b.status)).map((b) => b.id),
+  );
+
+  const allocatedAmountByBillId = new Map<string, BigNumber>();
+  let totalBilledAmount = new BigNumber(0);
+  for (const a of receiptAllocs) {
+    const billId = billLineToBillId.get(a.apBillLineId);
+    if (!billId) continue;
+    const amt = new BigNumber(String(a.billedQuantity)).times(String(a.unitCost));
+    allocatedAmountByBillId.set(billId, (allocatedAmountByBillId.get(billId) ?? new BigNumber(0)).plus(amt));
+    if (activePostedBillIds.has(billId)) {
+      totalBilledAmount = totalBilledAmount.plus(amt);
+    }
+  }
+  for (const a of orderAllocs) {
+    const billId = billLineToBillId.get(a.apBillLineId);
+    if (!billId) continue;
+    const amt = new BigNumber(String(a.billedQuantity)).times(String(a.unitCost));
+    allocatedAmountByBillId.set(billId, (allocatedAmountByBillId.get(billId) ?? new BigNumber(0)).plus(amt));
+    if (activePostedBillIds.has(billId)) {
+      totalBilledAmount = totalBilledAmount.plus(amt);
+    }
+  }
+
+  const mapBillingStatus = (state: BillingState | undefined): "NOT_BILLED" | "PARTIALLY_BILLED" | "BILLED" =>
+    state === "FULLY_BILLED" ? "BILLED" : state === "PARTIALLY_BILLED" ? "PARTIALLY_BILLED" : "NOT_BILLED";
+
+  const orderAmount = new BigNumber(String(row.grandTotal ?? "0"));
+  const receivedAmount = lines.reduce((acc, line) => {
+    const lp = lineProgressMap.get(line.id);
+    const qty = new BigNumber(lp?.netReceivedQuantity ?? String(line.receivedQuantity));
+    return acc.plus(qty.times(String(line.unitPrice)));
+  }, new BigNumber(0));
+  const outstandingBillingAmount = BigNumber.max(0, orderAmount.minus(totalBilledAmount));
+
+  const receiptStatus: "OPEN" | "PARTIALLY_RECEIVED" | "RECEIVED" =
+    orderProgress?.receivingState === "COMPLETED"
+      ? "RECEIVED"
+      : orderProgress?.receivingState === "PARTIAL"
+        ? "PARTIALLY_RECEIVED"
+        : "OPEN";
+  const billingStatus = mapBillingStatus(orderProgress?.billingState);
+  const closureStatus: "OPEN" | "CLOSED" = row.status === "CLOSED" ? "CLOSED" : "OPEN";
+
   return {
     id: row.id,
     orderNumber: row.orderNumber,
@@ -647,6 +745,15 @@ export async function getPurchaseOrder(companyId: string, id: string) {
     description: row.description ?? "",
     revisionNumber: row.revisionNumber,
     status: row.status,
+    billingSummary: {
+      orderAmount: orderAmount.toFixed(2),
+      receivedAmount: receivedAmount.toFixed(2),
+      billedAmount: totalBilledAmount.toFixed(2),
+      outstandingBillingAmount: outstandingBillingAmount.toFixed(2),
+      receiptStatus,
+      billingStatus,
+      closureStatus,
+    },
     lines: lines
       .sort((a, b) => a.lineNumber - b.lineNumber)
       .map((line) => {
@@ -660,6 +767,7 @@ export async function getPurchaseOrder(companyId: string, id: string) {
         const req = rl ? requisitions.find((r) => r.id === rl.requisitionId) : undefined;
         const ql = qLines.find((x) => x.id === line.quotationLineId);
         const q = ql ? quotations.find((vq) => vq.id === ql.vendorQuotationId) : undefined;
+        const lp = lineProgressMap.get(line.id);
 
         const sourceRef = req
           ? `${req.requisitionNumber} / L${rl?.lineNumber ?? ""}`
@@ -688,8 +796,17 @@ export async function getPurchaseOrder(companyId: string, id: string) {
           uomId: line.uomId,
           uom: uom?.uomCode ?? "—",
           quantity: String(line.quantity),
-          receivedQuantity: String(line.receivedQuantity),
-          returnedQuantity: String(line.returnedQuantity),
+          receivedQuantity: lp?.receivedQuantity ?? String(line.receivedQuantity),
+          returnedQuantity: lp?.returnedQuantity ?? String(line.returnedQuantity),
+          netReceivedQuantity:
+            lp?.netReceivedQuantity ??
+            BigNumber.max(
+              0,
+              new BigNumber(String(line.receivedQuantity)).minus(String(line.returnedQuantity)),
+            ).toString(),
+          billedQuantity: lp?.billedQuantity ?? "0",
+          outstandingBillingQuantity: lp?.unbilledReceivedQuantity ?? "0",
+          billingStatus: mapBillingStatus(lp?.billingState),
           unitPrice: String(line.unitPrice),
           discountAmount: String(line.discountAmount),
           taxAmount: String(line.taxAmount),
@@ -713,6 +830,17 @@ export async function getPurchaseOrder(companyId: string, id: string) {
       vendorDeliveryRef: r.vendorDeliveryRef ?? "—",
       status: r.status,
     })),
+    apBills: relatedBills
+      .sort((a, b) => a.billNumber.localeCompare(b.billNumber))
+      .map((b) => ({
+        id: b.id,
+        billNumber: b.billNumber,
+        vendorInvoiceNumber: b.vendorInvoiceNumber,
+        billDate: dateText(b.billDate),
+        grandTotal: String(b.grandTotal),
+        allocatedAmount: (allocatedAmountByBillId.get(b.id) ?? new BigNumber(0)).toFixed(2),
+        status: b.status,
+      })),
     returns: returns.map((rt) => ({
       id: rt.id,
       returnNumber: rt.returnNumber,
