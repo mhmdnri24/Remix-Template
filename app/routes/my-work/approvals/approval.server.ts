@@ -4,6 +4,9 @@ import type { ApprovalDecision } from "./types/approval.types";
 import { syncAwardApprovalOutcome } from "../../../.server/procurement/bidding.server";
 import { syncPurchaseRequisitionApprovalOutcome } from "../../procurement/purchase-requisitions/purchase-requisition.server";
 import { syncPurchaseRequestApprovalOutcome } from "../../procurement/purchase-requests/purchase-request.server";
+import { syncPurchaseOrderApprovalOutcome } from "../../procurement/purchase-orders/purchase-order.server";
+import { syncPurchaseReceiptApprovalOutcome } from "../../procurement/purchase-receipts/purchase-receipt.server";
+import { syncApBillApprovalOutcome } from "../../accounts-payable/vendor-invoices/vendor-invoice.server";
 
 const p = db.orm.public;
 type AnyRow = Record<string, any>;
@@ -127,6 +130,12 @@ export async function processMyApproval(input: { companyId: string; userId: stri
       await syncPurchaseRequisitionApprovalOutcome(input.companyId, cycle.documentId).catch(console.error);
     if (cycle?.documentType === "PURCHASE_REQUISITION_AWARD")
       await syncAwardApprovalOutcome(input.companyId, cycle.documentId).catch(console.error);
+    if (cycle?.documentType === "PURCHASE_ORDER")
+      await syncPurchaseOrderApprovalOutcome(input.companyId, cycle.documentId).catch(console.error);
+    if (cycle?.documentType === "PURCHASE_RECEIPT")
+      await syncPurchaseReceiptApprovalOutcome(input.companyId, cycle.documentId).catch(console.error);
+    if (cycle?.documentType === "AP_BILL")
+      await syncApBillApprovalOutcome(input.companyId, cycle.documentId).catch(console.error);
   }
   return result;
 }

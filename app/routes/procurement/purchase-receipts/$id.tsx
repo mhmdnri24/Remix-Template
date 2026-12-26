@@ -10,6 +10,8 @@ import {
   deletePurchaseReceiptDraft,
   loadPurchaseReceipt,
   postPurchaseReceipt,
+  submitPurchaseReceipt,
+  syncPurchaseReceiptApprovalOutcome,
 } from "./purchase-receipt.server";
 
 const base = "procurement.purchase_receipts";
@@ -18,6 +20,7 @@ const tabs = [
   { id: "details", label: "Details" },
   { id: "orders", label: "Orders" },
   { id: "apBills", label: "AP Bills" },
+  { id: "approvals", label: "Approvals" },
   { id: "audit", label: "Audit Information" },
 ];
 
@@ -30,6 +33,7 @@ export async function loader({
 }) {
   const user = await requirePermission(request, `${base}:view`);
   if (!user.companyId || !params.id) throw new Response("Invalid request.", { status: 400 });
+  await syncPurchaseReceiptApprovalOutcome(user.companyId, params.id);
   const record = await loadPurchaseReceipt(user.companyId, params.id);
   if (!record) throw new Response("Purchase Receipt tidak ditemukan.", { status: 404 });
   return { record, permissions: user.permissions };
@@ -47,6 +51,7 @@ export async function action({
   if (!params.id) throw new Response("Invalid request.", { status: 400 });
 
   const permMap: Record<string, string> = {
+    submit: `${base}:submit`,
     confirm: `${base}:confirm`,
     post: `${base}:post`,
     cancel: `${base}:cancel`,
@@ -59,6 +64,10 @@ export async function action({
   if (!user.companyId) throw new Response("Company aktif tidak ditemukan.", { status: 403 });
 
   try {
+    if (intent === "submit") {
+      const res = await submitPurchaseReceipt(user.companyId, user.id, params.id);
+      return { success: true, message: res.message };
+    }
     if (intent === "confirm") {
       await confirmPurchaseReceipt(user.companyId, params.id);
       return { success: true, message: "Purchase Receipt dikonfirmasi." };
@@ -213,7 +222,7 @@ export default function PurchaseReceiptDetailRoute() {
             >
               View Purchase Order
             </Button>
-            {can("edit") && record.status === "DRAFT" && (
+            {can("edit") && record.status === "DRAFT" && record.approvalStatus !== "PENDING" && (
               <Button
                 small
                 onClick={() => navigate(`/procurement/purchase-receipts/edit/${record.id}`)}
@@ -221,6 +230,24 @@ export default function PurchaseReceiptDetailRoute() {
                 Edit
               </Button>
             )}
+            {can("submit") &&
+              record.requireApproval &&
+              ["DRAFT", "CONFIRMED"].includes(record.status) &&
+              record.approvalStatus !== "PENDING" &&
+              record.approvalStatus !== "APPROVED" && (
+                <Button
+                  small
+                  variant="emph"
+                  disabled={busy}
+                  onClick={() => {
+                    if (window.confirm("Ajukan Purchase Receipt ini untuk approval?")) {
+                      fetcher.submit({ intent: "submit" }, { method: "post" });
+                    }
+                  }}
+                >
+                  Submit for Approval
+                </Button>
+              )}
             {can("confirm") && record.status === "DRAFT" && (
               <Button
                 small
@@ -235,20 +262,22 @@ export default function PurchaseReceiptDetailRoute() {
                 Confirm
               </Button>
             )}
-            {can("post") && record.status === "CONFIRMED" && (
-              <Button
-                small
-                variant="emph"
-                disabled={busy}
-                onClick={() => {
-                  if (window.confirm("Post Purchase Receipt ke Inventory?")) {
-                    fetcher.submit({ intent: "post" }, { method: "post" });
-                  }
-                }}
-              >
-                Post
-              </Button>
-            )}
+            {can("post") &&
+              record.status === "CONFIRMED" &&
+              (!record.requireApproval || record.approvalStatus === "APPROVED") && (
+                <Button
+                  small
+                  variant="emph"
+                  disabled={busy}
+                  onClick={() => {
+                    if (window.confirm("Post Purchase Receipt ke Inventory?")) {
+                      fetcher.submit({ intent: "post" }, { method: "post" });
+                    }
+                  }}
+                >
+                  Post
+                </Button>
+              )}
             {can("cancel") && record.status === "CONFIRMED" && (
               <Button
                 small
@@ -279,6 +308,11 @@ export default function PurchaseReceiptDetailRoute() {
             <Field label="Billing Status">
               <div className="pt-1">
                 <StatusBadge status={record.billingStatus} />
+              </div>
+            </Field>
+            <Field label="Approval Status">
+              <div className="pt-1">
+                {record.approvalStatus ? <StatusBadge status={record.approvalStatus} /> : "—"}
               </div>
             </Field>
           </>,
@@ -370,6 +404,78 @@ export default function PurchaseReceiptDetailRoute() {
                   )}
                 </tbody>
               </table>
+            </div>
+          ),
+          approvals: (
+            <div className="space-y-4">
+              <div className="overflow-x-auto rounded border border-[#E2E8F0]">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E2E8F0] bg-[#F7FAFC] text-left text-xs font-medium text-[#4A5568]">
+                      <th className="px-3 py-2">Cycle</th>
+                      <th className="px-3 py-2">Status</th>
+                      <th className="px-3 py-2">Submitted</th>
+                      <th className="px-3 py-2">Completed</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {record.approvalCycles.length ? (
+                      record.approvalCycles.map((c) => (
+                        <tr key={c.cycleNumber} className="hover:bg-[#F7FAFC]">
+                          <td className="px-3 py-2 font-medium text-[#1A202C]">Cycle {c.cycleNumber}</td>
+                          <td className="px-3 py-2">
+                            <StatusBadge status={c.status} />
+                          </td>
+                          <td className="px-3 py-2 text-xs text-[#718096]">
+                            {fmtDateTime(c.submittedAt)}
+                          </td>
+                          <td className="px-3 py-2 text-xs text-[#718096]">
+                            {fmtDateTime(c.completedAt)}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="px-3 py-4 text-center text-[#718096]">
+                          Belum ada approval cycle.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <div className="overflow-x-auto rounded border border-[#E2E8F0]">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E2E8F0] bg-[#F7FAFC] text-left text-xs font-medium text-[#4A5568]">
+                      <th className="px-3 py-2">Action</th>
+                      <th className="px-3 py-2">Actor</th>
+                      <th className="px-3 py-2">Description</th>
+                      <th className="px-3 py-2">Time</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {record.approvalHistory.length ? (
+                      record.approvalHistory.map((h) => (
+                        <tr key={h.id} className="hover:bg-[#F7FAFC]">
+                          <td className="px-3 py-2 font-medium">{h.action}</td>
+                          <td className="px-3 py-2 text-[#4A5568]">{h.actor}</td>
+                          <td className="px-3 py-2 text-[#4A5568]">{h.description || "—"}</td>
+                          <td className="px-3 py-2 text-xs text-[#718096]">
+                            {fmtDateTime(h.createdAt)}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="px-3 py-4 text-center text-[#718096]">
+                          Belum ada riwayat approval.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           ),
           audit: (

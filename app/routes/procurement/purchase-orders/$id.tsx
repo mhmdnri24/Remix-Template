@@ -257,6 +257,11 @@ export default function PurchaseOrderDetailRoute() {
                 <StatusBadge status={record.billingSummary.closureStatus} />
               </div>
             </Field>
+            <Field label="Approval Status">
+              <div className="pt-1">
+                {record.approvalStatus ? <StatusBadge status={record.approvalStatus} /> : "—"}
+              </div>
+            </Field>
           </>,
           <>
             {ro("Source", record.sourceLabel)}
@@ -434,6 +439,7 @@ export default function PurchaseOrderDetailRoute() {
             </div>
           ),
           approvals: (
+           <div className="space-y-4">
            <div className="overflow-x-auto rounded border border-[#E2E8F0]">
   <table className="w-full border-collapse text-sm">
     <thead>
@@ -470,6 +476,37 @@ export default function PurchaseOrderDetailRoute() {
     </tbody>
   </table>
 </div>
+<div className="overflow-x-auto rounded border border-[#E2E8F0]">
+  <table className="w-full border-collapse text-sm">
+    <thead>
+      <tr className="border-b border-[#E2E8F0] bg-[#F7FAFC] text-left text-xs font-medium text-[#4A5568]">
+        <th className="px-3 py-2">Action</th>
+        <th className="px-3 py-2">Actor</th>
+        <th className="px-3 py-2">Description</th>
+        <th className="px-3 py-2">Time</th>
+      </tr>
+    </thead>
+    <tbody className="divide-y divide-[#E2E8F0]">
+      {record.approvalHistory.length ? (
+        record.approvalHistory.map((h) => (
+          <tr key={h.id} className="hover:bg-[#F7FAFC]">
+            <td className="px-3 py-2 font-medium">{h.action}</td>
+            <td className="px-3 py-2 text-[#4A5568]">{h.actor}</td>
+            <td className="px-3 py-2 text-[#4A5568]">{h.description || "—"}</td>
+            <td className="px-3 py-2 text-xs text-[#718096]">{fmtDateTime(h.createdAt)}</td>
+          </tr>
+        ))
+      ) : (
+        <tr>
+          <td colSpan={4} className="px-3 py-4 text-center text-[#718096]">
+            Belum ada riwayat approval.
+          </td>
+        </tr>
+      )}
+    </tbody>
+  </table>
+</div>
+           </div>
           ),
           other: (
             <div className="max-w-xl space-y-3">

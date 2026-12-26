@@ -122,6 +122,13 @@ export default function PurchaseOrderListRoute() {
         width: 155,
         cellRenderer: (p: { data?: Row }) => p.data && <StatusBadge status={p.data.status} />,
       },
+      {
+        field: "approvalStatus",
+        headerName: "Approval",
+        width: 145,
+        cellRenderer: (p: { data?: Row }) =>
+          p.data?.approvalStatus ? <StatusBadge status={p.data.approvalStatus} /> : "—",
+      },
       { field: "createdAt", headerName: "Created", width: 120 },
      {
   headerName: "Actions",

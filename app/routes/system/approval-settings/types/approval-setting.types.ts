@@ -9,6 +9,7 @@ export const DOCUMENT_TYPES = [
   "PURCHASE_RETURN",
   "PURCHASE_ORDER_AMENDMENT",
   "PURCHASE_REQUISITION_AWARD",
+  "AP_BILL",
 ] as const;
 
 export type ApprovalDocumentType = (typeof DOCUMENT_TYPES)[number];

@@ -6,10 +6,13 @@ import {
   evaluatePurchaseOrderClosure,
   syncProcurementProgressForAllocations,
 } from "~/.server/procurement/procurement-progress.server";
+import { submitForApproval } from "~/.server/approval-engine/approval-engine.server";
+import { apBillApprovalAdapter } from "./vendor-invoice.adapter";
 
 export { PurchaseRequestError };
 
 const p = db.orm.public;
+const DOCUMENT_TYPE = "AP_BILL" as const;
 
 const LOCKING_STATUSES = [
   "DRAFT",
@@ -718,6 +721,17 @@ export async function updateVendorInvoice(
     if (!["DRAFT", "REJECTED"].includes(current.status)) {
       throw new PurchaseRequestError("Hanya DRAFT atau REJECTED yang dapat diedit.");
     }
+    const pendingCycle = await q.ApprovalCycle.where({
+      companyId,
+      documentType: DOCUMENT_TYPE,
+      documentId: id,
+      status: "PENDING",
+    }).first();
+    if (pendingCycle) {
+      throw new PurchaseRequestError(
+        "Vendor Invoice sedang menunggu approval dan tidak dapat diedit.",
+      );
+    }
 
     await lockAndValidateAllocations(tx, companyId, input.vendorId, input.currencyId, input, id);
 
@@ -820,6 +834,23 @@ export async function updateVendorInvoice(
 }
 
 export async function submitVendorInvoice(companyId: string, actorUserId: string, id: string) {
+  const preCheck = await p.ApBill.where({ id, companyId }).first();
+  if (!preCheck) throw new PurchaseRequestError("Vendor Invoice tidak ditemukan.", "NOT_FOUND");
+  if (!["DRAFT", "REJECTED"].includes(preCheck.status)) {
+    throw new PurchaseRequestError("Hanya DRAFT atau REJECTED yang dapat disubmit.");
+  }
+
+  const approvalResult = await submitForApproval({
+    companyId,
+    actorUserId,
+    documentType: DOCUMENT_TYPE,
+    documentId: id,
+    adapter: apBillApprovalAdapter,
+  });
+  if (!approvalResult.success) {
+    throw new PurchaseRequestError(approvalResult.message, approvalResult.status);
+  }
+
   return db.transaction(async (tx) => {
     const q = tx.orm.public;
     const bill = await q.ApBill.where({ id, companyId }).forUpdate().first();
@@ -828,14 +859,8 @@ export async function submitVendorInvoice(companyId: string, actorUserId: string
       throw new PurchaseRequestError("Hanya DRAFT atau REJECTED yang dapat disubmit.");
     }
 
-    const setting = await q.ApprovalEntitySetting.where({
-      companyId,
-      documentType: "AP_BILL",
-      isActive: true,
-    }).first();
     const now = new Date();
-
-    if (!setting?.requireApproval) {
+    if (approvalResult.status === "NOT_REQUIRED" || approvalResult.status === "APPROVED") {
       await q.ApBill.where({ id, companyId }).updateFirst({
         status: "APPROVED",
         submittedAt: now,
@@ -849,7 +874,7 @@ export async function submitVendorInvoice(companyId: string, actorUserId: string
         module: "ACCOUNTS_PAYABLE",
         entityName: "ApBill",
         entityId: id,
-        description: `Submit ${bill.billNumber} tanpa approval -> APPROVED`,
+        description: `Submit ${bill.billNumber} (${approvalResult.status}) -> APPROVED`,
       });
       return { status: "APPROVED" };
     }
@@ -871,6 +896,76 @@ export async function submitVendorInvoice(companyId: string, actorUserId: string
   });
 }
 
+export async function syncApBillApprovalOutcome(companyId: string, id: string) {
+  return db.transaction(async (tx) => {
+    const q = tx.orm.public;
+    const bill = await q.ApBill.where({ id, companyId }).forUpdate().first();
+    if (!bill || bill.status !== "PENDING_APPROVAL") return;
+
+    const cycles = await q.ApprovalCycle.where({
+      companyId,
+      documentType: DOCUMENT_TYPE,
+      documentId: id,
+    }).all();
+    const latest = cycles.sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
+    if (!latest || latest.status === "PENDING") return;
+
+    if (latest.status === "APPROVED") {
+      const tasks = await q.ApprovalTask.where({ approvalCycleId: latest.id }).all();
+      const decisions = (
+        await Promise.all(
+          tasks.map((t) =>
+            q.ApprovalDecision.where({ approvalTaskId: t.id, decision: "APPROVE" }).all(),
+          ),
+        )
+      ).flat();
+      const lastApprover = decisions.sort(
+        (a, b) => b.decidedAt.getTime() - a.decidedAt.getTime(),
+      )[0];
+
+      await q.ApBill.where({ id, companyId }).updateFirst({
+        status: "APPROVED",
+        approvedAt: latest.completedAt ?? new Date(),
+        approvedById: lastApprover?.actorUserId ?? latest.submittedById,
+      });
+      await q.AuditLog.create({
+        userId: lastApprover?.actorUserId ?? latest.submittedById,
+        action: "APPROVE",
+        module: "ACCOUNTS_PAYABLE",
+        entityName: "ApBill",
+        entityId: id,
+        description: `AP Bill ${bill.billNumber} disetujui melalui Approval Engine`,
+        oldValues: { status: bill.status },
+        newValues: { status: "APPROVED", cycleStatus: latest.status },
+      });
+    } else if (latest.status === "REJECTED") {
+      await q.ApBill.where({ id, companyId }).updateFirst({ status: "REJECTED" });
+      await q.AuditLog.create({
+        userId: latest.submittedById,
+        action: "REJECT",
+        module: "ACCOUNTS_PAYABLE",
+        entityName: "ApBill",
+        entityId: id,
+        description: `AP Bill ${bill.billNumber} ditolak melalui Approval Engine`,
+        oldValues: { status: bill.status },
+        newValues: { status: "REJECTED", cycleStatus: latest.status },
+      });
+    } else if (latest.status === "RETURNED") {
+      await q.ApBill.where({ id, companyId }).updateFirst({ status: "DRAFT" });
+      await q.AuditLog.create({
+        userId: latest.submittedById,
+        action: "RETURN",
+        module: "ACCOUNTS_PAYABLE",
+        entityName: "ApBill",
+        entityId: id,
+        description: `AP Bill ${bill.billNumber} dikembalikan ke DRAFT melalui Approval Engine`,
+        oldValues: { status: bill.status },
+        newValues: { status: "DRAFT", cycleStatus: latest.status },
+      });
+    }
+  });
+}
+
 export async function postVendorInvoice(
   companyId: string,
   actorUserId: string,
@@ -886,6 +981,25 @@ export async function postVendorInvoice(
     }
     if (bill.status !== "APPROVED") {
       throw new PurchaseRequestError("Vendor Invoice harus APPROVED sebelum di-post.");
+    }
+
+    const approvalSetting = await q.ApprovalEntitySetting.where({
+      companyId,
+      documentType: DOCUMENT_TYPE,
+      isActive: true,
+    }).first();
+    if (approvalSetting?.requireApproval) {
+      const cycles = await q.ApprovalCycle.where({
+        companyId,
+        documentType: DOCUMENT_TYPE,
+        documentId: id,
+      }).all();
+      const latestCycle = cycles.sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
+      if (!latestCycle || latestCycle.status !== "APPROVED") {
+        throw new PurchaseRequestError(
+          "Vendor Invoice wajib memiliki Approval Cycle yang APPROVED sebelum di-post.",
+        );
+      }
     }
 
     // Re-validasi alokasi secara transaksional saat POST (termasuk return/invoice konkuren)
@@ -1157,29 +1271,36 @@ export async function deleteVendorInvoiceDraft(
 }
 
 export async function loadVendorInvoices(companyId: string) {
-  const [bills, vendors, currencies] = await Promise.all([
+  const [bills, vendors, currencies, cycles] = await Promise.all([
     p.ApBill.where({ companyId }).all(),
     p.Vendor.where({ companyId }).all(),
     p.Currency.where({}).all(),
+    p.ApprovalCycle.where({ companyId, documentType: DOCUMENT_TYPE }).all(),
   ]);
   const vMap = new Map(vendors.map((v) => [v.id, v]));
   const cMap = new Map(currencies.map((c) => [c.id, c]));
 
   return bills
-    .map((b) => ({
-      id: b.id,
-      billNumber: b.billNumber,
-      vendorInvoiceNumber: b.vendorInvoiceNumber,
-      vendorId: b.vendorId,
-      vendorName: vMap.get(b.vendorId)?.vendorName ?? "—",
-      billDate: dateText(b.billDate),
-      dueDate: dateText(b.dueDate),
-      currencyCode: cMap.get(b.currencyId)?.currencyCode ?? "—",
-      grandTotal: String(b.grandTotal),
-      paidAmount: String(b.paidAmount),
-      outstandingAmount: String(b.outstandingAmount),
-      status: b.status,
-    }))
+    .map((b) => {
+      const latestCycle = cycles
+        .filter((c) => c.documentId === b.id)
+        .sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
+      return {
+        id: b.id,
+        billNumber: b.billNumber,
+        vendorInvoiceNumber: b.vendorInvoiceNumber,
+        vendorId: b.vendorId,
+        vendorName: vMap.get(b.vendorId)?.vendorName ?? "—",
+        billDate: dateText(b.billDate),
+        dueDate: dateText(b.dueDate),
+        currencyCode: cMap.get(b.currencyId)?.currencyCode ?? "—",
+        grandTotal: String(b.grandTotal),
+        paidAmount: String(b.paidAmount),
+        outstandingAmount: String(b.outstandingAmount),
+        status: b.status,
+        approvalStatus: latestCycle?.status ?? null,
+      };
+    })
     .sort((a, b) => (b.billDate ?? "").localeCompare(a.billDate ?? ""));
 }
 
@@ -1187,7 +1308,7 @@ export async function loadVendorInvoice(companyId: string, id: string) {
   const bill = await p.ApBill.where({ id, companyId }).first();
   if (!bill) return null;
 
-  const [vendor, currency, paymentTerm, lines, sources, paymentApps, accounts, taxCodes] =
+  const [vendor, currency, paymentTerm, lines, sources, paymentApps, accounts, taxCodes, cycles, users] =
     await Promise.all([
       p.Vendor.where({ id: bill.vendorId, companyId }).first(),
       p.Currency.where({ id: bill.currencyId }).first(),
@@ -1199,7 +1320,15 @@ export async function loadVendorInvoice(companyId: string, id: string) {
       p.VendorPaymentApplication.where({ apBillId: id }).all(),
       p.ChartOfAccount.where({ companyId }).all(),
       p.TaxCode.where({}).all(),
+      p.ApprovalCycle.where({ companyId, documentType: DOCUMENT_TYPE, documentId: id }).all(),
+      p.AppUser.where({}).all(),
     ]);
+  const cycleIds = cycles.map((c) => c.id);
+  const approvalHistories = cycleIds.length
+    ? await p.ApprovalHistory.where((h) => h.approvalCycleId.in(cycleIds)).all()
+    : [];
+  const userMap = new Map(users.map((u) => [u.id, u]));
+  const latestCycle = [...cycles].sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
 
   const accMap = new Map(accounts.map((a) => [a.id, `${a.accountCode} - ${a.accountName}`]));
   const taxMap = new Map(taxCodes.map((t) => [t.id, t.taxCode]));
@@ -1233,6 +1362,7 @@ export async function loadVendorInvoice(companyId: string, id: string) {
     paidAmount: String(bill.paidAmount),
     outstandingAmount: String(bill.outstandingAmount),
     status: bill.status,
+    approvalStatus: latestCycle?.status ?? null,
     description: bill.description ?? "",
     journalEntryId: bill.journalEntryId ?? null,
     submittedAt: bill.submittedAt?.toISOString() ?? null,
@@ -1284,5 +1414,22 @@ export async function loadVendorInvoice(companyId: string, id: string) {
       vendorPaymentId: pa.vendorPaymentId,
       appliedAmount: String(pa.appliedAmount),
     })),
+    approvalCycles: cycles
+      .sort((a, b) => a.cycleNumber - b.cycleNumber)
+      .map((c) => ({
+        cycleNumber: c.cycleNumber,
+        status: c.status,
+        submittedAt: c.submittedAt.toISOString(),
+        completedAt: c.completedAt?.toISOString() ?? null,
+      })),
+    approvalHistory: approvalHistories
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .map((h) => ({
+        id: h.id,
+        action: h.action,
+        description: h.description ?? "",
+        actor: h.actorUserId ? (userMap.get(h.actorUserId)?.fullName ?? "System") : "System",
+        createdAt: h.createdAt.toISOString(),
+      })),
   };
 }
