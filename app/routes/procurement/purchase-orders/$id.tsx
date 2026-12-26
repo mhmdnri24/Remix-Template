@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFetcher, useLoaderData, useNavigate } from "react-router";
+import { Link, useFetcher, useLoaderData, useNavigate } from "react-router";
 import type { ColDef } from "ag-grid-community";
 import { Breadcrumb, Button } from "~/components/horizon-ui-kit";
 import { Input } from "~/components/horizon-ui-kit/components/Field";
@@ -19,6 +19,7 @@ const tabs = [
   { id: "details", label: "PO Lines" },
   { id: "commercial", label: "Source & Terms" },
   { id: "receipts", label: "Receipts" },
+  { id: "apBills", label: "AP Bills" },
   { id: "amendments", label: "Amendments" },
   { id: "approvals", label: "Approvals" },
   { id: "other", label: "Other" },
@@ -101,9 +102,23 @@ export default function PurchaseOrderDetailRoute() {
     { field: "branch", headerName: "Branch", width: 145 },
     { field: "warehouse", headerName: "Warehouse", width: 155 },
     { field: "uom", headerName: "UOM", width: 95 },
-    { field: "quantity", headerName: "Order Qty", width: 120, type: "rightAligned" },
-    { field: "receivedQuantity", headerName: "Received", width: 120, type: "rightAligned" },
-    { field: "returnedQuantity", headerName: "Returned", width: 120, type: "rightAligned" },
+    { field: "quantity", headerName: "Ordered Qty", width: 120, type: "rightAligned" },
+    { field: "receivedQuantity", headerName: "Received Qty", width: 120, type: "rightAligned" },
+    { field: "returnedQuantity", headerName: "Returned Qty", width: 120, type: "rightAligned" },
+    { field: "netReceivedQuantity", headerName: "Net Received Qty", width: 135, type: "rightAligned" },
+    { field: "billedQuantity", headerName: "Billed Qty", width: 115, type: "rightAligned" },
+    {
+      field: "outstandingBillingQuantity",
+      headerName: "Outstanding Billing Qty",
+      width: 165,
+      type: "rightAligned",
+    },
+    {
+      field: "billingStatus",
+      headerName: "Billing Status",
+      width: 150,
+      cellRenderer: (p: { value?: string }) => (p.value ? <StatusBadge status={p.value} /> : "—"),
+    },
     {
       field: "unitPrice",
       headerName: "Unit Price",
@@ -227,6 +242,21 @@ export default function PurchaseOrderDetailRoute() {
             {ro("Expected Date", record.expectedDate)}
             {ro("Vendor", `${record.vendorCode} - ${record.vendorName}`)}
             {ro("Buyer", record.buyerName)}
+            <Field label="Receipt Status">
+              <div className="pt-1">
+                <StatusBadge status={record.billingSummary.receiptStatus} />
+              </div>
+            </Field>
+            <Field label="Billing Status">
+              <div className="pt-1">
+                <StatusBadge status={record.billingSummary.billingStatus} />
+              </div>
+            </Field>
+            <Field label="Closure Status">
+              <div className="pt-1">
+                <StatusBadge status={record.billingSummary.closureStatus} />
+              </div>
+            </Field>
           </>,
           <>
             {ro("Source", record.sourceLabel)}
@@ -238,11 +268,14 @@ export default function PurchaseOrderDetailRoute() {
             {ro("Revision", String(record.revisionNumber))}
           </>,
           <>
+            {ro("Order Amount", money(record.billingSummary.orderAmount))}
+            {ro("Received Amount", money(record.billingSummary.receivedAmount))}
+            {ro("Billed Amount", money(record.billingSummary.billedAmount))}
+            {ro("Outstanding Billing", money(record.billingSummary.outstandingBillingAmount))}
             {ro("Subtotal", money(record.subtotal))}
             {ro("Discount", money(record.discountTotal))}
             {ro("Tax", money(record.taxTotal))}
             {ro("Freight", money(record.freightAmount))}
-            {ro("Grand Total", money(record.grandTotal))}
           </>,
         ]}
         panels={{
@@ -313,7 +346,11 @@ export default function PurchaseOrderDetailRoute() {
       {record.receipts.length ? (
         record.receipts.map((r) => (
           <tr key={r.id} className="hover:bg-[#F7FAFC]">
-            <td className="px-3 py-2 font-medium text-[#1A202C]">{r.receiptNumber}</td>
+            <td className="px-3 py-2 font-medium text-[#0070f2]">
+              <Link to={`/procurement/purchase-receipts/${r.id}`} className="hover:underline">
+                {r.receiptNumber}
+              </Link>
+            </td>
             <td className="px-3 py-2 text-[#4A5568]">{r.receiptDate ?? "—"}</td>
             <td className="px-3 py-2 text-[#4A5568]">{r.vendorDeliveryRef || "—"}</td>
             <td className="px-3 py-2">
@@ -331,6 +368,52 @@ export default function PurchaseOrderDetailRoute() {
     </tbody>
   </table>
 </div>
+          ),
+          apBills: (
+            <div className="overflow-x-auto rounded border border-[#E2E8F0]">
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="border-b border-[#E2E8F0] bg-[#F7FAFC] text-left text-xs font-medium text-[#4A5568]">
+                    <th className="px-3 py-2">Bill #</th>
+                    <th className="px-3 py-2">Vendor Invoice #</th>
+                    <th className="px-3 py-2">Bill Date</th>
+                    <th className="px-3 py-2 text-right">Allocated Amount</th>
+                    <th className="px-3 py-2 text-right">Bill Grand Total</th>
+                    <th className="px-3 py-2">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0]">
+                  {record.apBills.length ? (
+                    record.apBills.map((b) => (
+                      <tr key={b.id} className="hover:bg-[#F7FAFC]">
+                        <td className="px-3 py-2 font-medium text-[#0070f2]">
+                          <Link to={`/ap/vendor-invoices/${b.id}`} className="hover:underline">
+                            {b.billNumber}
+                          </Link>
+                        </td>
+                        <td className="px-3 py-2 text-[#4A5568]">{b.vendorInvoiceNumber}</td>
+                        <td className="px-3 py-2 text-[#4A5568]">{b.billDate ?? "—"}</td>
+                        <td className="px-3 py-2 text-right text-[#1A202C]">
+                          {money(b.allocatedAmount)}
+                        </td>
+                        <td className="px-3 py-2 text-right text-[#1A202C]">
+                          {money(b.grandTotal)}
+                        </td>
+                        <td className="px-3 py-2">
+                          <StatusBadge status={b.status} />
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={6} className="px-3 py-4 text-center text-[#718096]">
+                        Belum ada AP Bill terkait.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           ),
           amendments: (
             <div className="space-y-2 text-sm">

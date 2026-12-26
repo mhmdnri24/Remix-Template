@@ -186,6 +186,21 @@ export async function loadEligibleReceiptLines(
     rl.purchaseReceiptId.in(eligibleReceipts.map((r) => r.id)),
   ).all();
 
+  const receiptLineIds = receiptLines.map((rl) => rl.id);
+  const [returnLines, postedReturns] = await Promise.all([
+    receiptLineIds.length
+      ? p.PurchaseReturnLine.where((rtl) => rtl.purchaseReceiptLineId.in(receiptLineIds)).all()
+      : Promise.resolve([]),
+    p.PurchaseReturn.where({ companyId, status: "POSTED" }).all(),
+  ]);
+  const postedReturnIds = new Set(postedReturns.map((rt) => rt.id));
+  const returnedByReceiptLine = new Map<string, BigNumber>();
+  for (const rtl of returnLines) {
+    if (!postedReturnIds.has(rtl.purchaseReturnId)) continue;
+    const prev = returnedByReceiptLine.get(rtl.purchaseReceiptLineId) ?? new BigNumber(0);
+    returnedByReceiptLine.set(rtl.purchaseReceiptLineId, prev.plus(String(rtl.quantity)));
+  }
+
   const billedByReceiptLine = new Map<string, BigNumber>();
   for (const alloc of allAllocations) {
     const billId = lineToBillId.get(alloc.apBillLineId);
@@ -204,8 +219,10 @@ export async function loadEligibleReceiptLines(
       const pr = receiptMap.get(rl.purchaseReceiptId)!;
       const po = poMap.get(pr.purchaseOrderId)!;
       const accepted = new BigNumber(String(rl.acceptedQuantity));
+      const returned = returnedByReceiptLine.get(rl.id) ?? new BigNumber(0);
+      const netAccepted = BigNumber.max(0, accepted.minus(returned));
       const billed = billedByReceiptLine.get(rl.id) ?? new BigNumber(0);
-      const available = BigNumber.max(0, accepted.minus(billed));
+      const available = BigNumber.max(0, netAccepted.minus(billed));
       return {
         purchaseReceiptId: pr.id,
         receiptNumber: pr.receiptNumber,
@@ -219,6 +236,8 @@ export async function loadEligibleReceiptLines(
         costCenterId: null as string | null,
         description: rl.description,
         acceptedQuantity: accepted.toString(),
+        returnedQuantity: returned.toString(),
+        netReceivedQuantity: netAccepted.toString(),
         billedQuantity: billed.toString(),
         availableQuantity: available.toString(),
         unitCost: String(rl.unitCost),
@@ -401,17 +420,34 @@ async function lockAndValidateAllocations(
       .all();
     const rlMap = new Map(receiptLines.map((r) => [r.id, r]));
 
-    const allBills = await q.ApBill.where({ companyId }).all();
+    const [allBills, allBillLines, allExistingAllocs, returnLines, postedReturns] = await Promise.all([
+      q.ApBill.where({ companyId }).all(),
+      q.ApBillLine.where({}).all(),
+      q.ApBillLineReceiptAllocation.where((a) =>
+        a.purchaseReceiptLineId.in(uniqueReceiptLineIds),
+      ).all(),
+      q.PurchaseReturnLine.where((rtl) =>
+        rtl.purchaseReceiptLineId.in(uniqueReceiptLineIds),
+      ).all(),
+      q.PurchaseReturn.where({ companyId, status: "POSTED" }).all(),
+    ]);
     const lockingBillIds = new Set(
       allBills
         .filter((b) => LOCKING_STATUSES.includes(b.status) && b.id !== excludeApBillId)
         .map((b) => b.id),
     );
-    const allBillLines = await q.ApBillLine.where({}).all();
     const lineToBillId = new Map(allBillLines.map((l) => [l.id, l.apBillId]));
-    const allExistingAllocs = await q.ApBillLineReceiptAllocation.where((a) =>
-      a.purchaseReceiptLineId.in(uniqueReceiptLineIds),
-    ).all();
+    const postedReturnIds = new Set(postedReturns.map((rt) => rt.id));
+    const returnedMap = new Map<string, BigNumber>();
+    for (const rtl of returnLines) {
+      if (!postedReturnIds.has(rtl.purchaseReturnId)) continue;
+      returnedMap.set(
+        rtl.purchaseReceiptLineId,
+        (returnedMap.get(rtl.purchaseReceiptLineId) ?? new BigNumber(0)).plus(
+          String(rtl.quantity),
+        ),
+      );
+    }
 
     const billedMap = new Map<string, BigNumber>();
     for (const a of allExistingAllocs) {
@@ -447,10 +483,12 @@ async function lockAndValidateAllocations(
 
       const billedQty = toBn(a.billedQuantity, "Billed Qty", { positive: true });
       const accepted = new BigNumber(String(rl.acceptedQuantity));
+      const returned = returnedMap.get(rl.id) ?? new BigNumber(0);
+      const netAccepted = BigNumber.max(0, accepted.minus(returned));
       const alreadyBilled = billedMap.get(rl.id) ?? new BigNumber(0);
-      if (billedQty.plus(alreadyBilled).gt(accepted)) {
+      if (billedQty.plus(alreadyBilled).gt(netAccepted)) {
         throw new PurchaseRequestError(
-          "Billed Qty melebihi Available Qty (acceptedQuantity - billedQuantity).",
+          "Billed Qty melebihi Available Qty (netReceivedQuantity - billedQuantity).",
         );
       }
       billedMap.set(rl.id, alreadyBilled.plus(billedQty));
@@ -848,6 +886,76 @@ export async function postVendorInvoice(
     }
     if (bill.status !== "APPROVED") {
       throw new PurchaseRequestError("Vendor Invoice harus APPROVED sebelum di-post.");
+    }
+
+    // Re-validasi alokasi secara transaksional saat POST (termasuk return/invoice konkuren)
+    const [existingBillLines, existingSources] = await Promise.all([
+      q.ApBillLine.where({ apBillId: id }).all(),
+      q.ApBillSource.where({ apBillId: id }).all(),
+    ]);
+    const existingLineIds = existingBillLines.map((l) => l.id);
+    const [existingReceiptAllocs, existingOrderAllocs] = existingLineIds.length
+      ? await Promise.all([
+          q.ApBillLineReceiptAllocation.where((a) =>
+            a.apBillLineId.in(existingLineIds),
+          ).all(),
+          q.ApBillLineOrderAllocation.where((a) =>
+            a.apBillLineId.in(existingLineIds),
+          ).all(),
+        ])
+      : [[], []];
+
+    if (existingReceiptAllocs.length || existingOrderAllocs.length || existingSources.length) {
+      await lockAndValidateAllocations(
+        tx,
+        companyId,
+        bill.vendorId,
+        bill.currencyId,
+        {
+          vendorId: bill.vendorId,
+          currencyId: bill.currencyId,
+          paymentTermId: bill.paymentTermId ?? null,
+          exchangeRate: String(bill.exchangeRate),
+          vendorInvoiceNumber: bill.vendorInvoiceNumber,
+          billDate: String(bill.billDate),
+          dueDate: String(bill.dueDate),
+          discountTotal: String(bill.discountTotal),
+          description: bill.description ?? "",
+          sources: existingSources.map((s) => ({
+            sourceType: s.sourceType as "PURCHASE_ORDER" | "PURCHASE_RECEIPT",
+            purchaseOrderId: s.purchaseOrderId ?? null,
+            purchaseReceiptId: s.purchaseReceiptId ?? null,
+          })),
+          lines: existingBillLines.map((l) => ({
+            description: l.description ?? "",
+            inventoryItemId: l.inventoryItemId ?? null,
+            uomId: l.uomId ?? null,
+            quantity: String(l.quantity),
+            unitCost: String(l.unitCost),
+            taxRate: String(l.taxRate),
+            taxCodeId: l.taxCodeId ?? null,
+            taxAccountId: l.taxAccountId ?? null,
+            accountId: l.accountId,
+            branchId: l.branchId ?? null,
+            costCenterId: l.costCenterId ?? null,
+            receiptAllocations: existingReceiptAllocs
+              .filter((a) => a.apBillLineId === l.id)
+              .map((a) => ({
+                purchaseReceiptLineId: a.purchaseReceiptLineId,
+                billedQuantity: String(a.billedQuantity),
+                unitCost: String(a.unitCost),
+              })),
+            orderAllocations: existingOrderAllocs
+              .filter((a) => a.apBillLineId === l.id)
+              .map((a) => ({
+                purchaseOrderLineId: a.purchaseOrderLineId,
+                billedQuantity: String(a.billedQuantity),
+                unitCost: String(a.unitCost),
+              })),
+          })),
+        },
+        id,
+      );
     }
 
     const effectiveDate = postingDate ? new Date(postingDate) : new Date(bill.billDate);

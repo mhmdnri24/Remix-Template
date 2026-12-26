@@ -21,6 +21,7 @@ export interface ReceiptLineProgress {
   purchaseOrderLineId: string;
   acceptedQuantity: string;
   returnedQuantity: string;
+  netReceivedQuantity: string;
   billedQuantity: string;
   unbilledReceivedQuantity: string;
   billingProgressPct: string;
@@ -35,6 +36,7 @@ export interface PurchaseOrderLineProgress {
   orderedQuantity: string;
   receivedQuantity: string;
   returnedQuantity: string;
+  netReceivedQuantity: string;
   receiptBilledQuantity: string;
   orderBilledQuantity: string;
   billedQuantity: string;
@@ -53,6 +55,7 @@ export interface PurchaseOrderProgressSummary {
   orderedQuantity: string;
   receivedQuantity: string;
   returnedQuantity: string;
+  netReceivedQuantity: string;
   billedQuantity: string;
   unbilledReceivedQuantity: string;
   receivingProgressPct: string;
@@ -251,8 +254,9 @@ export async function calculateProcurementProgress(
       ? new BigNumber(String(rl.acceptedQuantity))
       : new BigNumber(0);
     const returned = returnedByReceiptLine.get(rl.id) ?? new BigNumber(0);
+    const netReceived = BigNumber.max(new BigNumber(0), accepted.minus(returned));
     const billed = billedByReceiptLine.get(rl.id) ?? new BigNumber(0);
-    const unbilled = BigNumber.max(new BigNumber(0), accepted.minus(billed));
+    const unbilled = BigNumber.max(new BigNumber(0), netReceived.minus(billed));
 
     return {
       purchaseReceiptLineId: rl.id,
@@ -260,10 +264,11 @@ export async function calculateProcurementProgress(
       purchaseOrderLineId: rl.purchaseOrderLineId,
       acceptedQuantity: accepted.toString(),
       returnedQuantity: returned.toString(),
+      netReceivedQuantity: netReceived.toString(),
       billedQuantity: billed.toString(),
       unbilledReceivedQuantity: unbilled.toString(),
-      billingProgressPct: toPct(billed, accepted).toString(),
-      billingState: toBillingState(billed, accepted),
+      billingProgressPct: toPct(billed, netReceived).toString(),
+      billingState: toBillingState(billed, netReceived),
     };
   });
 
@@ -293,12 +298,14 @@ export async function calculateProcurementProgress(
     const isCancelledLine = pol.status === "CANCELLED";
 
     if (requiresReceipt) {
-      const unbilled = BigNumber.max(new BigNumber(0), received.minus(receiptBilled));
+      const netReceived = BigNumber.max(new BigNumber(0), received.minus(returned));
+      const billingBasis = BigNumber.max(new BigNumber(0), ordered.minus(returned));
+      const unbilled = BigNumber.max(new BigNumber(0), netReceived.minus(receiptBilled));
       const receivingState = toProgressState(received, ordered);
-      const billingState = toBillingState(receiptBilled, ordered);
+      const billingState = toBillingState(receiptBilled, billingBasis);
       const isComplete =
         isCancelledLine ||
-        (ordered.gt(0) && received.gte(ordered) && receiptBilled.gte(ordered));
+        (ordered.gt(0) && received.gte(ordered) && receiptBilled.gte(netReceived));
 
       return {
         purchaseOrderLineId: pol.id,
@@ -308,12 +315,13 @@ export async function calculateProcurementProgress(
         orderedQuantity: ordered.toString(),
         receivedQuantity: received.toString(),
         returnedQuantity: returned.toString(),
+        netReceivedQuantity: netReceived.toString(),
         receiptBilledQuantity: receiptBilled.toString(),
         orderBilledQuantity: "0",
         billedQuantity: receiptBilled.toString(),
         unbilledReceivedQuantity: unbilled.toString(),
         receivingProgressPct: toPct(received, ordered).toString(),
-        billingProgressPct: toPct(receiptBilled, ordered).toString(),
+        billingProgressPct: toPct(receiptBilled, billingBasis).toString(),
         receivingState,
         billingState,
         isComplete,
@@ -331,10 +339,11 @@ export async function calculateProcurementProgress(
       orderedQuantity: ordered.toString(),
       receivedQuantity: "0",
       returnedQuantity: "0",
+      netReceivedQuantity: "0",
       receiptBilledQuantity: "0",
       orderBilledQuantity: orderBilled.toString(),
       billedQuantity: orderBilled.toString(),
-      unbilledReceivedQuantity: "0",
+      unbilledReceivedQuantity: BigNumber.max(new BigNumber(0), ordered.minus(orderBilled)).toString(),
       receivingProgressPct: "0",
       billingProgressPct: toPct(orderBilled, ordered).toString(),
       receivingState: "NONE",
@@ -359,8 +368,9 @@ export async function calculateProcurementProgress(
       (acc, l) => acc.plus(l.returnedQuantity),
       new BigNumber(0),
     );
+    const netReceived = BigNumber.max(new BigNumber(0), received.minus(returned));
     const billed = lines.reduce((acc, l) => acc.plus(l.billedQuantity), new BigNumber(0));
-    const unbilled = receiptLinesForPo.reduce(
+    const unbilled = lines.reduce(
       (acc, l) => acc.plus(l.unbilledReceivedQuantity),
       new BigNumber(0),
     );
@@ -369,11 +379,12 @@ export async function calculateProcurementProgress(
       (acc, l) => acc.plus(l.orderedQuantity),
       new BigNumber(0),
     );
+    const billingBasis = BigNumber.max(new BigNumber(0), ordered.minus(returned));
 
     const receivingState: ProgressState = hasReceiptLines
       ? toProgressState(received, receiptOrdered)
       : "NONE";
-    const billingState = toBillingState(billed, ordered);
+    const billingState = toBillingState(billed, billingBasis);
     const allLinesComplete = lines.length > 0 && lines.every((l) => l.isComplete);
 
     return {
@@ -383,10 +394,11 @@ export async function calculateProcurementProgress(
       orderedQuantity: ordered.toString(),
       receivedQuantity: received.toString(),
       returnedQuantity: returned.toString(),
+      netReceivedQuantity: netReceived.toString(),
       billedQuantity: billed.toString(),
       unbilledReceivedQuantity: unbilled.toString(),
       receivingProgressPct: hasReceiptLines ? toPct(received, receiptOrdered).toString() : "0",
-      billingProgressPct: toPct(billed, ordered).toString(),
+      billingProgressPct: toPct(billed, billingBasis).toString(),
       receivingState,
       billingState,
       allLinesComplete,

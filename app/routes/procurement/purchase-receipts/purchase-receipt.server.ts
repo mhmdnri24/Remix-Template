@@ -4,6 +4,10 @@ import { assertLocation } from "../../../.server/procurement/location.server";
 import { PurchaseRequestError } from "../../../.server/procurement/errors";
 import type { PurchaseReceiptInput } from "./purchase-receipt.schema";
 import { postInventoryReceipt } from "../../../.server/inventory/inventory-receipt-post.server";
+import {
+  calculateProcurementProgress,
+  type BillingState,
+} from "../../../.server/procurement/procurement-progress.server";
 
 export { PurchaseRequestError };
 
@@ -905,6 +909,52 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
   const locMap = new Map(locations.map((l) => [l.id, l]));
   const userMap = new Map(users.map((u) => [u.id, u]));
 
+  const receiptLineIds = lines.map((l) => l.id);
+  const [progress, receiptSources, receiptAllocs] = await Promise.all([
+    calculateProcurementProgress({ orm: db.orm }, companyId, receiptLineIds, []),
+    p.ApBillSource.where({ purchaseReceiptId: id }).all(),
+    receiptLineIds.length
+      ? p.ApBillLineReceiptAllocation.where((a) =>
+          a.purchaseReceiptLineId.in(receiptLineIds),
+        ).all()
+      : Promise.resolve([]),
+  ]);
+  const receiptProgressMap = new Map(
+    progress.receiptLines.map((rl) => [rl.purchaseReceiptLineId, rl]),
+  );
+
+  const allocBillLineIds = Array.from(new Set(receiptAllocs.map((a) => a.apBillLineId)));
+  const allocBillLines = allocBillLineIds.length
+    ? await p.ApBillLine.where((l) => l.id.in(allocBillLineIds)).all()
+    : [];
+  const billLineToBillId = new Map(allocBillLines.map((l) => [l.id, l.apBillId]));
+  const relatedBillIds = Array.from(
+    new Set([...receiptSources.map((s) => s.apBillId), ...allocBillLines.map((l) => l.apBillId)]),
+  );
+  const relatedBills = relatedBillIds.length
+    ? await p.ApBill.where((b) => b.id.in(relatedBillIds)).all()
+    : [];
+
+  const allocQtyByBillId = new Map<string, BigNumber>();
+  const allocAmtByBillId = new Map<string, BigNumber>();
+  for (const a of receiptAllocs) {
+    const billId = billLineToBillId.get(a.apBillLineId);
+    if (!billId) continue;
+    const qty = new BigNumber(String(a.billedQuantity));
+    const amt = qty.times(String(a.unitCost));
+    allocQtyByBillId.set(billId, (allocQtyByBillId.get(billId) ?? new BigNumber(0)).plus(qty));
+    allocAmtByBillId.set(billId, (allocAmtByBillId.get(billId) ?? new BigNumber(0)).plus(amt));
+  }
+
+  const mapBillingStatus = (
+    state: BillingState | undefined,
+  ): "NOT_BILLED" | "PARTIALLY_BILLED" | "BILLED" =>
+    state === "FULLY_BILLED"
+      ? "BILLED"
+      : state === "PARTIALLY_BILLED"
+        ? "PARTIALLY_BILLED"
+        : "NOT_BILLED";
+
   const mappedLines = lines
     .sort((a, b) => a.lineNumber - b.lineNumber)
     .map((l) => {
@@ -915,6 +965,11 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
       const openQty = poLine ? calcOpenQty(poLine) : new BigNumber(0);
       const recQty = new BigNumber(String(l.receivedQuantity));
       const unitCost = new BigNumber(String(l.unitCost));
+      const rp = receiptProgressMap.get(l.id);
+      const returnedQty = rp?.returnedQuantity ?? "0";
+      const netReceivedQty = rp?.netReceivedQuantity ?? String(l.acceptedQuantity);
+      const billedQty = rp?.billedQuantity ?? "0";
+      const outstandingBillingQty = rp?.unbilledReceivedQuantity ?? netReceivedQty;
       return {
         id: l.id,
         lineNumber: l.lineNumber,
@@ -929,6 +984,11 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
         receivedQuantity: recQty.toString(),
         acceptedQuantity: String(l.acceptedQuantity),
         rejectedQuantity: String(l.rejectedQuantity),
+        returnedQuantity: returnedQty,
+        netReceivedQuantity: netReceivedQty,
+        billedQuantity: billedQty,
+        outstandingBillingQuantity: outstandingBillingQty,
+        billingStatus: mapBillingStatus(rp?.billingState),
         uomId: l.uomId,
         uom: uomMap.get(l.uomId)?.uomCode ?? "—",
         branchId: l.branchId,
@@ -945,6 +1005,15 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
   const sumLines = (fn: (x: (typeof mappedLines)[number]) => string) =>
     mappedLines.reduce((acc, l) => acc.plus(fn(l)), new BigNumber(0)).toString();
 
+  const totalNetReceived = new BigNumber(sumLines((l) => l.netReceivedQuantity));
+  const totalBilled = new BigNumber(sumLines((l) => l.billedQuantity));
+  const receiptBillingStatus: "NOT_BILLED" | "PARTIALLY_BILLED" | "BILLED" =
+    totalBilled.lte(0)
+      ? "NOT_BILLED"
+      : totalNetReceived.gt(0) && totalBilled.gte(totalNetReceived)
+        ? "BILLED"
+        : "PARTIALLY_BILLED";
+
   return {
     id: receipt.id,
     receiptNumber: receipt.receiptNumber,
@@ -952,6 +1021,7 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
     vendorDeliveryRef: receipt.vendorDeliveryRef ?? "",
     description: receipt.description ?? "",
     status: receipt.status,
+    billingStatus: receiptBillingStatus,
     purchaseOrderId: receipt.purchaseOrderId,
     orderNumber: po?.orderNumber ?? "—",
     orderDate: dateText(po?.orderDate),
@@ -970,8 +1040,24 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
       currentReceived: sumLines((l) => l.receivedQuantity),
       acceptedQuantity: sumLines((l) => l.acceptedQuantity),
       rejectedQuantity: sumLines((l) => l.rejectedQuantity),
+      returnedQuantity: sumLines((l) => l.returnedQuantity),
+      netReceivedQuantity: totalNetReceived.toString(),
+      billedQuantity: totalBilled.toString(),
+      outstandingBillingQuantity: sumLines((l) => l.outstandingBillingQuantity),
     },
     lines: mappedLines,
+    apBills: relatedBills
+      .sort((a, b) => a.billNumber.localeCompare(b.billNumber))
+      .map((b) => ({
+        id: b.id,
+        billNumber: b.billNumber,
+        vendorInvoiceNumber: b.vendorInvoiceNumber,
+        billDate: dateText(b.billDate),
+        grandTotal: String(b.grandTotal),
+        allocatedQuantity: (allocQtyByBillId.get(b.id) ?? new BigNumber(0)).toString(),
+        allocatedAmount: (allocAmtByBillId.get(b.id) ?? new BigNumber(0)).toFixed(2),
+        status: b.status,
+      })),
     inventoryReceipts: linkedInventoryReceipts.map((ir) => ({
       id: ir.id,
       receiptNumber: ir.receiptNumber,
