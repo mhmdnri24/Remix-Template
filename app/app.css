@@ -206,7 +206,8 @@ body {
 
   /* ===== Tab bar ===== */
 .fiori-tabbar {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 50;
   display: flex;
   align-items: stretch;
@@ -320,8 +321,9 @@ body {
 }
 
 .fiori-tab-dropdown-group {
-  min-width: 200px;
-  max-width: 260px;
+  /* min-width: 200px;
+  max-width: 260px; */
+  width: 100%;
   padding: 4px 0 10px;
 }
 
@@ -332,6 +334,7 @@ body {
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
+  border-bottom: 1px solid #edecec;
 }
 
 .fiori-tab-dropdown-item {
@@ -879,7 +882,8 @@ body {
 
 
 .fiori-tabbar {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 50;
   overflow: visible;
 }
@@ -1178,9 +1182,9 @@ body {
 
 
 
-.ag-theme-quartz .ag-header-cell-text {
+/* .ag-theme-quartz .ag-header-cell-text {
   color: #f5f8fc !important;
-}
+} */
 
 /* image bg */
 .fiori-shell-layout {

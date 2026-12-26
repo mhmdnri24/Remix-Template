@@ -14,6 +14,7 @@ const dateText = (value: Date | string | null | undefined) =>
   value ? (value instanceof Date ? value : new Date(value)).toISOString().slice(0, 10) : null;
 
 export type PurchaseOrderSourceType = "AWARD" | "DIRECT_PURCHASE" | "STANDALONE";
+export type PurchaseOrderClosureMode = "AUTOMATIC" | "MANUAL";
 
 export type PurchaseOrderLineInput = {
   id?: string | null;
@@ -37,6 +38,7 @@ export type PurchaseOrderLineInput = {
 
 export type PurchaseOrderInput = {
   sourceType: PurchaseOrderSourceType;
+  closureMode?: PurchaseOrderClosureMode;
   vendorId: string;
   buyerId?: string | null;
   awardId?: string | null;
@@ -68,6 +70,38 @@ function toDecimal(raw: string, label: string, opts?: { positive?: boolean; nonN
     throw new PurchaseRequestError(`${label} tidak boleh negatif.`);
   }
   return bn;
+}
+
+async function resolveRequiresReceiptMap(
+  q: typeof db.orm.public,
+  lines: PurchaseOrderLineInput[],
+) {
+  const itemIds = Array.from(
+    new Set(lines.map((l) => l.inventoryItemId).filter((v): v is string => Boolean(v))),
+  );
+  const [items, classes] = await Promise.all([
+    itemIds.length ? q.InventoryItem.where((it) => it.id.in(itemIds)).all() : Promise.resolve([]),
+    q.ItemClass.where({}).all(),
+  ]);
+  const itemMap = new Map(items.map((it) => [it.id, it]));
+  const classMap = new Map(classes.map((ic) => [ic.id, ic]));
+
+  const resolveForItem = (inventoryItemId: string | null | undefined): boolean => {
+    if (!inventoryItemId) return false;
+    const item = itemMap.get(inventoryItemId);
+    if (!item) return false;
+    if (typeof item.requiresReceiptOverride === "boolean") {
+      return item.requiresReceiptOverride;
+    }
+    const itemClass = classMap.get(item.itemClassId);
+    if (typeof itemClass?.requiresReceiptByDefault === "boolean") {
+      return itemClass.requiresReceiptByDefault;
+    }
+    const effectiveType = item.itemTypeOverride ?? itemClass?.itemType;
+    return effectiveType === "STOCK";
+  };
+
+  return { resolveForItem };
 }
 
 export function calculatePurchaseOrderTotals(
@@ -483,6 +517,9 @@ export async function listPurchaseOrders(companyId: string) {
         vendorName: vendorMap.get(row.vendorId)?.vendorName ?? "—",
         buyerName: row.buyerId ? (userMap.get(row.buyerId)?.fullName ?? "—") : "—",
         sourceType,
+        closureMode: (row.closureMode ?? "AUTOMATIC") as PurchaseOrderClosureMode,
+        closedAt: row.closedAt?.toISOString() ?? null,
+        closedById: row.closedById ?? null,
         costCenter: row.costCenterId ? (centerMap.get(row.costCenterId)?.costCenterName ?? "—") : "—",
         currencyCode: currencyMap.get(row.currencyId)?.currencyCode ?? "—",
         totalLines: ownLines.length,
@@ -575,6 +612,9 @@ export async function getPurchaseOrder(companyId: string, id: string) {
     orderDate: dateText(row.orderDate),
     expectedDate: dateText(row.expectedDate),
     submittedAt: row.submittedAt?.toISOString() ?? null,
+    closureMode: (row.closureMode ?? "AUTOMATIC") as PurchaseOrderClosureMode,
+    closedAt: row.closedAt?.toISOString() ?? null,
+    closedById: row.closedById ?? null,
     vendorId: row.vendorId,
     vendorName: vendor?.vendorName ?? "—",
     vendorCode: vendor?.vendorCode ?? "—",
@@ -639,6 +679,7 @@ export async function getPurchaseOrder(companyId: string, id: string) {
           inventoryItemId: line.inventoryItemId ?? "",
           inventoryItem: item ? `${item.itemCode} - ${item.itemName}` : "—",
           description: line.description,
+          requiresReceipt: Boolean(line.requiresReceipt),
           branchId: line.branchId,
           branch: branch?.branchName ?? "—",
           warehouseId: line.warehouseId,
@@ -712,6 +753,7 @@ export async function createPurchaseOrder(companyId: string, actorUserId: string
     }
 
     const { currency, exchangeRate, freightAmount } = await validateAndBuildSource(q, companyId, input);
+    const { resolveForItem } = await resolveRequiresReceiptMap(q, input.lines);
     const totals = calculatePurchaseOrderTotals(input.lines, freightAmount, currency.decimalPlaces);
 
     const existingOrders = await q.PurchaseOrder.where({ companyId }).all();
@@ -732,6 +774,7 @@ export async function createPurchaseOrder(companyId: string, actorUserId: string
       costCenterId: input.costCenterId || null,
       paymentTermId: input.paymentTermId || null,
       shippingMethodId: input.shippingMethodId || null,
+      closureMode: input.closureMode ?? "AUTOMATIC",
       orderNumber: `${prefix}${String(max + 1).padStart(5, "0")}`,
       orderDate: input.orderDate as never,
       expectedDate: (input.expectedDate || null) as never,
@@ -757,6 +800,7 @@ export async function createPurchaseOrder(companyId: string, actorUserId: string
         directPurchaseLineId: line.directPurchaseLineId || null,
         inventoryItemId: line.inventoryItemId || null,
         description: line.description.trim(),
+        requiresReceipt: resolveForItem(line.inventoryItemId),
         quantity: new BigNumber(line.quantity.replace(",", ".")),
         uomId: line.uomId,
         unitPrice: new BigNumber(line.unitPrice.replace(",", ".")),
@@ -795,6 +839,7 @@ export async function updatePurchaseOrder(companyId: string, id: string, input: 
       input,
       id,
     );
+    const { resolveForItem } = await resolveRequiresReceiptMap(q, input.lines);
     const totals = calculatePurchaseOrderTotals(input.lines, freightAmount, currency.decimalPlaces);
 
     await q.PurchaseOrder.where({ id, companyId }).updateFirst({
@@ -806,6 +851,7 @@ export async function updatePurchaseOrder(companyId: string, id: string, input: 
       costCenterId: input.costCenterId || null,
       paymentTermId: input.paymentTermId || null,
       shippingMethodId: input.shippingMethodId || null,
+      closureMode: input.closureMode ?? current.closureMode ?? "AUTOMATIC",
       orderDate: input.orderDate as never,
       expectedDate: (input.expectedDate || null) as never,
       currencyId: input.currencyId,
@@ -834,6 +880,7 @@ export async function updatePurchaseOrder(companyId: string, id: string, input: 
         directPurchaseLineId: line.directPurchaseLineId || null,
         inventoryItemId: line.inventoryItemId || null,
         description: line.description.trim(),
+        requiresReceipt: resolveForItem(line.inventoryItemId),
         quantity: new BigNumber(line.quantity.replace(",", ".")),
         uomId: line.uomId,
         unitPrice: new BigNumber(line.unitPrice.replace(",", ".")),
@@ -942,6 +989,55 @@ export async function syncPurchaseOrderApprovalOutcome(companyId: string, id: st
   } else if (latest.status === "RETURNED") {
     await p.PurchaseOrder.where({ id, companyId }).updateFirst({ status: "DRAFT" });
   }
+}
+
+export async function closePurchaseOrderManually(
+  companyId: string,
+  userId: string,
+  id: string,
+  reason?: string,
+) {
+  return db.transaction(async (tx) => {
+    const q = tx.orm.public;
+    const row = await q.PurchaseOrder.where({ id, companyId }).forUpdate().first();
+    if (!row) throw new PurchaseRequestError("Purchase Order tidak ditemukan.", "NOT_FOUND");
+    if (row.status === "CLOSED") {
+      return { status: "CLOSED", idempotent: true };
+    }
+    if (!["APPROVED", "PARTIALLY_RECEIVED", "RECEIVED"].includes(row.status)) {
+      throw new PurchaseRequestError(
+        "Hanya PO APPROVED, PARTIALLY_RECEIVED, atau RECEIVED yang dapat ditutup secara manual.",
+      );
+    }
+
+    const now = new Date();
+    const note = reason?.trim();
+    await q.PurchaseOrder.where({ id, companyId }).updateFirst({
+      status: "CLOSED",
+      closedAt: now,
+      closedById: userId,
+      description: note
+        ? row.description
+          ? `${row.description} | Manual Close: ${note}`
+          : `Manual Close: ${note}`
+        : row.description,
+    });
+
+    await q.AuditLog.create({
+      userId,
+      action: "MANUAL_CLOSE",
+      module: "PROCUREMENT",
+      entityName: "PurchaseOrder",
+      entityId: id,
+      description: note
+        ? `Manual close PO ${row.orderNumber}: ${note}`
+        : `Manual close PO ${row.orderNumber}`,
+      oldValues: { status: row.status },
+      newValues: { status: "CLOSED", closedAt: now.toISOString(), closedById: userId },
+    });
+
+    return { status: "CLOSED", idempotent: false };
+  });
 }
 
 export async function cancelPurchaseOrder(companyId: string, id: string, reason: string) {

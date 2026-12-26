@@ -15,7 +15,9 @@ type SourceLine = {
   requestRequiredDate: string | null;
   requestDescription: string;
   requestedBy: string;
+  costCenterId?: string | null; // tambahkan ini
   costCenterLabel: string;
+  currencyId?: string | null; // tambahkan ini
   lineNumber: number;
   label: string;
   remaining: string;
@@ -177,6 +179,23 @@ export function PurchaseRequisitionForm({
       selectedSourceIds.includes(source.id),
     );
     if (!selected.length) return;
+
+    const firstSource = selected[0];
+    const matchedCostCenterId =
+      firstSource.costCenterId ||
+      options.costCenters.find((cc) => cc.label === firstSource.costCenterLabel)
+        ?.id ||
+      "";
+    const matchedCurrencyId = firstSource.currencyId ?? "";
+
+    setHead((prev) => ({
+      ...prev,
+      currencyId: prev.currencyId || matchedCurrencyId,
+      costCenterId: prev.costCenterId || matchedCostCenterId,
+    }));
+
+ 
+
     setLines((prev) => [
       ...prev.filter(
         (line) => line.description.trim() || line.sourceRequestLineId,
@@ -420,6 +439,7 @@ const edit = (key: string, field: string, raw: unknown) =>
             </Field>
           </>,
           <>
+           
             <Field label="Currency *">
               
               <Select className={compact} {...bind("currencyId")}>
@@ -442,6 +462,7 @@ const edit = (key: string, field: string, raw: unknown) =>
                 }
               />
             </Field>
+             
             <Field label="Cost Center">
               <Select className={compact} {...bind("costCenterId")}>
                 <option value="">Select cost center</option>

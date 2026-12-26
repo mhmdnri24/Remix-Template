@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ThemeToggle } from "../theme-toggle";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -35,6 +36,7 @@ export function Footer() {
             <span className="fiori-footer-clock">{formattedDateTime}</span>
           )}
           <span>v1.0.0</span>
+          <ThemeToggle/>
         </div>
       </div>
     </footer>

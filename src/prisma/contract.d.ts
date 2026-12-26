@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'40cc4c3f7db68d522af9f01547c6041f7d436d464c0551a74c1f62b402e9493a'>;
+  StorageHashBase<'415ee586259eead84641b4e5cffabdfef561269d5853e211f4514e7df01d280b'>;
 export type ExecutionHash =
   ExecutionHashBase<'b03afd1ad7d00b7c9063ca6cc232b003a522636a75576b0361855ee367e4b2c1'>;
 export type ProfileHash =
@@ -936,6 +936,10 @@ type FieldTypeOverrides = {
         readonly permissionMode: { readonly output: 'ANY' | 'ALL'; readonly input: 'ANY' | 'ALL' };
       };
       readonly PurchaseOrder: {
+        readonly closureMode: {
+          readonly output: 'AUTOMATIC' | 'MANUAL';
+          readonly input: 'AUTOMATIC' | 'MANUAL';
+        };
         readonly status: {
           readonly output:
             | 'DRAFT'
@@ -1808,6 +1812,10 @@ type ColumnTypeOverrides = {
       };
     };
     readonly purchase_orders: {
+      readonly closureMode: {
+        readonly output: 'AUTOMATIC' | 'MANUAL';
+        readonly input: 'AUTOMATIC' | 'MANUAL';
+      };
       readonly status: {
         readonly output:
           | 'DRAFT'
@@ -3110,6 +3118,7 @@ export namespace Models {
     itemName: FieldOutputTypes['public']['InventoryItem']['itemName'];
     itemTypeOverride: FieldOutputTypes['public']['InventoryItem']['itemTypeOverride'];
     manufacturer: FieldOutputTypes['public']['InventoryItem']['manufacturer'];
+    requiresReceiptOverride: FieldOutputTypes['public']['InventoryItem']['requiresReceiptOverride'];
     trackingMethodOverride: FieldOutputTypes['public']['InventoryItem']['trackingMethodOverride'];
     updatedAt: FieldOutputTypes['public']['InventoryItem']['updatedAt'];
     valuationMethodOverride: FieldOutputTypes['public']['InventoryItem']['valuationMethodOverride'];
@@ -3368,6 +3377,7 @@ export namespace Models {
     isPurchasable: FieldOutputTypes['public']['ItemClass']['isPurchasable'];
     isSellable: FieldOutputTypes['public']['ItemClass']['isSellable'];
     itemType: FieldOutputTypes['public']['ItemClass']['itemType'];
+    requiresReceiptByDefault: FieldOutputTypes['public']['ItemClass']['requiresReceiptByDefault'];
     trackingMethod: FieldOutputTypes['public']['ItemClass']['trackingMethod'];
     updatedAt: FieldOutputTypes['public']['ItemClass']['updatedAt'];
     valuationMethod: FieldOutputTypes['public']['ItemClass']['valuationMethod'];
@@ -3577,6 +3587,9 @@ export namespace Models {
   export type public_PurchaseOrder = {
     awardId: FieldOutputTypes['public']['PurchaseOrder']['awardId'];
     buyerId: FieldOutputTypes['public']['PurchaseOrder']['buyerId'];
+    closedAt: FieldOutputTypes['public']['PurchaseOrder']['closedAt'];
+    closedById: FieldOutputTypes['public']['PurchaseOrder']['closedById'];
+    closureMode: FieldOutputTypes['public']['PurchaseOrder']['closureMode'];
     companyId: FieldOutputTypes['public']['PurchaseOrder']['companyId'];
     costCenterId: FieldOutputTypes['public']['PurchaseOrder']['costCenterId'];
     createdAt: FieldOutputTypes['public']['PurchaseOrder']['createdAt'];
@@ -3686,6 +3699,7 @@ export namespace Models {
     quotationLineId: FieldOutputTypes['public']['PurchaseOrderLine']['quotationLineId'];
     receivedQuantity: FieldOutputTypes['public']['PurchaseOrderLine']['receivedQuantity'];
     requiredDate: FieldOutputTypes['public']['PurchaseOrderLine']['requiredDate'];
+    requiresReceipt: FieldOutputTypes['public']['PurchaseOrderLine']['requiresReceipt'];
     requisitionLineId: FieldOutputTypes['public']['PurchaseOrderLine']['requisitionLineId'];
     returnedQuantity: FieldOutputTypes['public']['PurchaseOrderLine']['returnedQuantity'];
     shipToAddress: FieldOutputTypes['public']['PurchaseOrderLine']['shipToAddress'];
@@ -12998,6 +13012,12 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 150 };
                   readonly many: false;
                 };
+                readonly requiresReceiptOverride: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly trackingMethodOverride: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -14940,6 +14960,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly requiresReceiptByDefault: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly trackingMethod: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -15930,6 +15956,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly requiresReceipt: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly requisitionLineId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
@@ -16201,6 +16237,25 @@ type ContractBase = Omit<
                 readonly buyerId: {
                   readonly dataType: 'pg/uuid';
                   readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly closedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly closedById: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly closureMode: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -22313,6 +22368,10 @@ type ContractBase = Omit<
             readonly ProcurementLineStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['OPEN', 'PARTIALLY_PROCESSED', 'COMPLETED', 'CANCELLED'];
+            };
+            readonly PurchaseOrderClosureMode: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['AUTOMATIC', 'MANUAL'];
             };
             readonly PurchaseOrderStatus: {
               readonly kind: 'valueSet';
@@ -30052,6 +30111,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly length: 150 };
                 };
               };
+              readonly requiresReceiptOverride: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly trackingMethodOverride: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -30269,6 +30332,7 @@ type ContractBase = Omit<
                 readonly itemName: { readonly column: 'itemName' };
                 readonly itemTypeOverride: { readonly column: 'itemTypeOverride' };
                 readonly manufacturer: { readonly column: 'manufacturer' };
+                readonly requiresReceiptOverride: { readonly column: 'requiresReceiptOverride' };
                 readonly trackingMethodOverride: { readonly column: 'trackingMethodOverride' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly valuationMethodOverride: { readonly column: 'valuationMethodOverride' };
@@ -31754,6 +31818,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly requiresReceiptByDefault: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly trackingMethod: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -31819,6 +31887,7 @@ type ContractBase = Omit<
                 readonly isPurchasable: { readonly column: 'isPurchasable' };
                 readonly isSellable: { readonly column: 'isSellable' };
                 readonly itemType: { readonly column: 'itemType' };
+                readonly requiresReceiptByDefault: { readonly column: 'requiresReceiptByDefault' };
                 readonly trackingMethod: { readonly column: 'trackingMethod' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly valuationMethod: { readonly column: 'valuationMethod' };
@@ -33135,6 +33204,22 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
+              readonly closedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly closedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly closureMode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly companyId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -33437,6 +33522,9 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly awardId: { readonly column: 'awardId' };
                 readonly buyerId: { readonly column: 'buyerId' };
+                readonly closedAt: { readonly column: 'closedAt' };
+                readonly closedById: { readonly column: 'closedById' };
+                readonly closureMode: { readonly column: 'closureMode' };
                 readonly companyId: { readonly column: 'companyId' };
                 readonly costCenterId: { readonly column: 'costCenterId' };
                 readonly createdAt: { readonly column: 'createdAt' };
@@ -33797,6 +33885,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
+              readonly requiresReceipt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly requisitionLineId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
@@ -34025,6 +34117,7 @@ type ContractBase = Omit<
                 readonly quotationLineId: { readonly column: 'quotationLineId' };
                 readonly receivedQuantity: { readonly column: 'receivedQuantity' };
                 readonly requiredDate: { readonly column: 'requiredDate' };
+                readonly requiresReceipt: { readonly column: 'requiresReceipt' };
                 readonly requisitionLineId: { readonly column: 'requisitionLineId' };
                 readonly returnedQuantity: { readonly column: 'returnedQuantity' };
                 readonly shipToAddress: { readonly column: 'shipToAddress' };
@@ -40170,6 +40263,13 @@ type ContractBase = Omit<
               { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
             ];
           };
+          readonly PurchaseOrderClosureMode: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'AUTOMATIC'; readonly value: 'AUTOMATIC' },
+              { readonly name: 'MANUAL'; readonly value: 'MANUAL' },
+            ];
+          };
           readonly PurchaseOrderStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -40722,6 +40822,10 @@ type ContractBase = Omit<
             { readonly name: 'PARTIALLY_PROCESSED'; readonly value: 'PARTIALLY_PROCESSED' },
             { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
             { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+          ];
+          readonly PurchaseOrderClosureMode: readonly [
+            { readonly name: 'AUTOMATIC'; readonly value: 'AUTOMATIC' },
+            { readonly name: 'MANUAL'; readonly value: 'MANUAL' },
           ];
           readonly PurchaseOrderStatus: readonly [
             { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
