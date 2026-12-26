@@ -4,12 +4,13 @@ import type { ColDef } from "ag-grid-community";
 import { Breadcrumb, Button } from "~/components/horizon-ui-kit";
 import { Input } from "~/components/horizon-ui-kit/components/Field";
 import { Dialog } from "~/components/horizon-ui-kit/components/Overlay";
-import { compact, Field, money, PrGrid, PrScreen } from "~/components/PrUi";
+import { compact, Field, money, PrGrid, PrScreen, StatusBadge } from "~/components/PrUi";
 import { requirePermission } from "~/.server/session";
 import {
   loadVendorInvoice,
   postVendorInvoice,
   submitVendorInvoice,
+  syncApBillApprovalOutcome,
   voidVendorInvoice,
 } from "./vendor-invoice.server";
 
@@ -18,6 +19,7 @@ const base = "ap.vendor_invoices";
 export async function loader({ request, params }: { request: Request; params: { id?: string } }) {
   const user = await requirePermission(request, `${base}:view`);
   if (!user.companyId || !params.id) throw new Response("Invalid request.", { status: 400 });
+  await syncApBillApprovalOutcome(user.companyId, params.id);
   const record = await loadVendorInvoice(user.companyId, params.id);
   if (!record) throw new Response("Vendor Invoice tidak ditemukan.", { status: 404 });
   return { record, permissions: user.permissions };
@@ -124,6 +126,7 @@ export default function VendorInvoiceDetailRoute() {
         tabs={[
           { id: "details", label: "Lines" },
           { id: "payments", label: "Payments & Journal" },
+          { id: "approvals", label: "Approvals" },
           { id: "audit", label: "Audit" },
         ]}
         toolbar={
@@ -175,6 +178,11 @@ export default function VendorInvoiceDetailRoute() {
             {ro("Due Date", record.dueDate)}
             {ro("Currency", record.currencyCode)}
             {ro("Description", record.description)}
+            <Field label="Approval Status">
+              <div className="pt-1">
+                {record.approvalStatus ? <StatusBadge status={record.approvalStatus} /> : "—"}
+              </div>
+            </Field>
           </>,
           <>
             {ro("Subtotal", money(record.subtotal))}
@@ -198,6 +206,80 @@ export default function VendorInvoiceDetailRoute() {
             <div className="grid max-w-2xl gap-3 md:grid-cols-2">
               {ro("Journal Entry ID", record.journalEntryId)}
               {ro("Payment Applications", String(record.paymentApplications.length))}
+            </div>
+          ),
+          approvals: (
+            <div className="space-y-4">
+              <div className="overflow-x-auto rounded border border-[#E2E8F0]">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E2E8F0] bg-[#F7FAFC] text-left text-xs font-medium text-[#4A5568]">
+                      <th className="px-3 py-2">Cycle</th>
+                      <th className="px-3 py-2">Status</th>
+                      <th className="px-3 py-2">Submitted</th>
+                      <th className="px-3 py-2">Completed</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {record.approvalCycles.length ? (
+                      record.approvalCycles.map((c) => (
+                        <tr key={c.cycleNumber} className="hover:bg-[#F7FAFC]">
+                          <td className="px-3 py-2 font-medium text-[#1A202C]">
+                            Cycle {c.cycleNumber}
+                          </td>
+                          <td className="px-3 py-2">
+                            <StatusBadge status={c.status} />
+                          </td>
+                          <td className="px-3 py-2 text-xs text-[#718096]">
+                            {c.submittedAt ? new Date(c.submittedAt).toLocaleString("id-ID") : "—"}
+                          </td>
+                          <td className="px-3 py-2 text-xs text-[#718096]">
+                            {c.completedAt ? new Date(c.completedAt).toLocaleString("id-ID") : "—"}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="px-3 py-4 text-center text-[#718096]">
+                          Belum ada approval cycle.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <div className="overflow-x-auto rounded border border-[#E2E8F0]">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-[#E2E8F0] bg-[#F7FAFC] text-left text-xs font-medium text-[#4A5568]">
+                      <th className="px-3 py-2">Action</th>
+                      <th className="px-3 py-2">Actor</th>
+                      <th className="px-3 py-2">Description</th>
+                      <th className="px-3 py-2">Time</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {record.approvalHistory.length ? (
+                      record.approvalHistory.map((h) => (
+                        <tr key={h.id} className="hover:bg-[#F7FAFC]">
+                          <td className="px-3 py-2 font-medium">{h.action}</td>
+                          <td className="px-3 py-2 text-[#4A5568]">{h.actor}</td>
+                          <td className="px-3 py-2 text-[#4A5568]">{h.description || "—"}</td>
+                          <td className="px-3 py-2 text-xs text-[#718096]">
+                            {new Date(h.createdAt).toLocaleString("id-ID")}
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="px-3 py-4 text-center text-[#718096]">
+                          Belum ada riwayat approval.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           ),
           audit: (

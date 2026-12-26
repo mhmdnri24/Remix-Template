@@ -4,14 +4,17 @@ import { assertLocation } from "../../../.server/procurement/location.server";
 import { PurchaseRequestError } from "../../../.server/procurement/errors";
 import type { PurchaseReceiptInput } from "./purchase-receipt.schema";
 import { postInventoryReceipt } from "../../../.server/inventory/inventory-receipt-post.server";
+import { submitForApproval } from "../../../.server/approval-engine/approval-engine.server";
 import {
   calculateProcurementProgress,
   type BillingState,
 } from "../../../.server/procurement/procurement-progress.server";
+import { purchaseReceiptApprovalAdapter } from "./purchase-receipt.adapter";
 
 export { PurchaseRequestError };
 
 const p = db.orm.public;
+const DOCUMENT_TYPE = "PURCHASE_RECEIPT" as const;
 const ELIGIBLE_PO_STATUSES = ["APPROVED", "PARTIALLY_RECEIVED"];
 
 const dateText = (v: Date | string | null | undefined) =>
@@ -522,6 +525,17 @@ export async function updatePurchaseReceipt(
     if (current.status !== "DRAFT") {
       throw new PurchaseRequestError("Hanya Purchase Receipt berstatus DRAFT yang dapat diedit.");
     }
+    const pendingCycle = await q.ApprovalCycle.where({
+      companyId,
+      documentType: DOCUMENT_TYPE,
+      documentId: id,
+      status: "PENDING",
+    }).first();
+    if (pendingCycle) {
+      throw new PurchaseRequestError(
+        "Purchase Receipt sedang menunggu approval dan tidak dapat diedit.",
+      );
+    }
 
     const { po, validated } = await validateReceiptLines(
       q,
@@ -653,6 +667,81 @@ export async function confirmPurchaseReceipt(companyId: string, id: string) {
   });
 }
 
+export async function submitPurchaseReceipt(companyId: string, userId: string, id: string) {
+  const receipt = await p.PurchaseReceipt.where({ id, companyId }).first();
+  if (!receipt) throw new PurchaseRequestError("Purchase Receipt tidak ditemukan.", "NOT_FOUND");
+  if (!["DRAFT", "CONFIRMED"].includes(receipt.status)) {
+    throw new PurchaseRequestError(
+      "Hanya Purchase Receipt DRAFT atau CONFIRMED yang dapat diajukan untuk approval.",
+    );
+  }
+  const lines = await p.PurchaseReceiptLine.where({ purchaseReceiptId: id }).all();
+  if (!lines.length) {
+    throw new PurchaseRequestError("Purchase Receipt harus memiliki minimal 1 baris.");
+  }
+
+  const result = await submitForApproval({
+    companyId,
+    actorUserId: userId,
+    documentType: DOCUMENT_TYPE,
+    documentId: id,
+    adapter: purchaseReceiptApprovalAdapter,
+  });
+  if (!result.success) {
+    throw new PurchaseRequestError(result.message, result.status);
+  }
+
+  await p.AuditLog.create({
+    userId,
+    action: "SUBMIT",
+    module: "PROCUREMENT",
+    entityName: "PurchaseReceipt",
+    entityId: id,
+    description: `Submit Purchase Receipt ${receipt.receiptNumber} (${result.status})`,
+  });
+
+  return {
+    approvalStatus: result.status,
+    message:
+      result.status === "NOT_REQUIRED" || result.status === "APPROVED"
+        ? "Purchase Receipt siap untuk dikonfirmasi dan di-post."
+        : "Purchase Receipt berhasil diajukan untuk approval.",
+  };
+}
+
+export async function syncPurchaseReceiptApprovalOutcome(companyId: string, id: string) {
+  return db.transaction(async (tx) => {
+    const q = tx.orm.public;
+    const receipt = await q.PurchaseReceipt.where({ id, companyId }).forUpdate().first();
+    if (!receipt) return;
+
+    const cycles = await q.ApprovalCycle.where({
+      companyId,
+      documentType: DOCUMENT_TYPE,
+      documentId: id,
+    }).all();
+    const latest = cycles.sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
+    if (!latest || latest.status === "PENDING") return;
+
+    if (["APPROVED", "REJECTED", "RETURNED"].includes(latest.status)) {
+      const actionMap = {
+        APPROVED: "APPROVE",
+        REJECTED: "REJECT",
+        RETURNED: "RETURN",
+      } as const;
+      await q.AuditLog.create({
+        userId: latest.submittedById,
+        action: actionMap[latest.status as keyof typeof actionMap],
+        module: "PROCUREMENT",
+        entityName: "PurchaseReceipt",
+        entityId: id,
+        description: `Purchase Receipt ${receipt.receiptNumber} ${latest.status} melalui Approval Engine`,
+        newValues: { cycleId: latest.id, cycleStatus: latest.status },
+      });
+    }
+  });
+}
+
 export async function postPurchaseReceipt(companyId: string, userId: string, id: string) {
   return db.transaction(async (tx) => {
     const orm = tx.orm as unknown as typeof db.orm;
@@ -665,6 +754,25 @@ export async function postPurchaseReceipt(companyId: string, userId: string, id:
     }
     if (receipt.status !== "CONFIRMED") {
       throw new PurchaseRequestError("Hanya receipt CONFIRMED yang dapat di-post.");
+    }
+
+    const approvalSetting = await q.ApprovalEntitySetting.where({
+      companyId,
+      documentType: DOCUMENT_TYPE,
+      isActive: true,
+    }).first();
+    if (approvalSetting?.requireApproval) {
+      const cycles = await q.ApprovalCycle.where({
+        companyId,
+        documentType: DOCUMENT_TYPE,
+        documentId: id,
+      }).all();
+      const latestCycle = cycles.sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
+      if (!latestCycle || latestCycle.status !== "APPROVED") {
+        throw new PurchaseRequestError(
+          "Purchase Receipt wajib disetujui melalui Approval Engine sebelum di-post ke inventory.",
+        );
+      }
     }
 
     const po = await q.PurchaseOrder.where({ id: receipt.purchaseOrderId, companyId })
@@ -836,11 +944,12 @@ export async function deletePurchaseReceiptDraft(companyId: string, id: string) 
 }
 
 export async function loadPurchaseReceipts(companyId: string) {
-  const [receipts, orders, vendors, lines] = await Promise.all([
+  const [receipts, orders, vendors, lines, cycles] = await Promise.all([
     p.PurchaseReceipt.where({ companyId }).all(),
     p.PurchaseOrder.where({ companyId }).all(),
     p.Vendor.where({ companyId }).all(),
     p.PurchaseReceiptLine.where({}).all(),
+    p.ApprovalCycle.where({ companyId, documentType: DOCUMENT_TYPE }).all(),
   ]);
 
   const poMap = new Map(orders.map((o) => [o.id, o]));
@@ -849,6 +958,9 @@ export async function loadPurchaseReceipts(companyId: string) {
   return receipts
     .map((r) => {
       const ownLines = lines.filter((l) => l.purchaseReceiptId === r.id);
+      const latestCycle = cycles
+        .filter((c) => c.documentId === r.id)
+        .sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
       const sum = (fn: (x: (typeof ownLines)[number]) => string) =>
         ownLines.reduce((acc, l) => acc.plus(fn(l)), new BigNumber(0)).toString();
       return {
@@ -865,6 +977,7 @@ export async function loadPurchaseReceipts(companyId: string) {
         totalAccepted: sum((l) => String(l.acceptedQuantity)),
         totalRejected: sum((l) => String(l.rejectedQuantity)),
         status: r.status,
+        approvalStatus: latestCycle?.status ?? null,
         createdAt: r.createdAt.toISOString().slice(0, 10),
       };
     })
@@ -887,6 +1000,8 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
     locations,
     users,
     linkedInventoryReceipts,
+    approvalSetting,
+    cycles,
   ] = await Promise.all([
     p.PurchaseOrder.where({ id: receipt.purchaseOrderId, companyId }).first(),
     p.Vendor.where({ id: receipt.vendorId, companyId }).first(),
@@ -899,7 +1014,14 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
     p.WarehouseLocation.where({}).all(),
     p.AppUser.where({}).all(),
     p.InventoryReceipt.where({ companyId, purchaseReceiptId: id }).all(),
+    p.ApprovalEntitySetting.where({ companyId, documentType: DOCUMENT_TYPE, isActive: true }).first(),
+    p.ApprovalCycle.where({ companyId, documentType: DOCUMENT_TYPE, documentId: id }).all(),
   ]);
+  const cycleIds = cycles.map((c) => c.id);
+  const approvalHistories = cycleIds.length
+    ? await p.ApprovalHistory.where((h) => h.approvalCycleId.in(cycleIds)).all()
+    : [];
+  const latestCycle = [...cycles].sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
 
   const poLineMap = new Map(poLines.map((l) => [l.id, l]));
   const itemMap = new Map(items.map((i) => [i.id, i]));
@@ -1021,6 +1143,8 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
     vendorDeliveryRef: receipt.vendorDeliveryRef ?? "",
     description: receipt.description ?? "",
     status: receipt.status,
+    approvalStatus: latestCycle?.status ?? null,
+    requireApproval: Boolean(approvalSetting?.requireApproval),
     billingStatus: receiptBillingStatus,
     purchaseOrderId: receipt.purchaseOrderId,
     orderNumber: po?.orderNumber ?? "—",
@@ -1057,6 +1181,23 @@ export async function loadPurchaseReceipt(companyId: string, id: string) {
         allocatedQuantity: (allocQtyByBillId.get(b.id) ?? new BigNumber(0)).toString(),
         allocatedAmount: (allocAmtByBillId.get(b.id) ?? new BigNumber(0)).toFixed(2),
         status: b.status,
+      })),
+    approvalCycles: cycles
+      .sort((a, b) => a.cycleNumber - b.cycleNumber)
+      .map((c) => ({
+        cycleNumber: c.cycleNumber,
+        status: c.status,
+        submittedAt: c.submittedAt.toISOString(),
+        completedAt: c.completedAt?.toISOString() ?? null,
+      })),
+    approvalHistory: approvalHistories
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .map((h) => ({
+        id: h.id,
+        action: h.action,
+        description: h.description ?? "",
+        actor: h.actorUserId ? (userMap.get(h.actorUserId)?.fullName ?? "System") : "System",
+        createdAt: h.createdAt.toISOString(),
       })),
     inventoryReceipts: linkedInventoryReceipts.map((ir) => ({
       id: ir.id,

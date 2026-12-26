@@ -578,6 +578,12 @@ export async function getPurchaseOrder(companyId: string, id: string) {
     p.PurchaseOrderAmendment.where({ companyId, purchaseOrderId: id }).all(),
     p.ApprovalCycle.where({ companyId, documentType: DOCUMENT_TYPE, documentId: id }).all(),
   ]);
+  const cycleIds = cycles.map((c) => c.id);
+  const approvalHistories = cycleIds.length
+    ? await p.ApprovalHistory.where((h) => h.approvalCycleId.in(cycleIds)).all()
+    : [];
+  const userMap = new Map(users.map((u) => [u.id, u]));
+  const latestCycle = [...cycles].sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
 
   const vendor = vendors.find((v) => v.id === row.vendorId);
   const currency = currencies.find((c) => c.id === row.currencyId);
@@ -745,6 +751,7 @@ export async function getPurchaseOrder(companyId: string, id: string) {
     description: row.description ?? "",
     revisionNumber: row.revisionNumber,
     status: row.status,
+    approvalStatus: latestCycle?.status ?? null,
     billingSummary: {
       orderAmount: orderAmount.toFixed(2),
       receivedAmount: receivedAmount.toFixed(2),
@@ -863,6 +870,15 @@ export async function getPurchaseOrder(companyId: string, id: string) {
         status: c.status,
         submittedAt: c.submittedAt.toISOString(),
         completedAt: c.completedAt?.toISOString() ?? null,
+      })),
+    approvalHistory: approvalHistories
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .map((h) => ({
+        id: h.id,
+        action: h.action,
+        description: h.description ?? "",
+        actor: h.actorUserId ? (userMap.get(h.actorUserId)?.fullName ?? "System") : "System",
+        createdAt: h.createdAt.toISOString(),
       })),
   };
 }
@@ -1089,6 +1105,15 @@ export async function submitPurchaseOrder(companyId: string, userId: string, id:
     submittedAt: new Date(),
   });
 
+  await p.AuditLog.create({
+    userId,
+    action: "SUBMIT",
+    module: "PROCUREMENT",
+    entityName: "PurchaseOrder",
+    entityId: id,
+    description: `Submit PO ${row.orderNumber} -> ${nextStatus}`,
+  });
+
   return {
     status: nextStatus,
     message:
@@ -1099,24 +1124,45 @@ export async function submitPurchaseOrder(companyId: string, userId: string, id:
 }
 
 export async function syncPurchaseOrderApprovalOutcome(companyId: string, id: string) {
-  const row = await p.PurchaseOrder.where({ id, companyId }).first();
-  if (!row || row.status !== "PENDING_APPROVAL") return;
+  return db.transaction(async (tx) => {
+    const q = tx.orm.public;
+    const row = await q.PurchaseOrder.where({ id, companyId }).forUpdate().first();
+    if (!row || row.status !== "PENDING_APPROVAL") return;
 
-  const cycles = await p.ApprovalCycle.where({
-    companyId,
-    documentType: DOCUMENT_TYPE,
-    documentId: id,
-  }).all();
-  const latest = cycles.sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
-  if (!latest || latest.status === "PENDING") return;
+    const cycles = await q.ApprovalCycle.where({
+      companyId,
+      documentType: DOCUMENT_TYPE,
+      documentId: id,
+    }).all();
+    const latest = cycles.sort((a, b) => b.cycleNumber - a.cycleNumber)[0];
+    if (!latest || latest.status === "PENDING") return;
 
-  if (latest.status === "APPROVED") {
-    await p.PurchaseOrder.where({ id, companyId }).updateFirst({ status: "APPROVED" });
-  } else if (latest.status === "REJECTED") {
-    await p.PurchaseOrder.where({ id, companyId }).updateFirst({ status: "DRAFT" });
-  } else if (latest.status === "RETURNED") {
-    await p.PurchaseOrder.where({ id, companyId }).updateFirst({ status: "DRAFT" });
-  }
+    if (latest.status === "APPROVED") {
+      await q.PurchaseOrder.where({ id, companyId }).updateFirst({ status: "APPROVED" });
+      await q.AuditLog.create({
+        userId: latest.submittedById,
+        action: "APPROVE",
+        module: "PROCUREMENT",
+        entityName: "PurchaseOrder",
+        entityId: id,
+        description: `PO ${row.orderNumber} disetujui melalui Approval Engine`,
+        oldValues: { status: row.status },
+        newValues: { status: "APPROVED", cycleStatus: latest.status },
+      });
+    } else if (latest.status === "REJECTED" || latest.status === "RETURNED") {
+      await q.PurchaseOrder.where({ id, companyId }).updateFirst({ status: "DRAFT" });
+      await q.AuditLog.create({
+        userId: latest.submittedById,
+        action: latest.status === "REJECTED" ? "REJECT" : "RETURN",
+        module: "PROCUREMENT",
+        entityName: "PurchaseOrder",
+        entityId: id,
+        description: `PO ${row.orderNumber} ${latest.status === "REJECTED" ? "ditolak" : "dikembalikan"} melalui Approval Engine`,
+        oldValues: { status: row.status },
+        newValues: { status: "DRAFT", cycleStatus: latest.status },
+      });
+    }
+  });
 }
 
 export async function closePurchaseOrderManually(

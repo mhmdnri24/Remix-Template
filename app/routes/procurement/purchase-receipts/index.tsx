@@ -110,6 +110,13 @@ export default function PurchaseReceiptListRoute() {
         width: 145,
         cellRenderer: (p: { data?: Row }) => p.data && <StatusBadge status={p.data.status} />,
       },
+      {
+        field: "approvalStatus",
+        headerName: "Approval",
+        width: 140,
+        cellRenderer: (p: { data?: Row }) =>
+          p.data?.approvalStatus ? <StatusBadge status={p.data.approvalStatus} /> : "—",
+      },
       { field: "createdAt", headerName: "Created", width: 120 },
       {
         headerName: "Actions",
@@ -153,6 +160,7 @@ export default function PurchaseReceiptListRoute() {
               )}
               {permissions.includes(`${base}:edit`) &&
                 row.status === "DRAFT" &&
+                row.approvalStatus !== "PENDING" &&
                 actionButton(
                   "Edit",
                   Pencil,

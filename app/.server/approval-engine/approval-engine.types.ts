@@ -9,7 +9,8 @@ export type ApprovalDocumentType =
   | "PURCHASE_RECEIPT"
   | "PURCHASE_RETURN"
   | "PURCHASE_ORDER_AMENDMENT"
-  | "PURCHASE_REQUISITION_AWARD";
+  | "PURCHASE_REQUISITION_AWARD"
+  | "AP_BILL";
 
 export type ApprovalDecisionInput = "APPROVE" | "REJECT" | "RETURN";
 

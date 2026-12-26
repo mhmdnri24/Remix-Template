@@ -18,13 +18,6 @@ export const apBillApprovalAdapter: ApprovalDocumentAdapter = {
     ]);
 
     const sourceTypes = Array.from(new Set(sources.map((s) => s.sourceType)));
-    const allocs = await Promise.all(
-      lines.map((l) =>
-        client.orm.public.ApBillLineReceiptAllocation.where({ apBillLineId: l.id }).all(),
-      ),
-    );
-    // const hasReceiptAllocation = allocs.some((arr) => arr.length > 0);
-
     const [receiptAllocs, orderAllocs] = await Promise.all([
       Promise.all(
         lines.map((l) =>
@@ -60,11 +53,12 @@ export const apBillApprovalAdapter: ApprovalDocumentAdapter = {
         discountTotal: Number(doc.discountTotal),
         sourceTypes,
         hasReceiptAllocation,
+        hasOrderAllocation,
         branchId: lines[0]?.branchId ?? null,
         costCenterId: lines[0]?.costCenterId ?? null,
         status: doc.status,
         lineCount: lines.length,
-        detailUrl: `/accounts-payable/vendor-invoices/${doc.id}`,
+        detailUrl: `/ap/vendor-invoices/${doc.id}`,
       },
     };
   },
